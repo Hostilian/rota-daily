@@ -1,15 +1,29 @@
 # Rota Daily
 
-Research-only exploration of agricultural daily operations and intelligence.
+This public repository has two parts.
 
-## Scope
+1. **Public mock demo.** A fully working demo of a daily farm operations app, built only with fake data. All names, numbers, boundaries, people and lab values are invented. Public general information and public maps (such as an Alentejo basemap) may be used. No sensitive farm data is allowed here.
+2. **Real product (research-gated).** The real app is in research. It does not start until the research phase is approved. Nothing in this repository is a live farm system or a recommendation for real operations.
 
-- Daily briefings and field checklists.
-- Satellite observation review and evidence-linked anomaly investigation.
-- Evaluation of existing open-source tools, workflows and data requirements.
+## Scope of the mock demo
+
+- Today: current situation, changes and actions.
+- Data health: missing readings, integration status, freshness.
+- Farm registry: orchards, blocks, sectors and identifiers (fake).
+- Daily briefing: priorities and an operational summary (fake).
+- Farm map: boundaries, sensors and observations (fake shapes, public basemap).
+- Satellite review: five-day imagery checks (canned example outputs).
+- Anomaly centre: evidence-linked investigation candidates (fake).
+- Field checklist: assign, investigate and resolve problems.
+- Voice notes: a voice note is turned into a checklist (canned example output).
+- Worker uploads and a coordinator summary, Friday and Monday reports, and urgent alerts.
+
+## Rules
+
+- Mock data only. Never add real names, boundaries, lab results, credentials or private operational data.
+- Every mock value is labelled as a demo value.
+- The demo does not use live AI keys. AI outputs are canned examples.
 
 ## Status
 
-Product discovery only. No application implementation or deployment. Architecture and development decisions are pending review.
-
-This public repository contains only public research and generic examples. Confidential information, credentials and private operational data must not be added.
+Public mock demo in progress. Real product: research only, pending approval.
