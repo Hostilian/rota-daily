@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { IonApp, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs, IonIcon, IonLabel, setupIonicReact } from '@ionic/react';
-import { IonReactRouter } from '@ionic/react-router';
+import { IonReactHashRouter } from '@ionic/react-router';
 import { home, checkbox, document, mic } from 'ionicons/icons';
 import Today from './pages/Today';
 import Tasks from './pages/Tasks';
@@ -19,7 +19,7 @@ setupIonicReact();
 export default function App() {
   return (
     <IonApp>
-      <IonReactRouter>
+      <IonReactHashRouter>
         <IonTabs>
           <IonRouterOutlet>
             <Routes>
@@ -37,7 +37,7 @@ export default function App() {
             <IonTabButton tab="voice" href="/voice"><IonIcon icon={mic} /><IonLabel>Voice</IonLabel></IonTabButton>
           </IonTabBar>
         </IonTabs>
-      </IonReactRouter>
+      </IonReactHashRouter>
     </IonApp>
   );
 }
