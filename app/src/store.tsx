@@ -1,0 +1,20 @@
+import { useEffect, useReducer, type ReactNode } from 'react';
+import { seedState } from './data';
+import { reducer } from './reducer';
+import { StoreContext } from './storeContext';
+import type { State } from './types';
+
+const KEY = 'rota-daily-demo-v1';
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, load);
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state]);
+  return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
+}
+
+function load(): State {
+  const saved = localStorage.getItem(KEY);
+  return saved ? (JSON.parse(saved) as State) : seedState();
+}

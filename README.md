@@ -2,28 +2,60 @@
 
 This public repository has two parts.
 
-1. **Public mock demo.** A fully working demo of a daily farm operations app, built only with fake data. All names, numbers, boundaries, people and lab values are invented. Public general information and public maps (such as an Alentejo basemap) may be used. No sensitive farm data is allowed here.
-2. **Real product (research-gated).** The real app is in research. It does not start until the research phase is approved. Nothing in this repository is a live farm system or a recommendation for real operations.
+1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. Every screen says "DEMO · fake data only".
+2. **Real product (research-gated).** Real farm data is not in this repo. It waits for the research phase and an authorised, private place to live.
 
-## Scope of the mock demo
+## Screens (demo)
 
-- Today: current situation, changes and actions.
-- Data health: missing readings, integration status, freshness.
-- Farm registry: orchards, blocks, sectors and identifiers (fake).
-- Daily briefing: priorities and an operational summary (fake).
-- Farm map: boundaries, sensors and observations (fake shapes, public basemap).
-- Satellite review: five-day imagery checks (canned example outputs).
-- Anomaly centre: evidence-linked investigation candidates (fake).
-- Field checklist: assign, investigate and resolve problems.
-- Voice notes: a voice note is turned into a checklist (canned example output).
-- Worker uploads and a coordinator summary, Friday and Monday reports, and urgent alerts.
+| Screen | What it shows | Source of the demo values |
+|---|---|---|
+| Today | Newest cloud-free date, blocks changing since the last snapshot, urgent alerts (coordinators get a pop-up), my open tasks | Seed data |
+| Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
+| Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
+| Reports | Friday report built from tasks, uploads, alerts and satellite cover (copy as text); Monday goals with a weekly completion chart | Computed from app data |
+| Voice | Speak or type a note (browser speech input where supported). Each sentence becomes a proposed goal or task. Nothing changes until a person approves | Rule-based parser, not AI |
+| Satellite | Green cover per block, one snapshot every 5 days, change flag at 3 points or more (says where, not why) | Canned demo values |
+| Farms | Farms and blocks; add a block | Seed data plus entries |
+| Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
 
 ## Rules
 
 - Mock data only. Never add real names, boundaries, lab results, credentials or private operational data.
 - Every mock value is labelled as a demo value.
-- The demo does not use live AI keys. AI outputs are canned examples.
+- No live AI keys, no backend, no subscriptions. Voice proposals use simple rules.
+- Data stays in the browser (localStorage for state, IndexedDB for photos). Nothing is sent anywhere.
+
+## Run it
+
+```bash
+cd app
+npm ci --legacy-peer-deps
+npm run dev          # local preview
+npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
+node --test src/lib/analysis.test.ts src/lib/voice.test.ts   # unit tests
+```
+
+The app installs to the home screen as a PWA. Once the app shell is cached, the demo works offline. Map tiles need a connection.
+
+## Copied building blocks and licences
+
+| Part | Project | Licence |
+|---|---|---|
+| App shell, tabs, lists, forms | Ionic React (`@ionic/react`) | MIT |
+| Charts | Chart.js with `react-chartjs-2` | MIT |
+| Map | Leaflet (used directly) | BSD-2-Clause |
+| Local storage of photos | `idb-keyval` | Apache-2.0 |
+| Installable PWA and offline cache | `vite-plugin-pwa` | MIT |
+
+`react-leaflet` was removed: version 5 is under the Hippocratic License, not an open-source licence.
+
+## Not built yet (later phases)
+
+- Real login, roles and sync between phones (needs a private backend and an approved host).
+- Portuguese interface text (the demo is in English; voice input asks for pt-PT).
+- Weekly reports sent to the coordinator or owner (the demo copies text).
+- Image resizing, consent and retention rules for worker photos and locations.
 
 ## Status
 
-Public mock demo in progress. Real product: research only, pending approval.
+Public mock demo: all screens built, checked on a phone-sized viewport. Real product: research only, pending approval.
