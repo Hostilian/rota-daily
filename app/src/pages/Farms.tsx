@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +12,7 @@ import { currentCover } from '@/lib/analysis';
 import type { Block } from '@/types';
 
 export default function Farms() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const [name, setName] = useState('');
   const [area, setArea] = useState('');
@@ -34,7 +36,7 @@ export default function Farms() {
   };
 
   return (
-    <Page title="Farm registry" back>
+    <Page title={t('title.farms')} back>
       {state.farms.map(f => (
         <Card key={f.id}>
           <CardHeader>

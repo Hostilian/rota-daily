@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { AlertTriangle, Bell, CheckSquare, Droplets, Image, Leaf, MessageSquare, Satellite, Sparkles, Volume2, Warehouse } from 'lucide-react';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ const anomalies = [
 ];
 
 export default function Today() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const canAck = me.role !== 'worker';
@@ -68,7 +70,7 @@ export default function Today() {
   };
 
   return (
-    <Page title="Today" subtitle={`${today} · ${totalHa} ha · ${state.blocks.length} blocks`}>
+    <Page title={t('today.title')} subtitle={`${today} · ${totalHa} ha · ${state.blocks.length} blocks`}>
       {/* Hero */}
       <Card className="border-0 bg-gradient-to-br from-emerald-700 to-emerald-500 text-white shadow-md">
         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-end md:justify-between">

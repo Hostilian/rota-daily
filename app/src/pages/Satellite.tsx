@@ -3,6 +3,7 @@ import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 // Distinct colours per block; the theme's chart blues are too close to tell apart.
 const BLOCK_COLOURS = ['#2e7d32', '#1565c0', '#ef6c00', '#8e24aa'];
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -10,6 +11,7 @@ import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging, CHANGE_THRESHOLD } from '@/lib/analysis';
 
 export default function Satellite() {
+  const { t } = useLang();
   const { state } = useStore();
   const config: ChartConfig = Object.fromEntries(
     state.blocks.map((b, i) => [b.id, { label: b.name, color: BLOCK_COLOURS[i % BLOCK_COLOURS.length] }]),
@@ -20,7 +22,7 @@ export default function Satellite() {
   }));
 
   return (
-    <Page title="Satellite review" back>
+    <Page title={t('title.satellite')} back>
       <Card>
         <CardHeader>
           <CardTitle>Green cover per block</CardTitle>

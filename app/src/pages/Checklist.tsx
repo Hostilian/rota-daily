@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import PhotoThumb from '@/components/PhotoThumb';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,6 +17,7 @@ import type { Task } from '@/types';
 const NO_BLOCK = 'none';
 
 export default function Checklist() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const isCoordinator = me.role !== 'worker';
@@ -52,7 +54,7 @@ export default function Checklist() {
   };
 
   return (
-    <Page title="Daily checklist">
+    <Page title={t('title.checklist')}>
       <Tabs value={viewId} onValueChange={setViewId}>
         <TabsList className="w-full">
           {state.people.filter(p => p.role !== 'owner').map(p => (
