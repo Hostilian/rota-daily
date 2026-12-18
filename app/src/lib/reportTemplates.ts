@@ -42,3 +42,17 @@ export const demoPhenology: PhenologyRow[] = [
   { system: 'Block 02 (demo)', variety: 'Variety Y (demo)', mostBehind: 'C', mostAdvanced: 'G', predominant: 'D', flowerPct: 50 },
   { system: 'Block 03 (demo)', variety: 'Variety Z (demo)', mostBehind: 'F', mostAdvanced: 'G', predominant: 'F', flowerPct: null },
 ];
+
+// Water report structure: planned and applied m3 per hectare per system, from flow meter data.
+// Every number and date here is invented.
+export const demoWater = {
+  reportDate: '01/01/2027 (demo)',
+  dataUntil: '31/12/2026 (demo)',
+  source: 'Flow meters (demo)',
+  systems: [
+    { system: 'System 1 (demo)', plan: 300, applied: 280 },
+    { system: 'System 2 (demo)', plan: 320, applied: 335 },
+    { system: 'System 3 (demo)', plan: 290, applied: 270 },
+  ],
+  note: 'Example note (demo): one pump ran for part of the week during a repair.',
+} as const;

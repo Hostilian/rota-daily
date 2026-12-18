@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import Page from '@/components/Page';
+import WaterTemplate from '@/components/WaterTemplate';
 import WeeklyTemplate from '@/components/WeeklyTemplate';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
@@ -78,6 +79,7 @@ export default function Reports() {
             Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.
           </p>
           <WeeklyTemplate />
+          <WaterTemplate />
           <Card>
             <CardContent>
               <pre className="whitespace-pre-wrap text-sm">{report}</pre>
