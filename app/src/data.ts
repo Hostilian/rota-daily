@@ -55,6 +55,7 @@ export function seedState(): State {
       { id: 'g3', text: 'Upload drip line photos for all blocks (demo)', ownerId: 'wb', due: isoDay(4), done: true, source: 'manual' },
     ],
     voiceNotes: [],
+    suggestions: [],
     weeklyGoalHistory: [
       { week: 'Wk 1', percent: 55 },
       { week: 'Wk 2', percent: 62 },

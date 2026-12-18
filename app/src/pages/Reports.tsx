@@ -9,6 +9,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/storeContext';
 import { buildFridayReport } from '@/lib/analysis';
 import { isoDayOffset, isoToday } from '@/lib/dates';
@@ -40,6 +42,35 @@ export default function Reports() {
         </TabsList>
 
         <TabsContent value="friday" className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Who reports to whom</CardTitle>
+              <CardDescription>Workers report to the coordinator, who reports to the owner (demo counts).</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4 md:flex-row md:items-center">
+              {[
+                { label: 'Workers', value: `${state.uploads.filter(u => state.people.find(p => p.id === u.authorId)?.role === 'worker').length} uploads`, names: state.people.filter(p => p.role === 'worker') },
+                { label: 'Coordinator', value: `${state.tasks.filter(t => t.date >= weekFrom && t.done).length} tasks done`, names: state.people.filter(p => p.role === 'coordinator') },
+                { label: 'Owner', value: `${state.goals.filter(g => g.done).length} of ${state.goals.length} goals`, names: state.people.filter(p => p.role === 'owner') },
+              ].map((step, i, all) => (
+                <div key={step.label} className="flex flex-1 items-center gap-3">
+                  <div className="flex flex-1 flex-col gap-2 rounded-lg border p-3">
+                    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{step.label}</span>
+                    <span className="font-semibold">{step.value}</span>
+                    <div className="flex -space-x-2">
+                      {step.names.map(p => (
+                        <Avatar key={p.id} className="size-7 ring-2 ring-background">
+                          <AvatarFallback className="text-xs">{p.name.replace(' (demo)', '').split(' ').map(w => w[0]).join('')}</AvatarFallback>
+                        </Avatar>
+                      ))}
+                    </div>
+                  </div>
+                  {i < all.length - 1 && <ArrowRight className="hidden size-4 shrink-0 text-muted-foreground md:block" />}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
           <p className="text-sm text-muted-foreground">
             Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.
           </p>
