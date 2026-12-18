@@ -71,6 +71,8 @@ export type VoiceNote = {
 
 export type WeekPoint = { week: string; percent: number };
 
+export type Suggestion = { id: string; text: string; authorId: string; createdAt: string };
+
 export type State = {
   me: string;
   people: Person[];
@@ -84,6 +86,7 @@ export type State = {
   goals: Goal[];
   voiceNotes: VoiceNote[];
   weeklyGoalHistory: WeekPoint[];
+  suggestions: Suggestion[];
 };
 
 export type Action =
@@ -99,4 +102,5 @@ export type Action =
   | { type: 'block/add'; block: Block }
   | { type: 'voice/add'; note: VoiceNote }
   | { type: 'proposal/approve'; noteId: string; proposalId: string; task: Task | null; goal: Goal | null }
-  | { type: 'proposal/reject'; noteId: string; proposalId: string };
+  | { type: 'proposal/reject'; noteId: string; proposalId: string }
+  | { type: 'suggestion/add'; suggestion: Suggestion };

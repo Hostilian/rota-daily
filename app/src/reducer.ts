@@ -31,6 +31,8 @@ export function reducer(state: State, action: Action): State {
         goals: action.goal ? [...state.goals, action.goal] : state.goals,
         voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'approved'),
       };
+    case 'suggestion/add':
+      return { ...state, suggestions: [action.suggestion, ...state.suggestions] };
     case 'proposal/reject':
       return { ...state, voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'rejected') };
   }
