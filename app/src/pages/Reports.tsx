@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import Page from '@/components/Page';
+import WaterTemplate from '@/components/WaterTemplate';
+import WeeklyTemplate from '@/components/WeeklyTemplate';
+import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +22,7 @@ import type { Goal } from '@/types';
 const chartConfig: ChartConfig = { percent: { label: 'Goals done (%)', color: 'var(--chart-1)' } };
 
 export default function Reports() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const [goalText, setGoalText] = useState('');
   const [goalDue, setGoalDue] = useState(isoDayOffset(isoToday(), 7));
@@ -34,7 +38,7 @@ export default function Reports() {
   };
 
   return (
-    <Page title="Reports and goals">
+    <Page title={t('title.reports')}>
       <Tabs defaultValue="friday">
         <TabsList className="w-full">
           <TabsTrigger value="friday" className="flex-1">Friday report</TabsTrigger>
@@ -74,6 +78,8 @@ export default function Reports() {
           <p className="text-sm text-muted-foreground">
             Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.
           </p>
+          <WeeklyTemplate />
+          <WaterTemplate />
           <Card>
             <CardContent>
               <pre className="whitespace-pre-wrap text-sm">{report}</pre>

@@ -9,6 +9,7 @@ import Voice from './pages/Voice';
 import Satellite from './pages/Satellite';
 import Farms from './pages/Farms';
 import Uploads from './pages/Uploads';
+import Phenology from './pages/Phenology';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
 
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/voice" element={<Voice />} />
             <Route path="/satellite" element={<Satellite />} />
             <Route path="/farms" element={<Farms />} />
+            <Route path="/phenology" element={<Phenology />} />
             <Route path="/uploads" element={<Uploads />} />
           </Route>
           <Route path="*" element={<Navigate to="/today" replace />} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import { useStore } from '@/storeContext';
 import { coverColour, currentCover } from '@/lib/analysis';
@@ -8,6 +9,7 @@ import { demoCentre } from '@/data';
 
 // Leaflet (BSD-2-Clause) used directly. Blocks are drawn as plain polygons.
 export default function MapPage() {
+  const { t } = useLang();
   const { state } = useStore();
   const mapEl = useRef<HTMLDivElement>(null);
 
@@ -34,7 +36,7 @@ export default function MapPage() {
   }, [state.blocks]);
 
   return (
-    <Page title="Farm map">
+    <Page title={t('title.map')}>
       <p className="text-sm text-muted-foreground">Block shapes are invented (demo). Colour shows green cover from the newest snapshot.</p>
       <Card>
         <CardContent className="p-2">

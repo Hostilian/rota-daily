@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import PhotoThumb from '@/components/PhotoThumb';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { savePhoto } from '@/photos';
 const NO_BLOCK = 'none';
 
 export default function Uploads() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const [file, setFile] = useState<File | null>(null);
@@ -38,7 +40,7 @@ export default function Uploads() {
   };
 
   return (
-    <Page title="Photos and uploads" back>
+    <Page title={t('title.uploads')} back>
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">

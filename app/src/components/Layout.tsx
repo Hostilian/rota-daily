@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { CheckSquare, FileText, Home, Map as MapIcon, Mic, Image, Satellite, Warehouse } from 'lucide-react';
+import { CheckSquare, FileText, Home, Map as MapIcon, Mic, Image, Satellite, Sprout, Warehouse } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -17,32 +17,35 @@ import {
 } from '@/components/ui/sidebar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { setLang, useLang, type Key, type Lang } from '@/i18n';
 
-const daily = [
-  { to: '/today', label: 'Today', icon: Home },
-  { to: '/checklist', label: 'Checklist', icon: CheckSquare },
-  { to: '/reports', label: 'Reports & goals', icon: FileText },
-  { to: '/voice', label: 'Voice notes', icon: Mic },
+const daily: { to: string; key: Key; icon: typeof Home }[] = [
+  { to: '/today', key: 'nav.today', icon: Home },
+  { to: '/checklist', key: 'nav.checklist', icon: CheckSquare },
+  { to: '/reports', key: 'nav.reports', icon: FileText },
+  { to: '/voice', key: 'nav.voice', icon: Mic },
 ];
-const farm = [
-  { to: '/map', label: 'Farm map', icon: MapIcon },
-  { to: '/satellite', label: 'Satellite review', icon: Satellite },
-  { to: '/farms', label: 'Farm registry', icon: Warehouse },
-  { to: '/uploads', label: 'Photos & uploads', icon: Image },
+const farm: { to: string; key: Key; icon: typeof Home }[] = [
+  { to: '/map', key: 'nav.map', icon: MapIcon },
+  { to: '/satellite', key: 'nav.satellite', icon: Satellite },
+  { to: '/farms', key: 'nav.farms', icon: Warehouse },
+  { to: '/phenology', key: 'nav.phenology', icon: Sprout },
+  { to: '/uploads', key: 'nav.uploads', icon: Image },
 ];
 
 // shadcn/ui sidebar: a side bar on desktop, a sheet opened from the header on phones.
 export default function Layout() {
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
+  const { lang, t } = useLang();
   const initials = me.name.replace(' (demo)', '').split(' ').map(w => w[0]).join('').slice(0, 2);
 
-  const link = (item: { to: string; label: string; icon: typeof Home }) => (
+  const link = (item: { to: string; key: Key; icon: typeof Home }) => (
     <SidebarMenuItem key={item.to}>
-      <SidebarMenuButton asChild tooltip={item.label}>
+      <SidebarMenuButton asChild tooltip={t(item.key)}>
         <NavLink to={item.to}>
           <item.icon />
-          <span>{item.label}</span>
+          <span>{t(item.key)}</span>
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -64,13 +67,13 @@ export default function Layout() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Daily</SidebarGroupLabel>
+            <SidebarGroupLabel>{t('nav.daily')}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{daily.map(link)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarGroup>
-            <SidebarGroupLabel>Farm</SidebarGroupLabel>
+            <SidebarGroupLabel>{t('nav.farm')}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{farm.map(link)}</SidebarMenu>
             </SidebarGroupContent>
@@ -81,6 +84,15 @@ export default function Layout() {
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
             </Avatar>
+            <Select value={lang} onValueChange={v => setLang(v as Lang)}>
+              <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('nav.language')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="pt">Português</SelectItem>
+              </SelectContent>
+            </Select>
             <Select value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
               <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label="Signed in as (demo)">
                 <SelectValue />

@@ -5,9 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useLang } from '@/i18n';
 
 // Every page shows the demo label so no fake value can be mistaken for a live one.
 export default function Page({ title, subtitle, back, children }: { title: string; subtitle?: string; back?: boolean; children: ReactNode }) {
+  const { t } = useLang();
   return (
     <>
       <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
@@ -24,7 +26,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">DEMO · fake data</Badge>
+        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('demo.badge')}</Badge>
       </header>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">{children}</div>
     </>

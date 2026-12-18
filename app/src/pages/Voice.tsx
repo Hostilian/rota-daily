@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Page from '@/components/Page';
+import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +21,7 @@ const speechCtor = (): SpeechCtor | undefined => {
 };
 
 export default function Voice() {
+  const { t } = useLang();
   const { state, dispatch } = useStore();
   const [transcript, setTranscript] = useState('');
   const [listening, setListening] = useState(false);
@@ -68,7 +70,7 @@ export default function Voice() {
   };
 
   return (
-    <Page title="Voice notes">
+    <Page title={t('title.voice')}>
       <p className="text-sm text-muted-foreground">
         Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.
       </p>
