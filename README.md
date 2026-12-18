@@ -41,13 +41,16 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 
 | Part | Project | Licence |
 |---|---|---|
-| App shell, tabs, lists, forms | Ionic React (`@ionic/react`) | MIT |
-| Charts | Chart.js with `react-chartjs-2` | MIT |
+| Interface components (`src/components/ui`) | shadcn/ui, copied from `apps/v4/registry/new-york-v4/ui` | MIT |
+| Styling | Tailwind CSS v4, theme variables from shadcn `globals.css` | MIT |
+| Accessible primitives | Radix UI (`radix-ui`) | MIT |
+| Charts | Recharts (through the shadcn chart component) | MIT |
+| Icons | Lucide (`lucide-react`) | ISC |
 | Map | Leaflet (used directly) | BSD-2-Clause |
 | Local storage of photos | `idb-keyval` | Apache-2.0 |
 | Installable PWA and offline cache | `vite-plugin-pwa` | MIT |
 
-`react-leaflet` was removed: version 5 is under the Hippocratic License, not an open-source licence.
+`react-leaflet` was removed: version 5 is under the Hippocratic License, not an open-source licence. Ionic was replaced by shadcn/ui after the design decision on 18 Dec 2026.
 
 ## Not built yet (later phases)
 
