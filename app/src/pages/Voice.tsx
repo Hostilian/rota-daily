@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
-import { IonButton, IonItem, IonLabel, IonList, IonBadge, IonTextarea, IonNote } from '@ionic/react';
-import Shell from '../components/Shell';
-import { useStore } from '../storeContext';
-import { proposalsFromTranscript } from '../lib/voice';
-import { isoToday } from '../lib/dates';
-import type { Goal, Proposal, Task, VoiceNote } from '../types';
+import Page from '@/components/Page';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { useStore } from '@/storeContext';
+import { proposalsFromTranscript } from '@/lib/voice';
+import { isoToday } from '@/lib/dates';
+import type { Goal, Proposal, Task, VoiceNote } from '@/types';
 
 // Minimal typing for the browser speech API (not in every TypeScript lib).
 type SpeechResultEvent = { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> };
@@ -65,39 +68,48 @@ export default function Voice() {
   };
 
   return (
-    <Shell title="Voice notes">
-      <p>Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.</p>
-      {!Ctor && <p>Voice input is not available in this browser (demo). Type or paste the note instead.</p>}
-      <IonButton expand="block" disabled={!Ctor} color={listening ? 'danger' : 'primary'} onClick={toggleListening}>
+    <Page title="Voice notes">
+      <p className="text-sm text-muted-foreground">
+        Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.
+      </p>
+      {!Ctor && <p className="text-sm">Voice input is not available in this browser (demo). Type or paste the note instead.</p>}
+      <Button size="lg" variant={listening ? 'destructive' : 'default'} disabled={!Ctor} onClick={toggleListening}>
         {listening ? 'Stop listening' : 'Start listening (pt-PT)'}
-      </IonButton>
-      <IonItem>
-        <IonTextarea label="Transcript (demo)" autoGrow value={transcript} onIonInput={e => setTranscript(e.detail.value ?? '')} />
-      </IonItem>
-      <IonButton expand="block" onClick={makeProposals}>Turn into proposals</IonButton>
+      </Button>
+      <Textarea
+        aria-label="Transcript (demo)"
+        placeholder="Transcript (demo)"
+        rows={4}
+        value={transcript}
+        onChange={e => setTranscript(e.target.value)}
+      />
+      <Button variant="secondary" onClick={makeProposals}>Turn into proposals</Button>
 
       {state.voiceNotes.map(n => (
-        <IonList key={n.id} inset>
-          <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>"{n.transcript}"</p></IonLabel></IonItem>
-          {n.proposals.map(p => (
-            <IonItem key={p.id}>
-              <IonLabel className="ion-text-wrap">
-                <h2>{p.text}</h2>
-                <p>{p.kind} · due {p.due}{p.blockId ? ` · ${p.blockId}` : ''}{p.ownerId ? ` · ${state.people.find(x => x.id === p.ownerId)?.name}` : ''}</p>
-              </IonLabel>
-              {p.status === 'pending' ? (
-                <>
-                  <IonButton size="small" slot="end" onClick={() => approve(n.id, p)}>Approve</IonButton>
-                  <IonButton size="small" slot="end" fill="outline" onClick={() => dispatch({ type: 'proposal/reject', noteId: n.id, proposalId: p.id })}>Reject</IonButton>
-                </>
-              ) : (
-                <IonBadge slot="end" color={p.status === 'approved' ? 'success' : 'medium'}>{p.status}</IonBadge>
-              )}
-            </IonItem>
-          ))}
-          <IonNote className="ion-padding-start">{n.proposals.length} proposal(s) from this note (demo)</IonNote>
-        </IonList>
+        <Card key={n.id}>
+          <CardContent className="flex flex-col gap-3">
+            <p className="text-sm italic text-muted-foreground">“{n.transcript}”</p>
+            {n.proposals.map(p => (
+              <div key={p.id} className="flex flex-col gap-2 rounded-md border p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium">{p.text}</p>
+                  <Badge variant={p.status === 'approved' ? 'default' : 'outline'}>{p.status}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {p.kind} · due {p.due}{p.blockId ? ` · ${p.blockId}` : ''}{p.ownerId ? ` · ${state.people.find(x => x.id === p.ownerId)?.name}` : ''}
+                </p>
+                {p.status === 'pending' && (
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => approve(n.id, p)}>Approve</Button>
+                    <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'proposal/reject', noteId: n.id, proposalId: p.id })}>Reject</Button>
+                  </div>
+                )}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">{n.proposals.length} proposal(s) from this note (demo)</p>
+          </CardContent>
+        </Card>
       ))}
-    </Shell>
+    </Page>
   );
 }

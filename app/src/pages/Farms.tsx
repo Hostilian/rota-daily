@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import { IonButton, IonInput, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonNote } from '@ionic/react';
-import Shell from '../components/Shell';
-import { useStore } from '../storeContext';
-import { currentCover } from '../lib/analysis';
-import type { Block } from '../types';
+import Page from '@/components/Page';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useStore } from '@/storeContext';
+import { currentCover } from '@/lib/analysis';
+import type { Block } from '@/types';
 
 export default function Farms() {
   const { state, dispatch } = useStore();
@@ -29,34 +34,51 @@ export default function Farms() {
   };
 
   return (
-    <Shell title="Farm registry" back>
+    <Page title="Farm registry" back>
       {state.farms.map(f => (
-        <div key={f.id}>
-          <h3>{f.name}</h3>
-          <IonList inset>
+        <Card key={f.id}>
+          <CardHeader>
+            <CardTitle>{f.name}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col divide-y">
             {state.blocks.filter(b => b.farmId === f.id).map(b => (
-              <IonItem key={b.id}>
-                <IonLabel>
-                  <h2>{b.name}</h2>
-                  <p>ID {b.id} · {b.areaHa} ha · stage {b.stage} (demo)</p>
-                </IonLabel>
-                <IonNote slot="end">{currentCover(b) ?? 'no snapshot'}{currentCover(b) !== null ? '%' : ''}</IonNote>
-              </IonItem>
+              <div key={b.id} className="flex items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="font-medium">{b.name}</p>
+                  <p className="text-sm text-muted-foreground">ID {b.id} · {b.areaHa} ha · stage {b.stage} (demo)</p>
+                </div>
+                <Badge variant="secondary">
+                  {currentCover(b) === null ? 'no snapshot' : `${currentCover(b)}%`}
+                </Badge>
+              </div>
             ))}
-          </IonList>
-        </div>
+          </CardContent>
+        </Card>
       ))}
-      <h3>Add a block (demo)</h3>
-      <IonList inset>
-        <IonItem>
-          <IonSelect label="Farm" value={farmId} onIonChange={e => setFarmId(e.detail.value as string)}>
-            {state.farms.map(f => <IonSelectOption key={f.id} value={f.id}>{f.name}</IonSelectOption>)}
-          </IonSelect>
-        </IonItem>
-        <IonItem><IonInput label="Block name" value={name} onIonInput={e => setName(e.detail.value ?? '')} /></IonItem>
-        <IonItem><IonInput label="Area (ha)" type="number" value={area} onIonInput={e => setArea(e.detail.value ?? '')} /></IonItem>
-      </IonList>
-      <IonButton expand="block" onClick={add}>Add block</IonButton>
-    </Shell>
+
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <p className="font-medium">Add a block (demo)</p>
+          <div className="flex flex-col gap-2">
+            <Label>Farm</Label>
+            <Select value={farmId} onValueChange={setFarmId}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {state.farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="block-name">Block name</Label>
+            <Input id="block-name" value={name} onChange={e => setName(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="block-area">Area (ha)</Label>
+            <Input id="block-area" type="number" value={area} onChange={e => setArea(e.target.value)} />
+          </div>
+          <Button onClick={add}>Add block</Button>
+        </CardContent>
+      </Card>
+    </Page>
   );
 }

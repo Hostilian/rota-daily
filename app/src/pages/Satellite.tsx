@@ -1,41 +1,59 @@
-import { Chart as ChartJS, CategoryScale, Legend, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js';
-import { Line } from 'react-chartjs-2';
-import { IonChip, IonItem, IonLabel, IonList } from '@ionic/react';
-import Shell from '../components/Shell';
-import { useStore } from '../storeContext';
-import { coverChange, currentCover, isChanging, CHANGE_THRESHOLD } from '../lib/analysis';
-
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
-
-const COLOURS = ['#2e7d32', '#1565c0', '#ef6c00', '#6a1b9a'];
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
+import Page from '@/components/Page';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { useStore } from '@/storeContext';
+import { coverChange, currentCover, isChanging, CHANGE_THRESHOLD } from '@/lib/analysis';
 
 export default function Satellite() {
   const { state } = useStore();
-  const chart = {
-    labels: state.snapshotDates,
-    datasets: state.blocks.map((b, i) => ({
-      label: b.name,
-      data: b.cover,
-      borderColor: COLOURS[i % COLOURS.length],
-      backgroundColor: COLOURS[i % COLOURS.length],
-    })),
-  };
+  const config: ChartConfig = Object.fromEntries(
+    state.blocks.map((b, i) => [b.id, { label: b.name, color: `var(--chart-${(i % 5) + 1})` }]),
+  );
+  const rows = state.snapshotDates.map((date, i) => ({
+    date,
+    ...Object.fromEntries(state.blocks.map(b => [b.id, b.cover[i] ?? null])),
+  }));
+
   return (
-    <Shell title="Satellite review" back>
-      <p>Green cover (%) per block, one snapshot every 5 days (demo values). Newest cloud-free image: {state.newestCloudFree}.</p>
-      <Line data={chart} options={{ responsive: true, scales: { y: { min: 30, max: 80 } } }} />
-      <IonList inset>
+    <Page title="Satellite review" back>
+      <Card>
+        <CardHeader>
+          <CardTitle>Green cover per block</CardTitle>
+          <CardDescription>One snapshot every 5 days (demo values). Newest cloud-free image: {state.newestCloudFree}.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={config} className="h-64 w-full">
+            <LineChart data={rows} margin={{ left: 4, right: 12 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="date" tickLine={false} axisLine={false} />
+              <YAxis domain={[30, 80]} tickLine={false} axisLine={false} width={32} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              {state.blocks.map(b => (
+                <Line key={b.id} dataKey={b.id} stroke={`var(--color-${b.id})`} strokeWidth={2} dot={false} connectNulls />
+              ))}
+            </LineChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+
+      <div className="flex flex-col gap-2">
         {state.blocks.map(b => (
-          <IonItem key={b.id}>
-            <IonLabel>
-              <h2>{b.name}</h2>
-              <p>Now {currentCover(b) ?? 'n/a'}% · change {coverChange(b) ?? 'n/a'} pts · history {b.cover.join(', ') || 'none'}</p>
-            </IonLabel>
-            {isChanging(b) && <IonChip color="warning">changing ≥{CHANGE_THRESHOLD} pts</IonChip>}
-          </IonItem>
+          <Card key={b.id}>
+            <CardContent className="flex items-center justify-between gap-3 py-4">
+              <div>
+                <p className="font-medium">{b.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  Now {currentCover(b) ?? 'n/a'}% · change {coverChange(b) ?? 'n/a'} pts · history {b.cover.join(', ') || 'none'}
+                </p>
+              </div>
+              {isChanging(b) && <Badge variant="secondary">changing ≥{CHANGE_THRESHOLD} pts</Badge>}
+            </CardContent>
+          </Card>
         ))}
-      </IonList>
-      <p>A change flag says where the cover moved. It does not say why.</p>
-    </Shell>
+      </div>
+      <p className="text-xs text-muted-foreground">A change flag says where the cover moved. It does not say why.</p>
+    </Page>
   );
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import Shell from '../components/Shell';
-import { useStore } from '../storeContext';
-import { coverColour, currentCover } from '../lib/analysis';
-import { demoCentre } from '../data';
+import Page from '@/components/Page';
+import { Card, CardContent } from '@/components/ui/card';
+import { useStore } from '@/storeContext';
+import { coverColour, currentCover } from '@/lib/analysis';
+import { demoCentre } from '@/data';
 
 // Leaflet (BSD-2-Clause) used directly. Blocks are drawn as plain polygons.
 export default function MapPage() {
@@ -34,10 +34,14 @@ export default function MapPage() {
   }, [state.blocks]);
 
   return (
-    <Shell title="Farm map">
-      <p>Block shapes are invented (demo). Colour shows green cover from the newest snapshot.</p>
-      <div ref={mapEl} className="farm-map" />
-      <p className="legend">Green 60%+ · light green 50–59% · amber under 50% · grey no snapshot</p>
-    </Shell>
+    <Page title="Farm map">
+      <p className="text-sm text-muted-foreground">Block shapes are invented (demo). Colour shows green cover from the newest snapshot.</p>
+      <Card>
+        <CardContent className="p-2">
+          <div ref={mapEl} className="h-[60svh] w-full overflow-hidden rounded-md md:h-[70svh]" />
+        </CardContent>
+      </Card>
+      <p className="text-xs text-muted-foreground">Green 60%+ · light green 50–59% · amber under 50% · grey no snapshot</p>
+    </Page>
   );
 }

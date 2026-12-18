@@ -1,18 +1,23 @@
 import { useState } from 'react';
-import { Chart as ChartJS, BarElement, CategoryScale, Legend, LinearScale, Tooltip } from 'chart.js';
-import { Bar } from 'react-chartjs-2';
-import { IonButton, IonCheckbox, IonInput, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonNote } from '@ionic/react';
-import Shell from '../components/Shell';
-import { useStore } from '../storeContext';
-import { buildFridayReport } from '../lib/analysis';
-import { isoDayOffset, isoToday } from '../lib/dates';
-import type { Goal } from '../types';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import Page from '@/components/Page';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useStore } from '@/storeContext';
+import { buildFridayReport } from '@/lib/analysis';
+import { isoDayOffset, isoToday } from '@/lib/dates';
+import type { Goal } from '@/types';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+const chartConfig: ChartConfig = { percent: { label: 'Goals done (%)', color: 'var(--chart-1)' } };
 
 export default function Reports() {
   const { state, dispatch } = useStore();
-  const [view, setView] = useState<'friday' | 'monday'>('friday');
   const [goalText, setGoalText] = useState('');
   const [goalDue, setGoalDue] = useState(isoDayOffset(isoToday(), 7));
   const today = isoToday();
@@ -27,50 +32,75 @@ export default function Reports() {
   };
 
   return (
-    <Shell title="Reports and goals">
-      <IonSegment value={view} onIonChange={e => setView(e.detail.value as 'friday' | 'monday')}>
-        <IonSegmentButton value="friday"><IonLabel>Friday report</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="monday"><IonLabel>Monday goals</IonLabel></IonSegmentButton>
-      </IonSegment>
+    <Page title="Reports and goals">
+      <Tabs defaultValue="friday">
+        <TabsList className="w-full">
+          <TabsTrigger value="friday" className="flex-1">Friday report</TabsTrigger>
+          <TabsTrigger value="monday" className="flex-1">Monday goals</TabsTrigger>
+        </TabsList>
 
-      {view === 'friday' && (
-        <>
-          <p>Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes this on to the owner.</p>
-          <pre className="report">{report}</pre>
-          <IonButton expand="block" onClick={() => navigator.clipboard.writeText(report)}>Copy report text</IonButton>
-        </>
-      )}
+        <TabsContent value="friday" className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.
+          </p>
+          <Card>
+            <CardContent>
+              <pre className="whitespace-pre-wrap text-sm">{report}</pre>
+            </CardContent>
+          </Card>
+          <Button onClick={() => navigator.clipboard.writeText(report)}>Copy report text</Button>
+        </TabsContent>
 
-      {view === 'monday' && (
-        <>
-          <h3>Goals completed per week (demo)</h3>
-          <Bar
-            data={{
-              labels: state.weeklyGoalHistory.map(w => w.week),
-              datasets: [{ label: 'Goals done (%)', data: state.weeklyGoalHistory.map(w => w.percent), backgroundColor: '#2e7d32' }],
-            }}
-            options={{ scales: { y: { min: 0, max: 100 } } }}
-          />
-          <IonList inset>
-            {state.goals.map(g => (
-              <IonItem key={g.id}>
-                <IonCheckbox slot="start" checked={g.done} onIonChange={() => dispatch({ type: 'goal/toggle', id: g.id })} />
-                <IonLabel className="ion-text-wrap">
-                  <h2>{g.text}</h2>
-                  <p>{state.people.find(p => p.id === g.ownerId)?.name} · due {g.due}</p>
-                </IonLabel>
-                <IonNote slot="end">{g.source === 'voice' ? 'voice' : 'manual'}</IonNote>
-              </IonItem>
-            ))}
-          </IonList>
-          <h3>Add a goal (demo)</h3>
-          <IonList inset>
-            <IonItem><IonInput label="Goal" value={goalText} onIonInput={e => setGoalText(e.detail.value ?? '')} /></IonItem>
-            <IonItem><IonInput label="Due" type="date" value={goalDue} onIonInput={e => setGoalDue(e.detail.value ?? goalDue)} /></IonItem>
-          </IonList>
-          <IonButton expand="block" onClick={addGoal}>Add goal</IonButton>
-        </>
-      )}
-    </Shell>
+        <TabsContent value="monday" className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Goals completed per week</CardTitle>
+              <CardDescription>Demo values.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-56 w-full">
+                <BarChart data={state.weeklyGoalHistory}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="week" tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 100]} tickLine={false} axisLine={false} width={32} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="percent" fill="var(--color-percent)" radius={4} />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+
+          {state.goals.map(g => (
+            <Card key={g.id}>
+              <CardContent className="flex items-start gap-3 py-4">
+                <Checkbox checked={g.done} onCheckedChange={() => dispatch({ type: 'goal/toggle', id: g.id })} className="mt-1" />
+                <div className="flex flex-1 flex-col">
+                  <span className={g.done ? 'text-muted-foreground line-through' : 'font-medium'}>{g.text}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {state.people.find(p => p.id === g.ownerId)?.name} · due {g.due}
+                  </span>
+                </div>
+                <Badge variant="outline">{g.source === 'voice' ? 'voice' : 'manual'}</Badge>
+              </CardContent>
+            </Card>
+          ))}
+
+          <Card>
+            <CardContent className="flex flex-col gap-4">
+              <p className="font-medium">Add a goal (demo)</p>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="goal-text">Goal</Label>
+                <Input id="goal-text" value={goalText} onChange={e => setGoalText(e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="goal-due">Due</Label>
+                <Input id="goal-due" type="date" value={goalDue} onChange={e => setGoalDue(e.target.value || goalDue)} />
+              </div>
+              <Button onClick={addGoal}>Add goal</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </Page>
   );
 }

@@ -1,8 +1,0 @@
-.demo-label { font-size: 12px; font-weight: 600; color: var(--ion-color-warning-shade); margin-top: 0; }
-.farm-map { height: 360px; width: 100%; border-radius: 8px; }
-.legend { font-size: 13px; }
-.report { white-space: pre-wrap; font-size: 13px; background: var(--ion-color-light); padding: 12px; border-radius: 8px; }
-.thumb { width: 100%; max-width: 280px; border-radius: 8px; display: block; margin: 8px 0; }
-.photo-button { display: inline-block; margin-top: 8px; color: var(--ion-color-primary); cursor: pointer; }
-.alert-row { margin-bottom: 12px; }
-.upload-row { margin-bottom: 16px; }
