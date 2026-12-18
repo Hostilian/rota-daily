@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import Page from '@/components/Page';
+import WeeklyTemplate from '@/components/WeeklyTemplate';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,7 @@ export default function Reports() {
           <p className="text-sm text-muted-foreground">
             Week {weekFrom} to {today}. Built from checklists, uploads, alerts and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.
           </p>
+          <WeeklyTemplate />
           <Card>
             <CardContent>
               <pre className="whitespace-pre-wrap text-sm">{report}</pre>
