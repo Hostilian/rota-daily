@@ -1,15 +1,18 @@
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
+
+// Distinct colours per block; the theme's chart blues are too close to tell apart.
+const BLOCK_COLOURS = ['#2e7d32', '#1565c0', '#ef6c00', '#8e24aa'];
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging, CHANGE_THRESHOLD } from '@/lib/analysis';
 
 export default function Satellite() {
   const { state } = useStore();
   const config: ChartConfig = Object.fromEntries(
-    state.blocks.map((b, i) => [b.id, { label: b.name, color: `var(--chart-${(i % 5) + 1})` }]),
+    state.blocks.map((b, i) => [b.id, { label: b.name, color: BLOCK_COLOURS[i % BLOCK_COLOURS.length] }]),
   );
   const rows = state.snapshotDates.map((date, i) => ({
     date,
@@ -30,8 +33,9 @@ export default function Satellite() {
               <XAxis dataKey="date" tickLine={false} axisLine={false} />
               <YAxis domain={[30, 80]} tickLine={false} axisLine={false} width={32} />
               <ChartTooltip content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
               {state.blocks.map(b => (
-                <Line key={b.id} dataKey={b.id} stroke={`var(--color-${b.id})`} strokeWidth={2} dot={false} connectNulls />
+                <Line key={b.id} dataKey={b.id} stroke={BLOCK_COLOURS[state.blocks.indexOf(b) % BLOCK_COLOURS.length]} strokeWidth={2} dot={false} connectNulls />
               ))}
             </LineChart>
           </ChartContainer>
