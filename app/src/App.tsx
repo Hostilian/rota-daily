@@ -6,6 +6,7 @@ import MapPage from './pages/MapPage';
 import Checklist from './pages/Checklist';
 import Reports from './pages/Reports';
 import Voice from './pages/Voice';
+import ZoneRanking from '@/pages/ZoneRanking';
 import Satellite from './pages/Satellite';
 import Farms from './pages/Farms';
 import Uploads from './pages/Uploads';
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/voice" element={<Voice />} />
             <Route path="/satellite" element={<Satellite />} />
+            <Route path="/zones" element={<ZoneRanking />} />
             <Route path="/farms" element={<Farms />} />
             <Route path="/phenology" element={<Phenology />} />
             <Route path="/uploads" element={<Uploads />} />
