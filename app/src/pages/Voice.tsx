@@ -21,7 +21,8 @@ const speechCtor = (): SpeechCtor | undefined => {
 };
 
 export default function Voice() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const speechLang = lang === 'pt' ? 'pt-PT' : 'en-GB';
   const { state, dispatch } = useStore();
   const [transcript, setTranscript] = useState('');
   const [listening, setListening] = useState(false);
@@ -37,7 +38,7 @@ export default function Voice() {
       return;
     }
     const rec = new Ctor();
-    rec.lang = 'pt-PT';
+    rec.lang = speechLang;
     rec.continuous = true;
     rec.interimResults = false;
     rec.onresult = e => {
@@ -76,7 +77,7 @@ export default function Voice() {
       </p>
       {!Ctor && <p className="text-sm">Voice input is not available in this browser (demo). Type or paste the note instead.</p>}
       <Button size="lg" variant={listening ? 'destructive' : 'default'} disabled={!Ctor} onClick={toggleListening}>
-        {listening ? 'Stop listening' : 'Start listening (pt-PT)'}
+        {listening ? 'Stop listening' : `Start listening (${speechLang})`}
       </Button>
       <Textarea
         aria-label="Transcript (demo)"

@@ -16,5 +16,5 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
 function load(): State {
   const saved = localStorage.getItem(KEY);
-  return saved ? (JSON.parse(saved) as State) : seedState();
+  return saved ? { ...seedState(), ...(JSON.parse(saved) as Partial<State>) } : seedState();
 }
