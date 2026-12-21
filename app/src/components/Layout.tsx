@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { CheckSquare, FileText, Home, Map as MapIcon, Mic, Image, Satellite, Sprout, Warehouse } from 'lucide-react';
+import { Leaf, CheckSquare, FileText, Home, Map as MapIcon, Mic, Image, Satellite, Sprout, Warehouse } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -28,6 +28,7 @@ const daily: { to: string; key: Key; icon: typeof Home }[] = [
 const farm: { to: string; key: Key; icon: typeof Home }[] = [
   { to: '/map', key: 'nav.map', icon: MapIcon },
   { to: '/satellite', key: 'nav.satellite', icon: Satellite },
+  { to: '/zones', key: 'nav.zones', icon: Leaf },
   { to: '/farms', key: 'nav.farms', icon: Warehouse },
   { to: '/phenology', key: 'nav.phenology', icon: Sprout },
   { to: '/uploads', key: 'nav.uploads', icon: Image },
