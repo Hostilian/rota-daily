@@ -13,6 +13,8 @@ import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { useStore } from '@/storeContext';
 import { currentCover, coverChange, isChanging } from '@/lib/analysis';
+import { rankZones } from '@/lib/ranking';
+import { DEMO_ZONES, demoImageDates } from '@/lib/zonesDemo';
 import { isoToday } from '@/lib/dates';
 import type { Alert } from '@/types';
 
@@ -20,7 +22,7 @@ import type { Alert } from '@/types';
 const anomalies = [
   { id: 'an1', source: 'Soil probe', icon: Droplets, text: 'Reading missing for 6 hours at Block 03 (demo)', level: 'urgent' as const },
   { id: 'an2', source: 'Irrigation', icon: Droplets, text: 'Pump pressure below target at Block 02 (demo)', level: 'info' as const },
-  { id: 'an3', source: 'Satellite', icon: Leaf, text: 'Cover rose 6 points at Block 02 since last snapshot (demo)', level: 'info' as const },
+  { id: 'an3', source: 'Nitrogen ranking', icon: Leaf, text: 'Two zones in the lower band this week: walk there first (demo)', level: 'info' as const },
 ];
 
 export default function Today() {
@@ -32,13 +34,13 @@ export default function Today() {
   const [suggestion, setSuggestion] = useState('');
   const [speaking, setSpeaking] = useState(false);
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
-  const changing = state.blocks.filter(isChanging);
+  const zoneBands = rankZones(DEMO_ZONES);
+  const walkFirst = DEMO_ZONES.filter(z => zoneBands[z.id] === 'lower');
+  const imageDates = demoImageDates();
   const today = isoToday();
   const todays = state.tasks.filter(t => t.date === today);
   const doneToday = todays.filter(t => t.done).length;
   const myOpen = todays.filter(t => t.ownerId === me.id && !t.done).length;
-  const covers = state.blocks.map(currentCover).filter((c): c is number => c !== null);
-  const avgCover = covers.length ? Math.round(covers.reduce((a, b) => a + b, 0) / covers.length) : null;
   const goalsDone = state.goals.filter(g => g.done).length;
   const goalPct = state.goals.length ? Math.round((goalsDone / state.goals.length) * 100) : 0;
   const totalHa = state.blocks.reduce((a, b) => a + b.areaHa, 0).toFixed(1);
@@ -59,7 +61,7 @@ export default function Today() {
     setSuggestion('');
   };
 
-  const summary = `Today, ${doneToday} of ${todays.length} checklist tasks are done. ${changing.length} block${changing.length === 1 ? ' is' : 's are'} changing since the last satellite snapshot. ${openUrgent.length} urgent alert${openUrgent.length === 1 ? '' : 's'} open. Demo values.`;
+  const summary = `Today, ${doneToday} of ${todays.length} checklist tasks are done. ${walkFirst.length} zone${walkFirst.length === 1 ? ' is' : 's are'} in the lower nitrogen band this week. ${openUrgent.length} urgent alert${openUrgent.length === 1 ? '' : 's'} open. Demo values.`;
   const readAloud = () => {
     if (!('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(summary);
@@ -75,9 +77,10 @@ export default function Today() {
       <Card className="border-0 bg-gradient-to-br from-emerald-700 to-emerald-500 text-white shadow-md">
         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm text-white/90">Demo Farm A · average green cover</p>
-            <p className="text-4xl font-bold tracking-tight">{avgCover === null ? 'n/a' : `${avgCover}%`}</p>
-            <p className="mt-1 text-sm text-white/90">Newest cloud-free image {state.newestCloudFree} (demo)</p>
+            <p className="text-sm text-white/90">Demo Farm A · nitrogen ranking this week</p>
+            <p className="text-4xl font-bold tracking-tight">{walkFirst.length} zones to walk first</p>
+            <p className="mt-1 text-sm text-white/90">{walkFirst.map(z => z.name).join(', ')} · image {imageDates.imageUsed} (demo)</p>
+            <Button variant="secondary" size="sm" asChild className="mt-3"><Link to="/zones">Open the ranking</Link></Button>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2">
@@ -97,7 +100,7 @@ export default function Today() {
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Tasks done today" value={`${doneToday}/${todays.length}`} hint={`${myOpen} open for you`} icon={CheckSquare} />
-        <Kpi label="Blocks changing" value={String(changing.length)} hint="since last snapshot" icon={Satellite} />
+        <Kpi label="Zones to walk first" value={String(walkFirst.length)} hint="lower nitrogen band" icon={Leaf} />
         <Kpi label="Open urgent alerts" value={String(openUrgent.length)} hint={openUrgent.length ? 'needs attention' : 'all clear'} icon={Bell} />
         <Kpi label="Goals done" value={`${goalPct}%`} hint={`${goalsDone} of ${state.goals.length} this week`} icon={Sparkles} />
       </div>

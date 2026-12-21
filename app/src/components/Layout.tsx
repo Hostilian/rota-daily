@@ -85,6 +85,7 @@ export default function Layout() {
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
             </Avatar>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:hidden">
             <Select value={lang} onValueChange={v => setLang(v as Lang)}>
               <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('nav.language')}>
                 <SelectValue />
@@ -102,6 +103,7 @@ export default function Layout() {
                 {state.people.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
               </SelectContent>
             </Select>
+            </div>
           </div>
         </SidebarFooter>
       </Sidebar>
