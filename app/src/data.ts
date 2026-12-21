@@ -56,6 +56,7 @@ export function seedState(): State {
     ],
     voiceNotes: [],
     suggestions: [],
+    weeklyReports: [],
     weeklyGoalHistory: [
       { week: 'Wk 1', percent: 55 },
       { week: 'Wk 2', percent: 62 },

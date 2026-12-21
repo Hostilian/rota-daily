@@ -87,7 +87,11 @@ export type State = {
   voiceNotes: VoiceNote[];
   weeklyGoalHistory: WeekPoint[];
   suggestions: Suggestion[];
+  weeklyReports: WeeklyReport[];
 };
+
+// A weekly report a coordinator or worker sends to the owner. Keys are the section titles.
+export type WeeklyReport = { id: string; authorId: string; week: string; sections: Record<string, string>; sentAt: string };
 
 export type Action =
   | { type: 'me/set'; id: string }
@@ -103,4 +107,5 @@ export type Action =
   | { type: 'voice/add'; note: VoiceNote }
   | { type: 'proposal/approve'; noteId: string; proposalId: string; task: Task | null; goal: Goal | null }
   | { type: 'proposal/reject'; noteId: string; proposalId: string }
-  | { type: 'suggestion/add'; suggestion: Suggestion };
+  | { type: 'suggestion/add'; suggestion: Suggestion }
+  | { type: 'report/send'; report: WeeklyReport };

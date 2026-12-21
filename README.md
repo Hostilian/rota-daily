@@ -9,14 +9,16 @@ This public repository has two parts.
 
 | Screen | What it shows | Source of the demo values |
 |---|---|---|
-| Today | Newest cloud-free date, blocks changing since the last snapshot, urgent alerts (coordinators get a pop-up), my open tasks | Seed data |
+| Today | Zones to walk first from the weekly nitrogen ranking, urgent alerts (coordinators get a pop-up), tasks, goals, anomalies, suggestions | Seed data |
 | Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
 | Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
-| Reports | Friday report built from tasks, uploads, alerts and satellite cover (copy as text); Monday goals with a weekly completion chart | Computed from app data |
-| Voice | Speak or type a note (browser speech input where supported). Each sentence becomes a proposed goal or task. Nothing changes until a person approves | Rule-based parser, not AI |
+| Reports | Who reports to whom; weekly report form with the team's seven sections, sent to the owner; water report card; Friday report text; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
+| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
 | Satellite | Green cover per block, one snapshot every 5 days, change flag at 3 points or more (says where, not why) | Canned demo values |
 | Farms | Farms and blocks; add a block | Seed data plus entries |
 | Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
+| Zone ranking | Weekly within-orchard nitrogen ranking in thirds, no-data zones, next steps, water stress not built yet | Invented zone values |
+| Phenology | Stage by block and variety on the team's A to H scale, flower % | Invented values |
 
 ## Rules
 
@@ -32,7 +34,7 @@ cd app
 npm ci --legacy-peer-deps
 npm run dev          # local preview
 npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
-node --test src/lib/analysis.test.ts src/lib/voice.test.ts   # unit tests
+node --test src/lib/analysis.test.ts src/lib/voice.test.ts src/lib/ranking.test.ts   # unit tests
 ```
 
 The app installs to the home screen as a PWA. Once the app shell is cached, the demo works offline. Map tiles need a connection.
@@ -48,6 +50,7 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 | Icons | Lucide (`lucide-react`) | ISC |
 | Map | Leaflet (used directly) | BSD-2-Clause |
 | Local storage of photos | `idb-keyval` | Apache-2.0 |
+| Due dates in voice notes (English and Portuguese) | `chrono-node` (github.com/wanasit/chrono) | MIT |
 | Installable PWA and offline cache | `vite-plugin-pwa` | MIT |
 
 `react-leaflet` was removed: version 5 is under the Hippocratic License, not an open-source licence. Ionic was replaced by shadcn/ui after the design decision on 18 Dec 2026.
@@ -55,8 +58,8 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 ## Not built yet (later phases)
 
 - Real login, roles and sync between phones (needs a private backend and an approved host).
-- Portuguese interface text (the demo is in English; voice input asks for pt-PT).
-- Weekly reports sent to the coordinator or owner (the demo copies text).
+- Portuguese text inside every screen (the switch covers the menu and page titles).
+- Sending weekly reports between phones (the demo keeps them on one device).
 - Image resizing, consent and retention rules for worker photos and locations.
 
 ## Status
