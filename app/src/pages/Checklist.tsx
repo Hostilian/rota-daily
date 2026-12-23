@@ -27,8 +27,8 @@ export default function Checklist() {
   const [blockId, setBlockId] = useState(NO_BLOCK);
   const [ownerId, setOwnerId] = useState(workers[0].id);
   const today = isoToday();
-  const shown = state.tasks.filter(t => t.ownerId === viewId && t.date === today);
-  const done = shown.filter(t => t.done).length;
+  const shown = state.tasks.filter(task => task.ownerId === viewId && task.date === today);
+  const done = shown.filter(task => task.done).length;
 
   const delegate = () => {
     if (!text.trim()) return;
@@ -54,35 +54,35 @@ export default function Checklist() {
   };
 
   return (
-    <Page title={t('title.checklist')}>
+    <Page title={t('Daily checklist')}>
       <Tabs value={viewId} onValueChange={setViewId}>
         <TabsList className="w-full">
           {state.people.filter(p => p.role !== 'owner').map(p => (
-            <TabsTrigger key={p.id} value={p.id} className="flex-1">{p.name.replace(' (demo)', '')}</TabsTrigger>
+            <TabsTrigger key={p.id} value={p.id} className="flex-1">{t(p.name).replace(' (demo)', '')}</TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
 
-      <p className="text-sm text-muted-foreground">{today} · {done} of {shown.length} done</p>
+      <p className="text-sm text-muted-foreground">{today} · {t('{done} of {total} done', { done, total: shown.length })}</p>
 
-      {shown.length === 0 && <p className="text-sm text-muted-foreground">No tasks today (demo).</p>}
-      {shown.map(t => (
-        <Card key={t.id}>
+      {shown.length === 0 && <p className="text-sm text-muted-foreground">{t('No tasks today (demo).')}</p>}
+      {shown.map(task => (
+        <Card key={task.id}>
           <CardContent className="flex flex-col gap-3">
             <label className="flex items-start gap-3">
-              <Checkbox checked={t.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: t.id })} className="mt-1" />
+              <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="mt-1" />
               <span className="flex flex-col">
-                <span className={t.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t.text}</span>
+                <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(task.text)}</span>
                 <span className="text-sm text-muted-foreground">
-                  {t.blockId ? state.blocks.find(b => b.id === t.blockId)?.name : 'Whole farm'}
+                  {task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')}
                 </span>
               </span>
             </label>
-            {t.photoIds.map(id => <PhotoThumb key={id} photoId={id} />)}
+            {task.photoIds.map(id => <PhotoThumb key={id} photoId={id} />)}
             <Button variant="outline" size="sm" className="w-fit" asChild>
               <label className="cursor-pointer">
-                Add photo
-                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => attach(t.id, e.target.files?.[0])} />
+                {t('Add photo')}
+                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => attach(task.id, e.target.files?.[0])} />
               </label>
             </Button>
           </CardContent>
@@ -92,31 +92,31 @@ export default function Checklist() {
       {isCoordinator && (
         <Card>
           <CardContent className="flex flex-col gap-4">
-            <p className="font-medium">Delegate a task (demo)</p>
+            <p className="font-medium">{t('Delegate a task (demo)')}</p>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="task-text">Task</Label>
+              <Label htmlFor="task-text">{t('Task')}</Label>
               <Input id="task-text" value={text} onChange={e => setText(e.target.value)} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Person</Label>
+              <Label>{t('Person')}</Label>
               <Select value={ownerId} onValueChange={setOwnerId}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {workers.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                  {workers.map(p => <SelectItem key={p.id} value={p.id}>{t(p.name)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Block</Label>
+              <Label>{t('Block')}</Label>
               <Select value={blockId} onValueChange={setBlockId}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_BLOCK}>Whole farm</SelectItem>
-                  {state.blocks.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+                  <SelectItem value={NO_BLOCK}>{t('Whole farm')}</SelectItem>
+                  {state.blocks.map(b => <SelectItem key={b.id} value={b.id}>{t(b.name)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={delegate}>Add task</Button>
+            <Button onClick={delegate}>{t('Add task')}</Button>
           </CardContent>
         </Card>
       )}

@@ -7,35 +7,35 @@ import { demoPhenology, phenologyStages } from '@/lib/reportTemplates';
 export default function Phenology() {
   const { t } = useLang();
   return (
-    <Page title={t('title.phenology')}>
+    <Page title={t('Phenology')}>
       <Card>
         <CardHeader>
-          <CardTitle>Stage by block (demo)</CardTitle>
+          <CardTitle>{t('Stage by block (demo)')}</CardTitle>
           <CardDescription>
-            Stages use the team scale {phenologyStages[0]} to {phenologyStages[phenologyStages.length - 1]}. Values are invented.
+            {t('Stages use the team scale {first} to {last}. Values are invented.', { first: phenologyStages[0], last: phenologyStages[phenologyStages.length - 1] })}
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Block</th>
-                <th className="py-2 pr-3 font-medium">Variety</th>
-                <th className="py-2 pr-3 font-medium">Most behind</th>
-                <th className="py-2 pr-3 font-medium">Most advanced</th>
-                <th className="py-2 pr-3 font-medium">Predominant</th>
-                <th className="py-2 font-medium">Flowers</th>
+                <th className="py-2 pr-3 font-medium">{t('Block')}</th>
+                <th className="py-2 pr-3 font-medium">{t('Variety')}</th>
+                <th className="py-2 pr-3 font-medium">{t('Most behind')}</th>
+                <th className="py-2 pr-3 font-medium">{t('Most advanced')}</th>
+                <th className="py-2 pr-3 font-medium">{t('Predominant')}</th>
+                <th className="py-2 font-medium">{t('Flowers')}</th>
               </tr>
             </thead>
             <tbody>
               {demoPhenology.map(row => (
                 <tr key={row.system + row.variety} className="border-b last:border-0">
-                  <td className="py-2 pr-3">{row.system}</td>
-                  <td className="py-2 pr-3">{row.variety}</td>
+                  <td className="py-2 pr-3">{t(row.system)}</td>
+                  <td className="py-2 pr-3">{t(row.variety)}</td>
                   <td className="py-2 pr-3">{row.mostBehind}</td>
                   <td className="py-2 pr-3">{row.mostAdvanced}</td>
                   <td className="py-2 pr-3 font-semibold">{row.predominant}</td>
-                  <td className="py-2">{row.flowerPct === null ? 'not recorded' : `${row.flowerPct}%`}</td>
+                  <td className="py-2">{row.flowerPct === null ? t('not recorded') : `${row.flowerPct}%`}</td>
                 </tr>
               ))}
             </tbody>

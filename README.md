@@ -2,18 +2,18 @@
 
 This public repository has two parts.
 
-1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. Every screen says "DEMO · fake data only".
+1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. Every screen says "DEMO · fake data only" (English or Portuguese, from the language switch). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing.
 2. **Real product (research-gated).** Real farm data is not in this repo. It waits for the research phase and an authorised, private place to live.
 
 ## Screens (demo)
 
 | Screen | What it shows | Source of the demo values |
 |---|---|---|
-| Today | Zones to walk first from the weekly nitrogen ranking, urgent alerts (coordinators get a pop-up), tasks, goals, anomalies, suggestions | Seed data |
+| Today | Zones to walk first from the weekly nitrogen ranking, urgent alerts (coordinators get a pop-up), messages from workers, tasks, goals, anomalies, suggestions | Seed data |
 | Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
 | Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
-| Reports | Who reports to whom; weekly report form with the team's seven sections, sent to the owner; water report card; Friday report text; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
-| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
+| Reports | Who reports to whom; the coordinator's evening update (each line can become a Monday goal); weekly report form with the team's seven sections, sent to the owner; water report card; Friday report text, which includes the week's evening updates; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
+| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. A worker can send the note to the coordinator's inbox. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
 | Satellite | Green cover per block, one snapshot every 5 days, change flag at 3 points or more (says where, not why) | Canned demo values |
 | Farms | Farms and blocks; add a block | Seed data plus entries |
 | Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
@@ -58,8 +58,7 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 ## Not built yet (later phases)
 
 - Real login, roles and sync between phones (needs a private backend and an approved host).
-- Portuguese text inside every screen (the switch covers the menu and page titles).
-- Sending weekly reports between phones (the demo keeps them on one device).
+- Sending weekly reports and messages between phones (the demo keeps them on one device).
 - Image resizing, consent and retention rules for worker photos and locations.
 
 ## Status
