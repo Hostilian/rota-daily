@@ -1,40 +1,39 @@
-import { useSyncExternalStore } from 'react';
+import i18next from 'i18next';
+import { initReactI18next, useTranslation } from 'react-i18next';
 import { ptDictionary } from './i18nDict';
 
 // Two languages only: English (default) and Portuguese (Portugal).
-// The English text is the key. Text the user types is never translated.
+// The English text is the key. Text the user types is never translated: i18next returns a missing key unchanged.
 export type Lang = 'en' | 'pt';
 export type Vars = Record<string, string | number>;
 
 const KEY = 'rota-daily-lang';
 
+void i18next.use(initReactI18next).init({
+  lng: localStorage.getItem(KEY) === 'pt' ? 'pt' : 'en',
+  fallbackLng: 'en',
+  resources: { en: { translation: {} }, pt: { translation: ptDictionary } },
+  keySeparator: false,
+  nsSeparator: false,
+  interpolation: { prefix: '{', suffix: '}', escapeValue: false },
+});
+
 export function translate(lang: Lang, english: string, vars: Vars = {}): string {
-  const base = lang === 'pt' ? ptDictionary[english] ?? english : english;
-  return base.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name]));
-}
-
-const listeners = new Set<() => void>();
-
-function readLang(): Lang {
-  return localStorage.getItem(KEY) === 'pt' ? 'pt' : 'en';
+  return i18next.getFixedT(lang)(english, vars);
 }
 
 export function setLang(lang: Lang) {
   localStorage.setItem(KEY, lang);
-  listeners.forEach(l => l());
+  void i18next.changeLanguage(lang);
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-// Each page subscribes, so a language switch re-renders every screen.
+// Components re-render on a language switch because react-i18next subscribes to it.
 export function useLang() {
-  const lang = useSyncExternalStore(subscribe, readLang, () => 'en' as Lang);
+  const { t, i18n } = useTranslation();
+  const lang: Lang = i18n.language === 'pt' ? 'pt' : 'en';
   return {
     lang,
-    t: (english: string, vars?: Vars): string => translate(lang, english, vars),
+    t: (english: string, vars: Vars = {}): string => t(english, vars),
     locale: lang === 'pt' ? 'pt-PT' : 'en-GB',
   };
 }
