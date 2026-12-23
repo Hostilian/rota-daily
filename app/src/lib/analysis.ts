@@ -23,37 +23,50 @@ export function coverColour(pct: number | null): string {
   return '#f9a825';
 }
 
-export function buildFridayReport(state: State, from: string, to: string): string {
+export type Translate = (english: string, vars?: Record<string, string | number>) => string;
+
+export function buildFridayReport(state: State, from: string, to: string, t: Translate): string {
   const inWeek = (day: string) => day >= from && day <= to;
-  const tasks = state.tasks.filter(t => inWeek(t.date));
+  const tasks = state.tasks.filter(task => inWeek(task.date));
   const uploads = state.uploads.filter(u => inWeek(u.createdAt.slice(0, 10)));
   const urgent = state.alerts.filter(a => a.level === 'urgent' && inWeek(a.createdAt.slice(0, 10)));
-  const blockName = (id: string | null) => state.blocks.find(b => b.id === id)?.name ?? 'Whole farm';
+  const evenings = state.eveningUpdates.filter(e => inWeek(e.date));
+  const blockName = (id: string | null) => (id ? t(state.blocks.find(b => b.id === id)!.name) : t('Whole farm'));
+  const noSnapshot = t('no snapshot');
 
   const lines = [
-    `Friday report (DEMO, fake data) · week ${from} to ${to}`,
+    t('Friday report (DEMO, fake data) · week {from} to {to}', { from, to }),
     '',
-    'Blocks',
+    t('Blocks'),
     ...state.blocks.map(b => {
       const cover = currentCover(b);
       const change = coverChange(b);
-      const flag = isChanging(b) ? ' (changing)' : '';
-      return `- ${b.name}: cover ${cover ?? 'no snapshot'}%, change ${change ?? 'n/a'} pts${flag}, stage ${b.stage} (demo)`;
+      const flag = isChanging(b) ? t(' (changing)') : '';
+      return t('- {name}: cover {cover}, change {change} pts{flag}, stage {stage} (demo)', {
+        name: t(b.name),
+        cover: cover === null ? noSnapshot : `${cover}%`,
+        change: change ?? t('n/a'),
+        flag,
+        stage: b.stage,
+      });
     }),
     '',
-    'Tasks by person',
+    t('Tasks by person'),
     ...state.people
       .filter(p => p.role !== 'owner')
       .map(p => {
-        const mine = tasks.filter(t => t.ownerId === p.id);
-        return `- ${p.name}: ${mine.filter(t => t.done).length} of ${mine.length} done`;
+        const mine = tasks.filter(task => task.ownerId === p.id);
+        return t('- {name}: {done} of {total} done', { name: t(p.name), done: mine.filter(task => task.done).length, total: mine.length });
       }),
     '',
-    `Photos and notes uploaded: ${uploads.length}`,
-    ...uploads.map(u => `- ${blockName(u.blockId)}: ${u.caption || '(no caption)'}`),
+    t('Photos and notes uploaded: {count}', { count: uploads.length }),
+    ...uploads.map(u => t('- {block}: {caption}', { block: blockName(u.blockId), caption: u.caption || t('(no caption)') })),
     '',
-    `Urgent alerts: ${urgent.length}`,
-    ...urgent.map(a => `- ${a.text} (${a.acknowledged ? 'acknowledged' : 'open'})`),
+    t('Evening updates from the coordinator'),
+    ...(evenings.length ? evenings.map(e => `- ${e.date}: ${e.text}`) : [t('None this week.')]),
+    '',
+    t('Urgent alerts: {count}', { count: urgent.length }),
+    ...urgent.map(a => t('- {text} ({status})', { text: t(a.text), status: a.acknowledged ? t('acknowledged') : t('open') })),
   ];
   return lines.join('\n');
 }

@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useStore } from '@/storeContext';
 import { proposalsFromTranscript } from '@/lib/voice';
 import { isoToday } from '@/lib/dates';
-import type { Goal, Proposal, Task, VoiceNote } from '@/types';
+import type { Goal, InboxMessage, Proposal, Task, VoiceNote } from '@/types';
 
 // Minimal typing for the browser speech API (not in every TypeScript lib).
 type SpeechResultEvent = { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> };
@@ -21,14 +21,15 @@ const speechCtor = (): SpeechCtor | undefined => {
 };
 
 export default function Voice() {
-  const { t, lang } = useLang();
-  const speechLang = lang === 'pt' ? 'pt-PT' : 'en-GB';
+  const { t, locale } = useLang();
+  const speechLang = locale;
   const { state, dispatch } = useStore();
   const [transcript, setTranscript] = useState('');
   const [listening, setListening] = useState(false);
   const recogRef = useRef<SpeechRecognitionLike | null>(null);
   const Ctor = speechCtor();
   const me = state.people.find(p => p.id === state.me)!;
+  const transcriptText = transcript.trim();
 
   const toggleListening = () => {
     if (!Ctor) return;
@@ -43,7 +44,7 @@ export default function Voice() {
     rec.interimResults = false;
     rec.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) setTranscript(t => `${t} ${e.results[i][0].transcript}`.trim());
+        if (e.results[i].isFinal) setTranscript(prev => `${prev} ${e.results[i][0].transcript}`.trim());
       }
     };
     rec.start();
@@ -59,6 +60,14 @@ export default function Voice() {
     setTranscript('');
   };
 
+  // A worker's note goes to the coordinators' inbox as it was said. Nothing else changes.
+  const sendToCoordinator = () => {
+    if (!transcriptText) return;
+    const message: InboxMessage = { id: crypto.randomUUID(), authorId: me.id, text: transcriptText, createdAt: new Date().toISOString(), read: false };
+    dispatch({ type: 'inbox/add', message });
+    setTranscript('');
+  };
+
   const approve = (noteId: string, p: Proposal) => {
     const ownerId = p.ownerId ?? me.id;
     const task: Task | null = p.kind === 'task'
@@ -71,22 +80,27 @@ export default function Voice() {
   };
 
   return (
-    <Page title={t('title.voice')}>
+    <Page title={t('Voice notes')}>
       <p className="text-sm text-muted-foreground">
-        Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.
+        {t('Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.')}
       </p>
-      {!Ctor && <p className="text-sm">Voice input is not available in this browser (demo). Type or paste the note instead.</p>}
+      {!Ctor && <p className="text-sm">{t('Voice input is not available in this browser (demo). Type or paste the note instead.')}</p>}
       <Button size="lg" variant={listening ? 'destructive' : 'default'} disabled={!Ctor} onClick={toggleListening}>
-        {listening ? 'Stop listening' : `Start listening (${speechLang})`}
+        {listening ? t('Stop listening') : t('Start listening ({lang})', { lang: speechLang })}
       </Button>
       <Textarea
-        aria-label="Transcript (demo)"
-        placeholder="Transcript (demo)"
+        aria-label={t('Transcript (demo)')}
+        placeholder={t('Transcript (demo)')}
         rows={4}
         value={transcript}
         onChange={e => setTranscript(e.target.value)}
       />
-      <Button variant="secondary" onClick={makeProposals}>Turn into proposals</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={makeProposals}>{t('Turn into proposals')}</Button>
+        {me.role === 'worker' && (
+          <Button variant="outline" disabled={!transcriptText} onClick={sendToCoordinator}>{t('Send to the coordinator')}</Button>
+        )}
+      </div>
 
       {state.voiceNotes.map(n => (
         <Card key={n.id}>
@@ -96,20 +110,20 @@ export default function Voice() {
               <div key={p.id} className="flex flex-col gap-2 rounded-md border p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium">{p.text}</p>
-                  <Badge variant={p.status === 'approved' ? 'default' : 'outline'}>{p.status}</Badge>
+                  <Badge variant={p.status === 'approved' ? 'default' : 'outline'}>{t(p.status)}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {p.kind} · due {p.due}{p.blockId ? ` · ${p.blockId}` : ''}{p.ownerId ? ` · ${state.people.find(x => x.id === p.ownerId)?.name}` : ''}
+                  {t(p.kind)} · {t('due {date}', { date: p.due })}{p.blockId ? ` · ${p.blockId}` : ''}{p.ownerId ? ` · ${t(state.people.find(x => x.id === p.ownerId)!.name)}` : ''}
                 </p>
                 {p.status === 'pending' && (
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={() => approve(n.id, p)}>Approve</Button>
-                    <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'proposal/reject', noteId: n.id, proposalId: p.id })}>Reject</Button>
+                    <Button size="sm" onClick={() => approve(n.id, p)}>{t('Approve')}</Button>
+                    <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'proposal/reject', noteId: n.id, proposalId: p.id })}>{t('Reject')}</Button>
                   </div>
                 )}
               </div>
             ))}
-            <p className="text-xs text-muted-foreground">{n.proposals.length} proposal(s) from this note (demo)</p>
+            <p className="text-xs text-muted-foreground">{t('{count} proposal(s) from this note (demo)', { count: n.proposals.length })}</p>
           </CardContent>
         </Card>
       ))}

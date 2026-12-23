@@ -36,21 +36,21 @@ export default function Farms() {
   };
 
   return (
-    <Page title={t('title.farms')} back>
+    <Page title={t('Farm registry')} back>
       {state.farms.map(f => (
         <Card key={f.id}>
           <CardHeader>
-            <CardTitle>{f.name}</CardTitle>
+            <CardTitle>{t(f.name)}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col divide-y">
             {state.blocks.filter(b => b.farmId === f.id).map(b => (
               <div key={b.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-medium">{b.name}</p>
-                  <p className="text-sm text-muted-foreground">ID {b.id} · {b.areaHa} ha · stage {b.stage} (demo)</p>
+                  <p className="font-medium">{t(b.name)}</p>
+                  <p className="text-sm text-muted-foreground">{t('ID {id} · {area} ha · stage {stage} (demo)', { id: b.id, area: b.areaHa, stage: b.stage })}</p>
                 </div>
                 <Badge variant="secondary">
-                  {currentCover(b) === null ? 'no snapshot' : `${currentCover(b)}%`}
+                  {currentCover(b) === null ? t('no snapshot') : `${currentCover(b)}%`}
                 </Badge>
               </div>
             ))}
@@ -60,25 +60,25 @@ export default function Farms() {
 
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <p className="font-medium">Add a block (demo)</p>
+          <p className="font-medium">{t('Add a block (demo)')}</p>
           <div className="flex flex-col gap-2">
-            <Label>Farm</Label>
+            <Label>{t('Farm')}</Label>
             <Select value={farmId} onValueChange={setFarmId}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {state.farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
+                {state.farms.map(f => <SelectItem key={f.id} value={f.id}>{t(f.name)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="block-name">Block name</Label>
+            <Label htmlFor="block-name">{t('Block name')}</Label>
             <Input id="block-name" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="block-area">Area (ha)</Label>
+            <Label htmlFor="block-area">{t('Area (ha)')}</Label>
             <Input id="block-area" type="number" value={area} onChange={e => setArea(e.target.value)} />
           </div>
-          <Button onClick={add}>Add block</Button>
+          <Button onClick={add}>{t('Add block')}</Button>
         </CardContent>
       </Card>
     </Page>

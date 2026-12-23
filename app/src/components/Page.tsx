@@ -17,7 +17,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
         <Separator orientation="vertical" className="mx-1 h-5" />
         {back && (
           <Button variant="ghost" size="icon" asChild className="size-8">
-            <Link to="/today" aria-label="Back to Today">
+            <Link to="/today" aria-label={t('Back to Today')}>
               <ArrowLeft />
             </Link>
           </Button>
@@ -26,7 +26,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('demo.badge')}</Badge>
+        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('DEMO · fake data')}</Badge>
       </header>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">{children}</div>
     </>

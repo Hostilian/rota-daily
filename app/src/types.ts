@@ -49,7 +49,7 @@ export type Goal = {
   ownerId: string;
   due: string; // YYYY-MM-DD
   done: boolean;
-  source: 'manual' | 'voice';
+  source: 'manual' | 'voice' | 'evening';
 };
 
 export type Proposal = {
@@ -68,6 +68,12 @@ export type VoiceNote = {
   transcript: string;
   proposals: Proposal[];
 };
+
+// A short message from a worker (usually a voice note) to the coordinator.
+export type InboxMessage = { id: string; authorId: string; text: string; createdAt: string; read: boolean };
+
+// The coordinator's end-of-day update. Its lines feed the Friday report and the Monday goals.
+export type EveningUpdate = { id: string; authorId: string; date: string; text: string };
 
 export type WeekPoint = { week: string; percent: number };
 
@@ -88,6 +94,8 @@ export type State = {
   weeklyGoalHistory: WeekPoint[];
   suggestions: Suggestion[];
   weeklyReports: WeeklyReport[];
+  inbox: InboxMessage[];
+  eveningUpdates: EveningUpdate[];
 };
 
 // A weekly report a coordinator or worker sends to the owner. Keys are the section titles.
@@ -108,4 +116,7 @@ export type Action =
   | { type: 'proposal/approve'; noteId: string; proposalId: string; task: Task | null; goal: Goal | null }
   | { type: 'proposal/reject'; noteId: string; proposalId: string }
   | { type: 'suggestion/add'; suggestion: Suggestion }
-  | { type: 'report/send'; report: WeeklyReport };
+  | { type: 'report/send'; report: WeeklyReport }
+  | { type: 'inbox/add'; message: InboxMessage }
+  | { type: 'inbox/read'; id: string }
+  | { type: 'evening/add'; update: EveningUpdate };

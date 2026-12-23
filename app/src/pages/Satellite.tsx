@@ -14,7 +14,7 @@ export default function Satellite() {
   const { t } = useLang();
   const { state } = useStore();
   const config: ChartConfig = Object.fromEntries(
-    state.blocks.map((b, i) => [b.id, { label: b.name, color: BLOCK_COLOURS[i % BLOCK_COLOURS.length] }]),
+    state.blocks.map((b, i) => [b.id, { label: t(b.name), color: BLOCK_COLOURS[i % BLOCK_COLOURS.length] }]),
   );
   const rows = state.snapshotDates.map((date, i) => ({
     date,
@@ -22,11 +22,11 @@ export default function Satellite() {
   }));
 
   return (
-    <Page title={t('title.satellite')} back>
+    <Page title={t('Satellite review')} back>
       <Card>
         <CardHeader>
-          <CardTitle>Green cover per block</CardTitle>
-          <CardDescription>One snapshot every 5 days (demo values). Newest cloud-free image: {state.newestCloudFree}.</CardDescription>
+          <CardTitle>{t('Green cover per block')}</CardTitle>
+          <CardDescription>{t('One snapshot every 5 days (demo values). Newest cloud-free image: {date}.', { date: state.newestCloudFree })}</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={config} className="h-64 w-full">
@@ -49,17 +49,17 @@ export default function Satellite() {
           <Card key={b.id}>
             <CardContent className="flex items-center justify-between gap-3 py-4">
               <div>
-                <p className="font-medium">{b.name}</p>
+                <p className="font-medium">{t(b.name)}</p>
                 <p className="text-sm text-muted-foreground">
-                  Now {currentCover(b) ?? 'n/a'}% · change {coverChange(b) ?? 'n/a'} pts · history {b.cover.join(', ') || 'none'}
+                  {t('Now {now}% · change {change} pts · history {history}', { now: currentCover(b) ?? t('n/a'), change: coverChange(b) ?? t('n/a'), history: b.cover.join(', ') || t('none') })}
                 </p>
               </div>
-              {isChanging(b) && <Badge variant="secondary">changing ≥{CHANGE_THRESHOLD} pts</Badge>}
+              {isChanging(b) && <Badge variant="secondary">{t('changing ≥{pts} pts', { pts: CHANGE_THRESHOLD })}</Badge>}
             </CardContent>
           </Card>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">A change flag says where the cover moved. It does not say why.</p>
+      <p className="text-xs text-muted-foreground">{t('A change flag says where the cover moved. It does not say why.')}</p>
     </Page>
   );
 }

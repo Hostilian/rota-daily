@@ -57,6 +57,8 @@ export function seedState(): State {
     voiceNotes: [],
     suggestions: [],
     weeklyReports: [],
+    inbox: [{ id: 'm1', authorId: 'wa', text: 'Demo: pump at Block 02 is slow this morning, I am checking the filter.', createdAt: new Date().toISOString(), read: false }],
+    eveningUpdates: [],
     weeklyGoalHistory: [
       { week: 'Wk 1', percent: 55 },
       { week: 'Wk 2', percent: 62 },

@@ -35,6 +35,12 @@ export function reducer(state: State, action: Action): State {
       return { ...state, weeklyReports: [action.report, ...state.weeklyReports] };
     case 'suggestion/add':
       return { ...state, suggestions: [action.suggestion, ...state.suggestions] };
+    case 'inbox/add':
+      return { ...state, inbox: [action.message, ...state.inbox] };
+    case 'inbox/read':
+      return { ...state, inbox: state.inbox.map(m => (m.id === action.id ? { ...m, read: true } : m)) };
+    case 'evening/add':
+      return { ...state, eveningUpdates: [action.update, ...state.eveningUpdates] };
     case 'proposal/reject':
       return { ...state, voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'rejected') };
   }
