@@ -76,7 +76,7 @@ export default function Today() {
           <p className="mt-2 text-sm text-emerald-50">{detail}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {me.role === 'worker' && <Button variant="secondary" asChild><Link to="/voice"><Mic /> {t('Speak a note')}</Link></Button>}
+          <Button variant="secondary" asChild><Link to="/voice"><Mic /> {t('Speak')}</Link></Button>
           {me.role === 'coordinator' && <Button variant="secondary" asChild><Link to="/reports">{t('See the weekly report')}</Link></Button>}
           {'speechSynthesis' in window && (
             <Button variant="outline" className="border-emerald-300/50 bg-transparent text-white hover:bg-emerald-700 hover:text-white" onClick={readAloud} disabled={speaking}>
@@ -100,13 +100,15 @@ export default function Today() {
       )}
       {me.role === 'coordinator' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <CheckFirstCard items={items} />
           <div className="flex flex-col gap-6">
             <InboxCard />
-            <TeamCard />
+            <CheckFirstCard items={items} />
           </div>
-          <EveningCard />
-          <UrgentCard />
+          <div className="flex flex-col gap-6">
+            <TeamCard />
+            <EveningCard />
+            <UrgentCard />
+          </div>
         </div>
       )}
       {me.role === 'owner' && (

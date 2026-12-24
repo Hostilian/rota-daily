@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLang } from '@/i18n';
+import ComingUp from '@/components/ComingUp';
 import PhotoThumb from '@/components/PhotoThumb';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -31,7 +32,6 @@ export default function TeamTasks() {
   const done = shown.filter(task => task.done).length;
 
   const delegate = () => {
-    if (!text.trim()) return;
     const task: Task = {
       id: crypto.randomUUID(),
       text: text.trim(),
@@ -89,6 +89,8 @@ export default function TeamTasks() {
         </Card>
       ))}
 
+      <ComingUp personId={viewId} />
+
       {isCoordinator && (
         <Card>
           <CardContent className="flex flex-col gap-4">
@@ -116,7 +118,7 @@ export default function TeamTasks() {
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={delegate}>{t('Add task')}</Button>
+            <Button disabled={!text.trim()} onClick={delegate}>{t('Add task')}</Button>
           </CardContent>
         </Card>
       )}

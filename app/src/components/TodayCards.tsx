@@ -10,10 +10,12 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import PhotoThumb from '@/components/PhotoThumb';
+import ComingUp from '@/components/ComingUp';
 import WaterGap from '@/components/WaterGap';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging } from '@/lib/analysis';
+import { KIND_LABEL } from '@/lib/spokenKinds';
 import type { CheckItem } from '@/lib/checkFirst';
 import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
 import { demoRecipes, demoWater } from '@/lib/reportTemplates';
@@ -23,6 +25,7 @@ import { lineText } from '@/lib/weeklyReport';
 import { isOpen } from '@/lib/works';
 import { savePhoto } from '@/photos';
 import type { Work } from '@/lib/works';
+import type { ReportLine } from '@/types';
 
 const KIND = {
   device: { icon: Radio, label: 'Meter or probe', tone: 'bg-red-100 text-red-700' },
@@ -162,6 +165,7 @@ export function MyTasksCard() {
             {task.photoIds.map(id => <PhotoThumb key={id} photoId={id} />)}
           </div>
         ))}
+        <ComingUp personId={state.me} />
       </CardContent>
     </Card>
   );
@@ -224,24 +228,50 @@ export function TeamCard() {
   );
 }
 
+// Spoken reports from the others. A request can be handed to a worker from here.
 export function InboxCard() {
   const { t, locale } = useLang();
   const { state, dispatch } = useStore();
+  const workers = state.people.filter(p => p.role === 'worker');
+  const messages = state.inbox.filter(m => m.authorId !== state.me);
+  const personName = (id: string) => t(state.people.find(p => p.id === id)!.name);
+  const give = (l: ReportLine, ownerId: string) =>
+    dispatch({ type: 'task/add', task: { id: `said-${l.id}`, text: lineText(l.line, t), ownerId, blockId: l.blockId, date: isoToday(), done: false, photoIds: [] } });
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Mail className="size-4" /> {t('Messages from the team')}</CardTitle>
-        <CardDescription>{t('Worker voice notes sent to the coordinator')}</CardDescription>
+        <CardTitle className="flex items-center gap-2"><Mail className="size-4" /> {t('Reports from the team')}</CardTitle>
+        <CardDescription>{t('What they said, sorted into lines')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {state.inbox.length === 0 && <p className="text-sm text-muted-foreground">{t('No messages yet.')}</p>}
-        {state.inbox.map(m => (
-          <div key={m.id} className={`flex flex-col gap-2 rounded-lg border p-3 ${m.read ? '' : 'border-sky-200 bg-sky-50'}`}>
+        {messages.length === 0 && <p className="text-sm text-muted-foreground">{t('No messages yet.')}</p>}
+        {messages.map(m => (
+          <div key={m.id} className={`flex flex-col gap-3 rounded-lg border p-3 ${m.read ? '' : 'border-sky-200 bg-sky-50'}`}>
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{t(state.people.find(p => p.id === m.authorId)!.name)} · {formatTime(m.createdAt, locale)}</span>
+              <span>{personName(m.authorId)} · {formatTime(m.createdAt, locale)}</span>
               {!m.read && <Badge variant="secondary">{t('new')}</Badge>}
             </div>
-            <p className="text-sm">{t(m.text)}</p>
+            {m.lines.map(l => {
+              const given = state.tasks.find(task => task.id === `said-${l.id}`);
+              const place = state.blocks.find(b => b.id === l.blockId)?.name;
+              const text = lineText(l.line, t);
+              return (
+                <div key={l.id} className="flex flex-col gap-1.5">
+                  {l.kind !== 'fact' && <span className="text-xs font-medium text-sky-900">{t(KIND_LABEL[l.kind].label)}{l.kind === 'request' ? ` · ${personName(l.personId!)}` : ''}{place && !text.includes(place) ? ` · ${place}` : ''}</span>}
+                  <p className="text-sm">{text}</p>
+                  {(l.kind === 'need' || l.kind === 'note' || l.kind === 'request') && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {given ? <Badge variant="secondary">{t(given.done ? 'Done by {name}' : 'Given to {name}', { name: personName(given.ownerId) })}</Badge> : (
+                        <>
+                          <span className="text-sm text-muted-foreground">{t('Give to')}</span>
+                          {workers.map(p => <Button key={p.id} size="sm" variant="outline" className="px-2" onClick={() => give(l, p.id)}>{t(p.name)}</Button>)}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {!m.read && <Button size="sm" variant="outline" className="w-fit" onClick={() => dispatch({ type: 'inbox/read', id: m.id })}>{t('Mark as read')}</Button>}
           </div>
         ))}

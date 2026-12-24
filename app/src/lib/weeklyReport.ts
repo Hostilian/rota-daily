@@ -2,6 +2,7 @@
 // Each line keeps its English key and values, so the same report can be read in English or Portuguese.
 import type { State } from '../types';
 import { coverChange, isChanging } from './analysis.ts';
+import { isoToday } from './dates.ts';
 import { isLowBattery, isSilent, type Device } from './devices.ts';
 import { SPLIT_MOMENT_TEXT, splitMoment, type HullSplit } from './bloom.ts';
 import { hoursLeft, isRepairOpen, isServiceLate, REPAIR_STAGES } from './machines.ts';
@@ -68,6 +69,8 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
 
   const samples = state.samples.filter(s => s.stage > 0 && (s.decision === null || inWeek(s.movedOn))).map((s): Line => ({ key: '{place}, {kind}: {stage}', vars: { place: s.place, kind: s.kind, stage: s.decision ?? SAMPLE_STAGES[s.stage] } }));
 
+  const said = (kind: 'need' | 'note'): Line[] => state.inbox.filter(m => inWeek(isoToday(new Date(m.createdAt)))).flatMap(m => m.lines.filter(l => l.kind === kind).map(l => l.line));
+
   const sections: Section[] = [
     { title: 'Water last week', lines: water },
     { title: 'Sprays', lines: sprays },
@@ -91,11 +94,12 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
       title: 'Items needed',
       lines: [
         ...shortages(recipes, state.products, state.sprayUses).map(s => ({ key: '{missing} {unit} of {product} for spray {code}', vars: { missing: s.missing, unit: s.product.unit, product: s.product.name, code: s.recipe.code } })),
+        ...said('need'),
         ...open.filter(w => w.waitingFor).map(w => ({ key: '{work}: {waiting}', vars: { work: w.text, waiting: w.waitingFor! } })),
       ],
     },
     { title: 'Main concerns', lines: concerns },
-    { title: 'From the evening updates', lines: state.eveningUpdates.filter(e => inWeek(e.date)).flatMap(e => e.text.split('\n').filter(l => l.trim()).map(l => ({ key: l.trim() }))) },
+    { title: 'Notes from the team', lines: [...said('note'), ...state.eveningUpdates.filter(e => inWeek(e.date)).flatMap(e => e.text.split('\n').filter(l => l.trim()).map(l => ({ key: l.trim() })))] },
     { title: 'Absences and events', lines: state.absences.map(key => ({ key })) },
   ];
   return sections;

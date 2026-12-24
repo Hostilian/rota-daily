@@ -57,6 +57,7 @@ function ThisWeek() {
   const { state, dispatch } = useStore();
   const [reportLang, setReportLang] = useState<Lang>(lang);
   const [copied, setCopied] = useState(false);
+  const isCoordinator = state.people.find(p => p.id === state.me)!.role === 'coordinator';
   const today = isoToday();
   const from = isoDayOffset(today, -6);
   const inReport: Translate = (english, vars) => translate(reportLang, english, vars);
@@ -86,7 +87,7 @@ function ThisWeek() {
               <TabsTrigger value="pt" className="px-4">Português</TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button className="h-11" disabled={sent} onClick={send}>{sent ? <Check /> : <Send />} {t(sent ? 'Sent to the owner' : 'Send to the owner')}</Button>
+          {isCoordinator && <Button className="h-11" disabled={sent} onClick={send}>{sent ? <Check /> : <Send />} {t(sent ? 'Sent to the owner' : 'Send to the owner')}</Button>}
           <Button className="h-11" variant="outline" onClick={copy}>{copied ? <Check /> : <Copy />} {t(copied ? 'Copied' : 'Copy')}</Button>
           <Button className="h-11" variant="outline" onClick={() => window.print()}><Printer /> {t('Print')}</Button>
         </div>
