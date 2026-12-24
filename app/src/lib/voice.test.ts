@@ -120,3 +120,22 @@ test('a coordinator hands out a task for tomorrow', () => {
 test('pieces repeated by some Android phones are not said twice', () => {
   assert.equal(joinSpeech(['', 'clean', 'clean the filters', 'mow at Cerro ']), 'clean the filters. mow at Cerro.');
 });
+
+test('the ways people wrap a job: wishes, "can", "remind", a day or a place first', () => {
+  const kinds = (id: string, said: string) => hear(as(id), said).map(l => [l.kind, l.personId, l.text]);
+  assert.deepEqual(kinds('coord', 'I want Afonso to clean the filters and Xavier to mow'), [['task', 'wa', 'Clean the filters'], ['task', 'wb', 'Mow']]);
+  assert.deepEqual(kinds('coord', 'preciso que o Xavier arranje a vedação'), [['task', 'wb', 'Arranjar a vedação']]);
+  assert.deepEqual(kinds('coord', 'can someone order gloves'), [['task', null, 'Order gloves']]);
+  assert.deepEqual(kinds('coord', 'Afonso pump at Ribeira Xavier mowing at Chaparral').map(l => l[1]), ['wa', 'wb']);
+  assert.deepEqual(kinds('owner', 'the fence must be ready on Friday').map(l => l.slice(0, 2)), [['task', null]]);
+  assert.deepEqual(kinds('owner', 'Benedita check the price and call me').map(l => l[1]), ['coord', 'coord']);
+  assert.deepEqual(kinds('coord', 'Xavier checks the drip line and call the pump company').map(l => l[1]), ['wb', null]); // it asks who calls
+});
+
+test('faults and needs in everyday words', () => {
+  const kind = (said: string) => hear(as('wa'), said).map(l => l.kind);
+  for (const said of ['tractor 2 has a flat tyre', "the generator won't start", 'o gerador não pega', 'o corta-relva avariou', 'a mangueira rebentou'])
+    assert.deepEqual(kind(said), ['repair'], said);
+  for (const said of ['we are running low on gloves', 'we have no more gloves', 'já não temos luvas', 'estamos sem gasóleo'])
+    assert.deepEqual(kind(said), ['need'], said);
+});

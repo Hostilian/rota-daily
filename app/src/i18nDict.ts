@@ -233,7 +233,7 @@ export const ptDictionary: Record<string, string> = {
   'Give a task': 'Dar uma tarefa',
   'Green cover {pct}%': 'Cobertura verde {pct}%',
   'How long will it take?': 'Quanto tempo vai demorar?',
-  'Hull split has started. Ask the agronomist about treatment now': 'A abertura da casca começou. Falar já com o agrónomo sobre o tratamento',
+  'Hull split has started. Check with the agronomist that the treatment is planned': 'A abertura da casca começou. Confirmar com o agrónomo que o tratamento está marcado',
   'Job': 'Trabalho',
   'Language of the report': 'Idioma do relatório',
   'Last five images: {list}': 'Últimas cinco imagens: {list}',
