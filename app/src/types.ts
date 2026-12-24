@@ -1,4 +1,5 @@
 import type { Line, Section } from './lib/weeklyReport';
+import type { SpokenLine } from './lib/voice';
 import type { GapAnswer, GapAnswers } from './lib/water';
 import type { Work } from './lib/works';
 import type { Product, SprayUse } from './lib/spray';
@@ -46,25 +47,11 @@ export type Goal = {
   source: 'manual' | 'voice' | 'evening';
 };
 
-export type Proposal = {
-  id: string;
-  kind: 'goal' | 'task';
-  text: string;
-  ownerId: string | null;
-  blockId: string | null;
-  due: string;
-  status: 'pending' | 'approved' | 'rejected';
-};
+// One line of a spoken report. The words, or the line the change wrote in today's list.
+export type ReportLine = { id: string; kind: SpokenLine['kind'] | 'request'; blockId: string | null; personId: string | null; line: Line };
 
-export type VoiceNote = {
-  id: string;
-  createdAt: string; // ISO
-  transcript: string;
-  proposals: Proposal[];
-};
-
-// A short message from a worker (usually a voice note) to the coordinator.
-export type InboxMessage = { id: string; authorId: string; text: string; createdAt: string; read: boolean };
+// What somebody said in one go, as a card for the coordinator.
+export type InboxMessage = { id: string; authorId: string; lines: ReportLine[]; createdAt: string; read: boolean };
 
 // The coordinator's end-of-day update. Its lines feed the Friday report and the Monday goals.
 export type EveningUpdate = { id: string; authorId: string; date: string; text: string };
@@ -81,7 +68,6 @@ export type State = {
   tasks: Task[];
   alerts: Alert[];
   goals: Goal[];
-  voiceNotes: VoiceNote[];
   weeklyReports: WeeklyReport[];
   inbox: InboxMessage[];
   eveningUpdates: EveningUpdate[];
@@ -111,9 +97,6 @@ export type Action =
   | { type: 'alert/ack'; id: string }
   | { type: 'goal/add'; goal: Goal }
   | { type: 'goal/toggle'; id: string }
-  | { type: 'voice/add'; note: VoiceNote }
-  | { type: 'proposal/approve'; noteId: string; proposalId: string; task: Task | null; goal: Goal | null }
-  | { type: 'proposal/reject'; noteId: string; proposalId: string }
   | { type: 'work/add'; work: Work }
   | { type: 'work/progress'; id: string; pct: number; date: string }
   | { type: 'work/waiting'; id: string; waitingFor: string | null; date: string }

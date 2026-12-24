@@ -1,6 +1,6 @@
 // The owner's "today so far" list. Every tap that changes the farm's day writes one line, so nobody reports it twice.
 import { reducer } from '../reducer.ts';
-import type { Action, State } from '../types.ts';
+import type { Action, State, Task } from '../types.ts';
 import { demoNow } from './dates.ts';
 import { demoWater } from './reportTemplates.ts';
 import { REPAIR_STAGES } from './machines.ts';
@@ -12,18 +12,22 @@ export function logLine(state: State, action: Action): Line | null {
   const work = (id: string) => state.works.find(w => w.id === id)!.text;
   switch (action.type) {
     case 'task/add':
+      if (action.task.done) return doneLine(state, action.task);
       return { key: 'New task for {name}: {task}', vars: { name: person(action.task.ownerId), task: action.task.text } };
     case 'task/toggle': {
       const task = state.tasks.find(x => x.id === action.id)!;
       if (task.done) return null; // an undone tick is a correction, not an event
-      return task.blockId
-        ? { key: 'Done: {task}, {place}', vars: { task: task.text, place: state.blocks.find(b => b.id === task.blockId)!.name } }
-        : { key: 'Done: {task}', vars: { task: task.text } };
+      return doneLine(state, task);
     }
     case 'alert/add':
       return { key: 'Urgent: {text}', vars: { text: action.alert.text } };
-    case 'inbox/add':
-      return { key: 'Message: {text}', vars: { text: action.message.text } };
+    case 'inbox/add': {
+      // The other lines of a report change a list, and that change already wrote its own line.
+      const words = action.message.lines.filter(l => l.kind === 'note' || l.kind === 'need').map(l => l.line.key);
+      return words.length ? { key: 'Message: {text}', vars: { text: words.join('. ') } } : null;
+    }
+    case 'goal/add':
+      return { key: 'New goal: {text}', vars: { text: action.goal.text } };
     case 'gap/ask':
       return { key: 'Asked {name} why {place} was off its water plan', vars: { name: person(action.personId), place: placeOf(action.key) } };
     case 'gap/answer':
@@ -65,6 +69,10 @@ export function logLine(state: State, action: Action): Line | null {
   }
 }
 
+const doneLine = (state: State, task: Task): Line =>
+  task.blockId
+    ? { key: 'Done: {task}, {place}', vars: { task: task.text, place: state.blocks.find(b => b.id === task.blockId)!.name } }
+    : { key: 'Done: {task}', vars: { task: task.text } };
 const machine = (state: State, id: string): string => state.machines.find(m => m.id === id)!.name;
 const placeOf = (key: string): string => demoWater.systems.find(s => key.startsWith(`${s.id}|`))!.name;
 

@@ -48,7 +48,6 @@ export function seedState(): State {
       { id: 'g2', text: 'Review satellite change at Chaparral', ownerId: 'coord', due: isoDay(5), done: false, source: 'manual' },
       { id: 'g3', text: 'Finish the spray log for June', ownerId: 'wb', due: isoDay(4), done: true, source: 'manual' },
     ],
-    voiceNotes: [],
     log: [
       { at: atTime('13:50'), who: 'wb', line: { key: 'Urgent: {text}', vars: { text: 'Broken pipe near Ribeira, water is running' } } },
       { at: atTime('11:20'), who: 'coord', line: { key: 'Done: {task}', vars: { task: 'Record spray log' } } },
@@ -119,7 +118,7 @@ export function seedState(): State {
       { id: 's4', kind: 'Leaves', place: 'Chaparral', points: 8, bags: [46], stage: 0, movedOn: isoDay(0), decision: null },
       { id: 's5', kind: 'Soil', place: 'Chaparral', points: 10, bags: [47, 48, 49], stage: 0, movedOn: isoDay(0), decision: null },
     ],
-    inbox: [{ id: 'm1', authorId: 'wa', text: 'Pump at Ribeira is slow this morning, I am checking the filter.', createdAt: atTime('07:42'), read: false }],
+    inbox: [{ id: 'm1', authorId: 'wa', lines: [{ id: 'm1-1', kind: 'note', blockId: 'B-02', personId: null, line: { key: 'Pump at Ribeira is slow this morning, I am checking the filter.' } }], createdAt: atTime('07:42'), read: false }],
     eveningUpdates: [
       { id: 'e1', authorId: 'coord', date: isoDay(-2), text: 'Order a spare filter for Ribeira' },
       { id: 'e2', authorId: 'coord', date: isoDay(-1), text: 'Confirm the new timer setting at Moinho' },

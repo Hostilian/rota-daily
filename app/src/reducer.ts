@@ -21,15 +21,6 @@ export function reducer(state: State, action: Action): State {
       return { ...state, goals: [...state.goals, action.goal] };
     case 'goal/toggle':
       return { ...state, goals: state.goals.map(g => (g.id === action.id ? { ...g, done: !g.done } : g)) };
-    case 'voice/add':
-      return { ...state, voiceNotes: [action.note, ...state.voiceNotes] };
-    case 'proposal/approve':
-      return {
-        ...state,
-        tasks: action.task ? [...state.tasks, action.task] : state.tasks,
-        goals: action.goal ? [...state.goals, action.goal] : state.goals,
-        voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'approved'),
-      };
     case 'work/add':
       return { ...state, works: [...state.works, action.work] };
     case 'work/progress':
@@ -76,13 +67,5 @@ export function reducer(state: State, action: Action): State {
         samples: state.samples.map(s => (s.id === action.id ? { ...s, decision: action.decision } : s)),
         works: action.work ? [...state.works, action.work] : state.works,
       };
-    case 'proposal/reject':
-      return { ...state, voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'rejected') };
   }
-}
-
-function setProposalStatus(state: State, noteId: string, proposalId: string, status: 'approved' | 'rejected') {
-  return state.voiceNotes.map(n =>
-    n.id !== noteId ? n : { ...n, proposals: n.proposals.map(p => (p.id === proposalId ? { ...p, status } : p)) },
-  );
 }
