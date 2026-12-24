@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Leaf, CheckSquare, FileText, Home, Map as MapIcon, Mic, Image, Satellite, Sprout, Warehouse } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -15,34 +15,38 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLang, useLang, type Lang } from '@/i18n';
 
-const daily: { to: string; label: string; icon: typeof Home }[] = [
+type Screen = { to: string; label: string; icon: typeof Home };
+
+// The five daily screens: the first group in the sidebar, and the tab bar on a phone.
+const daily: Screen[] = [
   { to: '/today', label: 'Today', icon: Home },
-  { to: '/checklist', label: 'Checklist', icon: CheckSquare },
-  { to: '/reports', label: 'Reports & goals', icon: FileText },
-  { to: '/voice', label: 'Voice notes', icon: Mic },
+  { to: '/work', label: 'Work', icon: Hammer },
+  { to: '/voice', label: 'Voice', icon: Mic },
+  { to: '/water', label: 'Water', icon: Droplets },
+  { to: '/reports', label: 'Report', icon: FileText },
 ];
-const farm: { to: string; label: string; icon: typeof Home }[] = [
-  { to: '/map', label: 'Farm map', icon: MapIcon },
-  { to: '/satellite', label: 'Satellite review', icon: Satellite },
-  { to: '/zones', label: 'Zone ranking (demo)', icon: Leaf },
+const farm: Screen[] = [
+  { to: '/spray', label: 'Spray sheet and store', icon: SprayCan },
+  { to: '/machines', label: 'Machines and repairs', icon: Wrench },
+  { to: '/samples', label: 'Soil and leaf samples', icon: FlaskConical },
+  { to: '/phenology', label: 'Bloom and hull split', icon: Sprout },
+  { to: '/blocks', label: 'Blocks from above', icon: MapIcon },
   { to: '/outputs', label: 'Product outputs (demo)', icon: Satellite },
-  { to: '/farms', label: 'Farm registry', icon: Warehouse },
-  { to: '/phenology', label: 'Phenology', icon: Sprout },
-  { to: '/uploads', label: 'Photos & uploads', icon: Image },
 ];
 
-// shadcn/ui sidebar: a side bar on desktop, a sheet opened from the header on phones.
+// shadcn/ui sidebar: a side bar on desktop. Phones get a tab bar, and the full menu as a sheet opened from the header.
 export default function Layout() {
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const { lang, t } = useLang();
-  const initials = me.name.replace(' (demo)', '').split(' ').map(w => w[0]).join('').slice(0, 2);
+  const initials = me.name.split(' ').map(w => w[0]).join('').slice(0, 2);
 
-  const link = (item: { to: string; label: string; icon: typeof Home }) => (
+  const link = (item: Screen) => (
     <SidebarMenuItem key={item.to}>
       <SidebarMenuButton asChild tooltip={t(item.label)}>
         <NavLink to={item.to}>
@@ -63,7 +67,7 @@ export default function Layout() {
             </div>
             <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
               <span className="font-semibold">Farm Daily</span>
-              <span className="text-xs text-muted-foreground">{t('Demo Farm A')}</span>
+              <span className="text-xs text-muted-foreground">Quinta do Exemplo</span>
             </div>
           </div>
         </SidebarHeader>
@@ -82,6 +86,9 @@ export default function Layout() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
+          <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
+            <RotateCcw /> {t('Start the demo again')}
+          </Button>
           <div className="flex items-center gap-2 px-2 py-1">
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
@@ -97,7 +104,7 @@ export default function Layout() {
               </SelectContent>
             </Select>
             <Select value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
-              <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Signed in as (demo)')}>
+              <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Signed in as')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -110,6 +117,14 @@ export default function Layout() {
       </Sidebar>
       <SidebarInset>
         <Outlet />
+        <nav aria-label={t('Main screens')} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+          {daily.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-1 text-xs ${isActive ? 'font-semibold text-emerald-800' : 'text-muted-foreground'}`}>
+              <Icon className="size-5" />
+              {t(label)}
+            </NavLink>
+          ))}
+        </nav>
       </SidebarInset>
     </SidebarProvider>
   );

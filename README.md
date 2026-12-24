@@ -2,30 +2,30 @@
 
 This public repository has two parts.
 
-1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. Every screen says "DEMO · fake data only" (English or Portuguese, from the language switch). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing.
+1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. The demo looks like the finished app on a working day: an invented farm ("Quinta do Exemplo"), invented people and fields, and one story whose numbers agree from screen to screen. An "Example data" label stays at the top of every screen (English or Portuguese, from the language switch), and copied reports carry it in their first line. The demo always plays the same invented day in the irrigation season, 30 June 2027, from 14:30 (`DEMO_DAY` in `app/src/lib/dates.ts`). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing or left over.
 2. **Real product (research-gated).** Real farm data is not in this repo. It waits for the research phase and an authorised, private place to live.
 
 ## Screens (demo)
 
 | Screen | What it shows | Source of the demo values |
 |---|---|---|
-| Today | Zones to walk first from the weekly nitrogen ranking, urgent alerts (coordinators get a pop-up), messages from workers, tasks, goals, anomalies, suggestions | Seed data |
-| Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
-| Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
-| Reports | Who reports to whom; the coordinator's evening update (each line can become a Monday goal); weekly report form with the team's seven sections, sent to the owner; water report card; Friday report text, which includes the week's evening updates; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
-| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. A worker can send the note to the coordinator's inbox. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
-| Satellite | Green cover per block, one snapshot every 5 days, change flag at 3 points or more (says where, not why) | Canned demo values |
-| Farms | Farms and blocks; add a block | Seed data plus entries |
-| Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
-| Zone ranking | Weekly within-orchard nitrogen ranking in thirds, no-data zones, next steps, water stress not built yet | Invented zone values |
-| Phenology | Stage by block and variety on the team's A to H scale, flower % | Invented values |
+| Today | One day, three views. Worker: a question when a water system was off plan ("do you know why?"), today's spray sheet, own tasks, urgent notes. Coordinator: places to check first (silent meters, missing products, faults nobody booked, water, samples, late services, crop stages, green cover), each given to a worker or turned into a question, plus the evening update. Owner (the view the demo opens on): a list of what happened today, written from what the team taps, the decisions the team waits for, three numbers, the latest report | Seed data; the check-first list and the numbers are computed from it |
+| Work | Long jobs (short, medium, long term) with % done, who does them and what they wait for. No progress for 14 days marks a job as stuck. Second tab: today's tasks per person | Seed data plus entries |
+| Voice | Speak (browser speech input, English or Portuguese) or type. The app cuts it into lines and shows which list each one is for: a task for a person and a day, finished work (ticks off the open task), a repair, something needed, an urgent alert, a goal, a note, fuel, a delivery, the reason for a water gap, progress of a long job, a sample. The person corrects the lines and saves; then every line changes its own list, and a worker's lines also reach the coordinator as one report card. Finishing a spray stays on its own screen, because it needs a count of every product. Everything stays on one device in the demo | Word rules in `app/src/lib/voice.ts`, dates by chrono-node, not AI. The browser maker's service turns sound into text |
+| Water and fertilizer | Planned against applied water per irrigation system, weeks off plan in a row, the reason and whether missing water will be made up, nitrogen so far, and which meters and probes still report. Systems 15% or more off plan are marked (a demo rule) | Invented values, laid out like the team's water report |
+| Report | The weekly report writes itself from the water, sprays, repairs, samples, jobs, tasks, spoken reports and evening updates, in English or Portuguese; send to the owner (stays on the device), copy or print. Second tab: Monday goals | Computed from app data |
+| Spray sheet and store | Pick the tank size and read the amount of each product for a full tank and for the last one, in mixing order. Warns when the store does not hold enough for the job. Counting what is left at the end gives the use, corrects the stock and marks a difference of 10% or more (a demo rule) | Invented products and doses, not advice. In real use the agronomist writes the sheet |
+| Machines and repairs | Repairs from reported to booked, fixed and invoice in. The hour meter, written once when filling up, gives the hours to the next service and the litres per hour | Invented values |
+| Soil and leaf samples | Each sample from the walk to the lab and back: the label to write on the bag, where it is now, and the result as low, normal or high against the range on that lab's own report. The agronomist's decision becomes a job with the total amount and truckloads. Bags not sent after 3 days (a demo rule) and results nobody decided on appear on Today | Invented values and ranges, not advice. The demo shows a prepared result when you tap "The results arrived"; in real use it comes from the lab's report |
+| Bloom and hull split | Hull split per block with the two moments that matter (1% split, 100% split), bloom week by week on the A to H scale, weeks when varieties flowered together, and reminders tied to a stage | Invented values. Moments follow the public SARDI / University of California fact sheet "Assessing Phenology in Almonds" (2018); the team's agronomist decides what to do |
+| Blocks from above | Map of invented block shapes and green cover per block from the last five images, marked when it moves 20 points or more (says where, not why) | Canned demo values on a public OpenStreetMap basemap |
 
 ## Rules
 
 - Mock data only. Never add real names, boundaries, lab results, credentials or private operational data.
-- Every mock value is labelled as a demo value.
-- No live AI keys, no backend, no subscriptions. Voice proposals use simple rules.
-- Data stays in the browser (localStorage for state, IndexedDB for photos). Nothing is sent anywhere.
+- Every screen and every copied report is labelled as demo data. Single values don't repeat the label.
+- No live AI keys, no backend, no subscriptions. Voice uses simple word rules.
+- Data stays in the browser (localStorage for state, IndexedDB for photos). Nothing is sent anywhere, except that the browser's own speech service (Google or Apple) hears what is spoken into the microphone.
 
 ## Run it
 
@@ -34,7 +34,7 @@ cd app
 npm ci --legacy-peer-deps
 npm run dev          # local preview
 npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
-node --test src/lib/analysis.test.ts src/lib/voice.test.ts src/lib/ranking.test.ts   # unit tests
+node --test 'src/**/*.test.ts'   # unit tests
 ```
 
 The app installs to the home screen as a PWA. Once the app shell is cached, the demo works offline. Map tiles need a connection.
@@ -43,7 +43,7 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 
 | Part | Project | Licence |
 |---|---|---|
-| Interface components (`src/components/ui`) | shadcn/ui, copied from `apps/v4/registry/new-york-v4/ui` | MIT |
+| Interface components (`src/components/ui`) | shadcn/ui, copied from `apps/v4/registry/new-york-v4/ui`; the owner's number cards follow its `dashboard-01` block | MIT |
 | Styling | Tailwind CSS v4, theme variables from shadcn `globals.css` | MIT |
 | Accessible primitives | Radix UI (`radix-ui`) | MIT |
 | Charts | Recharts (through the shadcn chart component) | MIT |

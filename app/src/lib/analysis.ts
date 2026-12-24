@@ -1,8 +1,9 @@
-// Pure functions: satellite change flags and the Friday report text.
+// Pure functions: satellite change flags.
 // A change flag says WHERE the cover moved, never WHY.
-import type { Block, State } from '../types';
+import type { Block } from '../types';
 
-export const CHANGE_THRESHOLD = 3; // percentage points between the last two snapshots
+// Satellite cover is an estimate: a move of a few points is noise, so only a large one is worth a walk.
+export const CHANGE_THRESHOLD = 20;
 
 export const currentCover = (block: Block): number | null => block.cover.at(-1) ?? null;
 
@@ -21,52 +22,4 @@ export function coverColour(pct: number | null): string {
   if (pct >= 60) return '#2e7d32';
   if (pct >= 50) return '#9ccc65';
   return '#f9a825';
-}
-
-export type Translate = (english: string, vars?: Record<string, string | number>) => string;
-
-export function buildFridayReport(state: State, from: string, to: string, t: Translate): string {
-  const inWeek = (day: string) => day >= from && day <= to;
-  const tasks = state.tasks.filter(task => inWeek(task.date));
-  const uploads = state.uploads.filter(u => inWeek(u.createdAt.slice(0, 10)));
-  const urgent = state.alerts.filter(a => a.level === 'urgent' && inWeek(a.createdAt.slice(0, 10)));
-  const evenings = state.eveningUpdates.filter(e => inWeek(e.date));
-  const blockName = (id: string | null) => (id ? t(state.blocks.find(b => b.id === id)!.name) : t('Whole farm'));
-  const noSnapshot = t('no snapshot');
-
-  const lines = [
-    t('Friday report (DEMO, fake data) · week {from} to {to}', { from, to }),
-    '',
-    t('Blocks'),
-    ...state.blocks.map(b => {
-      const cover = currentCover(b);
-      const change = coverChange(b);
-      const flag = isChanging(b) ? t(' (changing)') : '';
-      return t('- {name}: cover {cover}, change {change} pts{flag}, stage {stage} (demo)', {
-        name: t(b.name),
-        cover: cover === null ? noSnapshot : `${cover}%`,
-        change: change ?? t('n/a'),
-        flag,
-        stage: b.stage,
-      });
-    }),
-    '',
-    t('Tasks by person'),
-    ...state.people
-      .filter(p => p.role !== 'owner')
-      .map(p => {
-        const mine = tasks.filter(task => task.ownerId === p.id);
-        return t('- {name}: {done} of {total} done', { name: t(p.name), done: mine.filter(task => task.done).length, total: mine.length });
-      }),
-    '',
-    t('Photos and notes uploaded: {count}', { count: uploads.length }),
-    ...uploads.map(u => t('- {block}: {caption}', { block: blockName(u.blockId), caption: u.caption || t('(no caption)') })),
-    '',
-    t('Evening updates from the coordinator'),
-    ...(evenings.length ? evenings.map(e => `- ${e.date}: ${e.text}`) : [t('None this week.')]),
-    '',
-    t('Urgent alerts: {count}', { count: urgent.length }),
-    ...urgent.map(a => t('- {text} ({status})', { text: t(a.text), status: a.acknowledged ? t('acknowledged') : t('open') })),
-  ];
-  return lines.join('\n');
 }

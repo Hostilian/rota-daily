@@ -1,200 +1,183 @@
 import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Check, Copy, Printer, Send } from 'lucide-react';
 import Page from '@/components/Page';
-import WaterTemplate from '@/components/WaterTemplate';
-import WeeklyTemplate from '@/components/WeeklyTemplate';
-import { useLang } from '@/i18n';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowRight } from 'lucide-react';
+import { translate, useLang, type Lang } from '@/i18n';
+import { demoNow, formatDay, isoDayOffset, isoToday } from '@/lib/dates';
+import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/reportTemplates';
+import { lineText, reportText, weeklySections, type Section, type Translate } from '@/lib/weeklyReport';
 import { useStore } from '@/storeContext';
-import { buildFridayReport } from '@/lib/analysis';
-import { isoDayOffset, isoToday } from '@/lib/dates';
-import type { EveningUpdate, Goal } from '@/types';
+import type { Goal } from '@/types';
 
+// The report writes itself from what the team recorded. The owner reads the ones that were sent.
 export default function Reports() {
   const { t } = useLang();
-  const { state, dispatch } = useStore();
-  const me = state.people.find(p => p.id === state.me)!;
-  const canWriteEvening = me.role !== 'worker';
-  const [goalText, setGoalText] = useState('');
-  const [goalDue, setGoalDue] = useState(isoDayOffset(isoToday(), 7));
-  const [evening, setEvening] = useState('');
-  const today = isoToday();
-  const weekFrom = isoDayOffset(today, -6);
-  const report = buildFridayReport(state, weekFrom, today, t);
-  const weekEvenings = state.eveningUpdates.filter(e => e.date >= weekFrom && e.date <= today);
-  const chartConfig: ChartConfig = { percent: { label: t('Goals done (%)'), color: 'var(--chart-1)' } };
-
-  const addGoal = () => {
-    if (!goalText.trim()) return;
-    const goal: Goal = { id: crypto.randomUUID(), text: goalText.trim(), ownerId: state.me, due: goalDue, done: false, source: 'manual' };
-    dispatch({ type: 'goal/add', goal });
-    setGoalText('');
-  };
-
-  const saveEvening = () => {
-    const text = evening.trim();
-    if (!text) return;
-    const update: EveningUpdate = { id: crypto.randomUUID(), authorId: me.id, date: today, text };
-    dispatch({ type: 'evening/add', update });
-    setEvening('');
-  };
-
-  // Each line of an evening update is one proposed goal for Monday. Nothing is added until a person presses the button.
-  const goalFromLine = (update: EveningUpdate, line: string) => {
-    const goal: Goal = { id: crypto.randomUUID(), text: line, ownerId: update.authorId, due: isoDayOffset(today, 7), done: false, source: 'evening' };
-    dispatch({ type: 'goal/add', goal });
-  };
-
-  const people = [
-    { label: t('Workers'), value: t('{count} uploads', { count: state.uploads.filter(u => state.people.find(p => p.id === u.authorId)?.role === 'worker').length }), names: state.people.filter(p => p.role === 'worker') },
-    { label: t('Coordinator'), value: t('{count} tasks done', { count: state.tasks.filter(task => task.date >= weekFrom && task.done).length }), names: state.people.filter(p => p.role === 'coordinator') },
-    { label: t('Owner'), value: t('{done} of {total} goals', { done: state.goals.filter(g => g.done).length, total: state.goals.length }), names: state.people.filter(p => p.role === 'owner') },
-  ];
-
+  const { state } = useStore();
+  const isOwner = state.people.find(p => p.id === state.me)!.role === 'owner';
   return (
-    <Page title={t('Reports and goals')}>
-      <Tabs defaultValue="friday">
-        <TabsList className="w-full">
-          <TabsTrigger value="friday" className="flex-1">{t('Friday report')}</TabsTrigger>
+    <Page title={t('Report')}>
+      <Tabs defaultValue="weekly" className="gap-6">
+        <TabsList className="h-11 w-full print:hidden">
+          <TabsTrigger value="weekly" className="flex-1">{t('Weekly report')}</TabsTrigger>
           <TabsTrigger value="monday" className="flex-1">{t('Monday goals')}</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="friday" className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('Who reports to whom')}</CardTitle>
-              <CardDescription>{t('Workers report to the coordinator, who reports to the owner (demo counts).')}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4 md:flex-row md:items-center">
-              {people.map((step, i, all) => (
-                <div key={step.label} className="flex flex-1 items-center gap-3">
-                  <div className="flex flex-1 flex-col gap-2 rounded-lg border p-3">
-                    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{step.label}</span>
-                    <span className="font-semibold">{step.value}</span>
-                    <div className="flex -space-x-2">
-                      {step.names.map(p => (
-                        <Avatar key={p.id} className="size-7 ring-2 ring-background">
-                          <AvatarFallback className="text-xs">{t(p.name).replace(' (demo)', '').split(' ').map(w => w[0]).join('')}</AvatarFallback>
-                        </Avatar>
-                      ))}
-                    </div>
-                  </div>
-                  {i < all.length - 1 && <ArrowRight className="hidden size-4 shrink-0 text-muted-foreground md:block" />}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <p className="text-sm text-muted-foreground">
-            {t('Week {from} to {to}. Built from checklists, uploads, alerts, evening updates and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.', { from: weekFrom, to: today })}
-          </p>
-
-          {canWriteEvening && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('Evening update')}</CardTitle>
-                <CardDescription>{t('A short update at the end of the day. Each line can become a goal for Monday.')}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <Textarea rows={3} placeholder={t('One line per item (demo)')} value={evening} onChange={e => setEvening(e.target.value)} />
-                <Button variant="outline" className="w-fit" onClick={saveEvening}>{t('Save evening update')}</Button>
-                {weekEvenings.map(e => (
-                  <p key={e.id} className="whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm">
-                    <span className="font-medium">{e.date} · {t(state.people.find(p => p.id === e.authorId)!.name)}</span>
-                    {'\n'}{e.text}
-                  </p>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          <WeeklyTemplate />
-          <WaterTemplate />
-          <Card>
-            <CardContent>
-              <pre className="whitespace-pre-wrap text-sm">{report}</pre>
-            </CardContent>
-          </Card>
-          <Button onClick={() => navigator.clipboard.writeText(report)}>{t('Copy report text')}</Button>
+        <TabsContent value="weekly" className="flex flex-col gap-6">
+          {!isOwner && <ThisWeek />}
+          <SentReports />
         </TabsContent>
-
-        <TabsContent value="monday" className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('Goals completed per week')}</CardTitle>
-              <CardDescription>{t('Demo values.')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="h-56 w-full">
-                <BarChart data={state.weeklyGoalHistory.map(w => ({ ...w, week: t(w.week) }))}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="week" tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 100]} tickLine={false} axisLine={false} width={32} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="percent" fill="var(--color-percent)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-
-          {weekEvenings.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("From this week's evening updates")}</CardTitle>
-                <CardDescription>{t('Press a line to add it as a goal.')}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2">
-                {weekEvenings.flatMap(e => e.text.split('\n').map(line => line.trim()).filter(Boolean).map(line => (
-                  <div key={e.id + line} className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
-                    <span>{line}</span>
-                    <Button size="sm" variant="outline" onClick={() => goalFromLine(e, line)}>{t('Add as goal')}</Button>
-                  </div>
-                )))}
-              </CardContent>
-            </Card>
-          )}
-
-          {state.goals.map(g => (
-            <Card key={g.id}>
-              <CardContent className="flex items-start gap-3 py-4">
-                <Checkbox checked={g.done} onCheckedChange={() => dispatch({ type: 'goal/toggle', id: g.id })} className="mt-1" />
-                <div className="flex flex-1 flex-col">
-                  <span className={g.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(g.text)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {t(state.people.find(p => p.id === g.ownerId)!.name)} · {t('due {date}', { date: g.due })}
-                  </span>
-                </div>
-                <Badge variant="outline">{t(g.source === 'voice' ? 'voice' : g.source === 'evening' ? 'evening' : 'manual')}</Badge>
-              </CardContent>
-            </Card>
-          ))}
-
-          <Card>
-            <CardContent className="flex flex-col gap-4">
-              <p className="font-medium">{t('Add a goal (demo)')}</p>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="goal-text">{t('Goal')}</Label>
-                <Input id="goal-text" value={goalText} onChange={e => setGoalText(e.target.value)} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="goal-due">{t('Due')}</Label>
-                <Input id="goal-due" type="date" value={goalDue} onChange={e => setGoalDue(e.target.value || goalDue)} />
-              </div>
-              <Button onClick={addGoal}>{t('Add goal')}</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
+        <TabsContent value="monday" className="flex flex-col gap-4"><MondayGoals /></TabsContent>
       </Tabs>
     </Page>
+  );
+}
+
+function ReportBody({ sections, t }: { sections: Section[]; t: Translate }) {
+  return (
+    <div className="flex flex-col gap-5">
+      {sections.map(s => (
+        <section key={s.title} className="break-inside-avoid">
+          <h2 className="font-semibold">{t(s.title)}</h2>
+          {s.lines.length === 0
+            ? <p className="text-sm text-muted-foreground">{t('Nothing this week')}</p>
+            : <ul className="mt-1 list-disc pl-5 text-sm leading-relaxed">{s.lines.map((line, i) => <li key={i}>{lineText(line, t)}</li>)}</ul>}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function ThisWeek() {
+  const { t, lang } = useLang();
+  const { state, dispatch } = useStore();
+  const [reportLang, setReportLang] = useState<Lang>(lang);
+  const [copied, setCopied] = useState(false);
+  const isCoordinator = state.people.find(p => p.id === state.me)!.role === 'coordinator';
+  const today = isoToday();
+  const from = isoDayOffset(today, -6);
+  const inReport: Translate = (english, vars) => translate(reportLang, english, vars);
+  const locale = reportLang === 'pt' ? 'pt-PT' : 'en-GB';
+  const sections = weeklySections(state, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, from, today);
+  const heading = inReport('Weekly report (example data), {from} to {to}', { from: formatDay(from, locale), to: formatDay(today, locale) });
+  const sent = state.weeklyReports.some(r => r.to === today);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(reportText(heading, sections, inReport));
+    setCopied(true);
+  };
+  const send = () =>
+    dispatch({ type: 'report/send', report: { id: crypto.randomUUID(), authorId: state.me, from, to: today, sections, sentAt: demoNow().toISOString() } });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="leading-snug">{heading}</CardTitle>
+        <CardDescription className="print:hidden">{t('Written from the water meters, the jobs, the tasks and the evening updates. Nobody types it again.')}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <Tabs value={reportLang} onValueChange={v => { setReportLang(v as Lang); setCopied(false); }}>
+            <TabsList className="h-11" aria-label={t('Language of the report')}>
+              <TabsTrigger value="en" className="px-4">English</TabsTrigger>
+              <TabsTrigger value="pt" className="px-4">Português</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {isCoordinator && <Button className="h-11" disabled={sent} onClick={send}>{sent ? <Check /> : <Send />} {t(sent ? 'Sent to the owner' : 'Send to the owner')}</Button>}
+          <Button className="h-11" variant="outline" onClick={copy}>{copied ? <Check /> : <Copy />} {t(copied ? 'Copied' : 'Copy')}</Button>
+          <Button className="h-11" variant="outline" onClick={() => window.print()}><Printer /> {t('Print')}</Button>
+        </div>
+        <ReportBody sections={sections} t={inReport} />
+        <p className="text-sm text-muted-foreground print:hidden">{t('Words that a person typed stay in the language they were written in.')}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SentReports() {
+  const { t, locale } = useLang();
+  const { state } = useStore();
+  return (
+    <section className="flex flex-col gap-3 print:hidden">
+      <h2 className="font-semibold">{t('Reports sent to the owner')}</h2>
+      {state.weeklyReports.map((r, i) => (
+        <details key={r.id} open={i === 0 && state.me === 'owner'} className="rounded-xl border bg-card p-4">
+          <summary className="min-h-6 cursor-pointer font-medium">
+            {t('Week {from} to {to}', { from: formatDay(r.from, locale), to: formatDay(r.to, locale) })}
+            <span className="font-normal text-muted-foreground"> · {t(state.people.find(p => p.id === r.authorId)!.name)}</span>
+          </summary>
+          <div className="mt-4"><ReportBody sections={r.sections} t={t} /></div>
+        </details>
+      ))}
+    </section>
+  );
+}
+
+function MondayGoals() {
+  const { t, locale } = useLang();
+  const { state, dispatch } = useStore();
+  const today = isoToday();
+  const [text, setText] = useState('');
+  const [due, setDue] = useState(isoDayOffset(today, 7));
+  const add = (goalText: string, ownerId: string, source: Goal['source']) =>
+    dispatch({ type: 'goal/add', goal: { id: crypto.randomUUID(), text: goalText, ownerId, due, done: false, source } });
+
+  const from = isoDayOffset(today, -6);
+  const lines = state.eveningUpdates
+    .filter(e => e.date >= from && e.date <= today)
+    .flatMap(e => e.text.split('\n').map(line => ({ line: line.trim(), authorId: e.authorId })))
+    .filter(({ line }) => line && !state.goals.some(g => g.text === line));
+
+  return (
+    <>
+      {lines.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('From the evening updates')}</CardTitle>
+            <CardDescription>{t('Nothing becomes a goal until you add it.')}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {lines.map(({ line, authorId }) => (
+              <Item key={line} variant="outline">
+                <ItemContent><ItemTitle>{t(line)}</ItemTitle></ItemContent>
+                <ItemActions><Button variant="outline" onClick={() => add(line, authorId, 'evening')}>{t('Add as goal')}</Button></ItemActions>
+              </Item>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("This week's goals")}</CardTitle>
+          <CardAction className="text-sm tabular-nums text-muted-foreground">{t('{done} of {total} done', { done: state.goals.filter(g => g.done).length, total: state.goals.length })}</CardAction>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          {state.goals.map(g => (
+            <label key={g.id} className="flex cursor-pointer items-center gap-3 rounded-lg py-1">
+              <Checkbox checked={g.done} onCheckedChange={() => dispatch({ type: 'goal/toggle', id: g.id })} className="size-6" />
+              <ItemContent>
+                <ItemTitle className={g.done ? 'text-muted-foreground line-through' : ''}>{t(g.text)}</ItemTitle>
+                <ItemDescription>{t(state.people.find(p => p.id === g.ownerId)!.name)} · {t('due {date}', { date: formatDay(g.due, locale) })}</ItemDescription>
+              </ItemContent>
+            </label>
+          ))}
+          <form className="mt-3 grid gap-3 border-t pt-4 sm:grid-cols-[1fr_auto_auto] sm:items-end" onSubmit={e => { e.preventDefault(); add(text.trim(), state.me, 'manual'); setText(''); }}>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="goal-text">{t('Goal')}</Label>
+              <Input id="goal-text" className="h-11" value={text} onChange={e => setText(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="goal-due">{t('Due')}</Label>
+              <Input id="goal-due" className="h-11" type="date" required value={due} onChange={e => setDue(e.target.value)} />
+            </div>
+            <Button type="submit" className="h-11" disabled={!text.trim() || !due}>{t('Add goal')}</Button>
+          </form>
+        </CardContent>
+      </Card>
+    </>
   );
 }

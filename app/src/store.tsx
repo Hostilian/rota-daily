@@ -1,13 +1,13 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { seedState } from './data';
-import { reducer } from './reducer';
+import { withLog } from './lib/log';
 import { StoreContext } from './storeContext';
 import type { State } from './types';
 
-const KEY = 'rota-daily-demo-v2';
+const KEY = 'rota-daily-demo-v9';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [state, dispatch] = useReducer(withLog, undefined, load);
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state));
   }, [state]);

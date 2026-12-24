@@ -150,3 +150,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* The printed page is the report alone. Browsers split plain blocks over pages, but not nested flex boxes. */
+@media print {
+  [data-slot='sidebar'] {
+    display: none;
+  }
+  :is(#root, #root *):has([data-slot='card']) {
+    display: block;
+    min-height: 0;
+  }
+}

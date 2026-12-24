@@ -12,7 +12,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
   const { t } = useLang();
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
+      <header className="print:hidden sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-5" />
         {back && (
@@ -26,9 +26,9 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('DEMO · fake data')}</Badge>
+        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>
       </header>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">{children}</div>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 pb-28 md:p-6">{children}</div>
     </>
   );
 }
