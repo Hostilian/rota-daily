@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import Page from '@/components/Page';
-import WaterTemplate from '@/components/WaterTemplate';
 import WeeklyTemplate from '@/components/WeeklyTemplate';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -17,11 +16,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/storeContext';
 import { buildFridayReport } from '@/lib/analysis';
-import { isoDayOffset, isoToday } from '@/lib/dates';
+import { demoWater } from '@/lib/reportTemplates';
+import { formatDay, isoDayOffset, isoToday } from '@/lib/dates';
 import type { EveningUpdate, Goal } from '@/types';
 
 export default function Reports() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const canWriteEvening = me.role !== 'worker';
@@ -30,7 +30,7 @@ export default function Reports() {
   const [evening, setEvening] = useState('');
   const today = isoToday();
   const weekFrom = isoDayOffset(today, -6);
-  const report = buildFridayReport(state, weekFrom, today, t);
+  const report = buildFridayReport(state, demoWater.systems, weekFrom, today, t);
   const weekEvenings = state.eveningUpdates.filter(e => e.date >= weekFrom && e.date <= today);
   const chartConfig: ChartConfig = { percent: { label: t('Goals done (%)'), color: 'var(--chart-1)' } };
 
@@ -64,12 +64,46 @@ export default function Reports() {
   return (
     <Page title={t('Reports and goals')}>
       <Tabs defaultValue="friday">
-        <TabsList className="w-full">
-          <TabsTrigger value="friday" className="flex-1">{t('Friday report')}</TabsTrigger>
-          <TabsTrigger value="monday" className="flex-1">{t('Monday goals')}</TabsTrigger>
+        <TabsList className="h-11 w-full">
+          <TabsTrigger value="friday" className="flex-1">{t('Friday')}</TabsTrigger>
+          <TabsTrigger value="weekly" className="flex-1">{t('Weekly form')}</TabsTrigger>
+          <TabsTrigger value="monday" className="flex-1">{t('Monday')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="friday" className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            {t('Week {from} to {to}. Built from checklists, uploads, alerts, evening updates and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.', { from: formatDay(weekFrom, locale), to: formatDay(today, locale) })}
+          </p>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('This week so far')}</CardTitle>
+              <CardAction><Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(report)}>{t('Copy report text')}</Button></CardAction>
+            </CardHeader>
+            <CardContent>
+              <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{report}</pre>
+            </CardContent>
+          </Card>
+
+          {canWriteEvening && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('Evening update')}</CardTitle>
+                <CardDescription>{t('A short update at the end of the day. Each line can become a goal for Monday.')}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <Textarea rows={3} placeholder={t('One line per item')} value={evening} onChange={e => setEvening(e.target.value)} />
+                <Button variant="outline" className="w-fit" onClick={saveEvening}>{t('Save evening update')}</Button>
+                {weekEvenings.map(e => (
+                  <p key={e.id} className="whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm">
+                    <span className="font-medium">{formatDay(e.date, locale)} · {t(state.people.find(p => p.id === e.authorId)!.name)}</span>
+                    {'\n'}{t(e.text)}
+                  </p>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle>{t('Who reports to whom')}</CardTitle>
@@ -84,7 +118,7 @@ export default function Reports() {
                     <div className="flex -space-x-2">
                       {step.names.map(p => (
                         <Avatar key={p.id} className="size-7 ring-2 ring-background">
-                          <AvatarFallback className="text-xs">{t(p.name).replace(' (demo)', '').split(' ').map(w => w[0]).join('')}</AvatarFallback>
+                          <AvatarFallback className="text-xs">{t(p.name).split(' ').map(w => w[0]).join('')}</AvatarFallback>
                         </Avatar>
                       ))}
                     </div>
@@ -94,38 +128,10 @@ export default function Reports() {
               ))}
             </CardContent>
           </Card>
+        </TabsContent>
 
-          <p className="text-sm text-muted-foreground">
-            {t('Week {from} to {to}. Built from checklists, uploads, alerts, evening updates and satellite cover. Workers report to the coordinator; the coordinator passes it on to the owner.', { from: weekFrom, to: today })}
-          </p>
-
-          {canWriteEvening && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('Evening update')}</CardTitle>
-                <CardDescription>{t('A short update at the end of the day. Each line can become a goal for Monday.')}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <Textarea rows={3} placeholder={t('One line per item (demo)')} value={evening} onChange={e => setEvening(e.target.value)} />
-                <Button variant="outline" className="w-fit" onClick={saveEvening}>{t('Save evening update')}</Button>
-                {weekEvenings.map(e => (
-                  <p key={e.id} className="whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm">
-                    <span className="font-medium">{e.date} · {t(state.people.find(p => p.id === e.authorId)!.name)}</span>
-                    {'\n'}{e.text}
-                  </p>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
+        <TabsContent value="weekly" className="flex flex-col gap-4">
           <WeeklyTemplate />
-          <WaterTemplate />
-          <Card>
-            <CardContent>
-              <pre className="whitespace-pre-wrap text-sm">{report}</pre>
-            </CardContent>
-          </Card>
-          <Button onClick={() => navigator.clipboard.writeText(report)}>{t('Copy report text')}</Button>
         </TabsContent>
 
         <TabsContent value="monday" className="flex flex-col gap-4">
@@ -156,7 +162,7 @@ export default function Reports() {
               <CardContent className="flex flex-col gap-2">
                 {weekEvenings.flatMap(e => e.text.split('\n').map(line => line.trim()).filter(Boolean).map(line => (
                   <div key={e.id + line} className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
-                    <span>{line}</span>
+                    <span>{t(line)}</span>
                     <Button size="sm" variant="outline" onClick={() => goalFromLine(e, line)}>{t('Add as goal')}</Button>
                   </div>
                 )))}
@@ -171,7 +177,7 @@ export default function Reports() {
                 <div className="flex flex-1 flex-col">
                   <span className={g.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(g.text)}</span>
                   <span className="text-sm text-muted-foreground">
-                    {t(state.people.find(p => p.id === g.ownerId)!.name)} · {t('due {date}', { date: g.due })}
+                    {t(state.people.find(p => p.id === g.ownerId)!.name)} · {t('due {date}', { date: formatDay(g.due, locale) })}
                   </span>
                 </div>
                 <Badge variant="outline">{t(g.source === 'voice' ? 'voice' : g.source === 'evening' ? 'evening' : 'manual')}</Badge>
@@ -181,7 +187,7 @@ export default function Reports() {
 
           <Card>
             <CardContent className="flex flex-col gap-4">
-              <p className="font-medium">{t('Add a goal (demo)')}</p>
+              <p className="font-medium">{t('Add a goal')}</p>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="goal-text">{t('Goal')}</Label>
                 <Input id="goal-text" value={goalText} onChange={e => setGoalText(e.target.value)} />

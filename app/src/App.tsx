@@ -10,6 +10,7 @@ import ZoneRanking from '@/pages/ZoneRanking';
 import Satellite from './pages/Satellite';
 import Farms from './pages/Farms';
 import Uploads from './pages/Uploads';
+import Water from './pages/Water';
 import Phenology from './pages/Phenology';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/satellite" element={<Satellite />} />
             <Route path="/zones" element={<ZoneRanking />} />
             <Route path="/farms" element={<Farms />} />
+            <Route path="/water" element={<Water />} />
             <Route path="/phenology" element={<Phenology />} />
             <Route path="/uploads" element={<Uploads />} />
           </Route>

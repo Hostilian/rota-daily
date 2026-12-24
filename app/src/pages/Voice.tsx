@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useStore } from '@/storeContext';
 import { proposalsFromTranscript } from '@/lib/voice';
-import { isoToday } from '@/lib/dates';
+import { demoNow, formatDay, isoToday } from '@/lib/dates';
 import type { Goal, InboxMessage, Proposal, Task, VoiceNote } from '@/types';
 
 // Minimal typing for the browser speech API (not in every TypeScript lib).
@@ -55,7 +55,7 @@ export default function Voice() {
   const makeProposals = () => {
     if (!transcript.trim()) return;
     const proposals = proposalsFromTranscript(transcript, isoToday(), state.people, state.blocks, () => crypto.randomUUID());
-    const note: VoiceNote = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), transcript: transcript.trim(), proposals };
+    const note: VoiceNote = { id: crypto.randomUUID(), createdAt: demoNow().toISOString(), transcript: transcript.trim(), proposals };
     dispatch({ type: 'voice/add', note });
     setTranscript('');
   };
@@ -63,7 +63,7 @@ export default function Voice() {
   // A worker's note goes to the coordinators' inbox as it was said. Nothing else changes.
   const sendToCoordinator = () => {
     if (!transcriptText) return;
-    const message: InboxMessage = { id: crypto.randomUUID(), authorId: me.id, text: transcriptText, createdAt: new Date().toISOString(), read: false };
+    const message: InboxMessage = { id: crypto.randomUUID(), authorId: me.id, text: transcriptText, createdAt: demoNow().toISOString(), read: false };
     dispatch({ type: 'inbox/add', message });
     setTranscript('');
   };
@@ -84,19 +84,22 @@ export default function Voice() {
       <p className="text-sm text-muted-foreground">
         {t('Speak or type a note. The app turns each sentence into a proposed goal or task. Nothing changes until you approve it.')}
       </p>
-      {!Ctor && <p className="text-sm">{t('Voice input is not available in this browser (demo). Type or paste the note instead.')}</p>}
+      {!Ctor && <p className="text-sm">{t('Voice input is not available in this browser. Type or paste the note instead.')}</p>}
       <Button size="lg" variant={listening ? 'destructive' : 'default'} disabled={!Ctor} onClick={toggleListening}>
         {listening ? t('Stop listening') : t('Start listening ({lang})', { lang: speechLang })}
       </Button>
       <Textarea
-        aria-label={t('Transcript (demo)')}
-        placeholder={t('Transcript (demo)')}
+        aria-label={t('Transcript')}
+        placeholder={t('Transcript')}
         rows={4}
         value={transcript}
         onChange={e => setTranscript(e.target.value)}
       />
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={makeProposals}>{t('Turn into proposals')}</Button>
+        {!transcriptText && (
+          <Button variant="outline" onClick={() => setTranscript(t('Check the filter at Block 02 tomorrow. Worker B repairs the drip line at Block 04 by Friday.'))}>{t('Try an example')}</Button>
+        )}
+        <Button disabled={!transcriptText} onClick={makeProposals}>{t('Turn into proposals')}</Button>
         {me.role === 'worker' && (
           <Button variant="outline" disabled={!transcriptText} onClick={sendToCoordinator}>{t('Send to the coordinator')}</Button>
         )}
@@ -113,7 +116,7 @@ export default function Voice() {
                   <Badge variant={p.status === 'approved' ? 'default' : 'outline'}>{t(p.status)}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {t(p.kind)} · {t('due {date}', { date: p.due })}{p.blockId ? ` · ${p.blockId}` : ''}{p.ownerId ? ` · ${t(state.people.find(x => x.id === p.ownerId)!.name)}` : ''}
+                  {t(p.kind)} · {t('due {date}', { date: formatDay(p.due, locale) })}{p.blockId ? ` · ${t(state.blocks.find(b => b.id === p.blockId)!.name)}` : ''}{p.ownerId ? ` · ${t(state.people.find(x => x.id === p.ownerId)!.name)}` : ''}
                 </p>
                 {p.status === 'pending' && (
                   <div className="flex gap-2">
@@ -123,7 +126,7 @@ export default function Voice() {
                 )}
               </div>
             ))}
-            <p className="text-xs text-muted-foreground">{t('{count} proposal(s) from this note (demo)', { count: n.proposals.length })}</p>
+            <p className="text-xs text-muted-foreground">{t('{count} proposal(s) from this note', { count: n.proposals.length })}</p>
           </CardContent>
         </Card>
       ))}

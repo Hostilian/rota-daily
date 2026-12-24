@@ -2,28 +2,29 @@
 
 This public repository has two parts.
 
-1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. Every screen says "DEMO · fake data only" (English or Portuguese, from the language switch). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing.
+1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. A "DEMO · fake data" label stays at the top of every screen (English or Portuguese, from the language switch), and copied reports carry it in their first line. The demo always plays the same invented day in the irrigation season, 30 June 2027 (`DEMO_DAY` in `app/src/lib/dates.ts`). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing.
 2. **Real product (research-gated).** Real farm data is not in this repo. It waits for the research phase and an authorised, private place to live.
 
 ## Screens (demo)
 
 | Screen | What it shows | Source of the demo values |
 |---|---|---|
-| Today | Zones to walk first from the weekly nitrogen ranking, urgent alerts (coordinators get a pop-up), messages from workers, tasks, goals, anomalies, suggestions | Seed data |
+| Today | One day, three views. Worker: own tasks to tick off. Coordinator: places to check first, which can be given to a worker, team progress and messages. Owner: water against plan, the latest weekly report, goals and green cover | Seed data; the check-first list is computed from the water, probe and cover values |
+| Water | Planned against applied water per irrigation system: four weeks, season so far, and the author's note. Systems 15% or more off plan are marked (a demo rule) | Invented values, laid out like the team's water report |
 | Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
 | Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
-| Reports | Who reports to whom; the coordinator's evening update (each line can become a Monday goal); weekly report form with the team's seven sections, sent to the owner; water report card; Friday report text, which includes the week's evening updates; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
+| Reports | Who reports to whom; the coordinator's evening update (each line can become a Monday goal); weekly report form with the team's seven sections, sent to the owner; Friday report text, including last week's water, which includes the week's evening updates; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
 | Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. A worker can send the note to the coordinator's inbox. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
-| Satellite | Green cover per block, one snapshot every 5 days, change flag at 3 points or more (says where, not why) | Canned demo values |
+| Satellite | Green cover per block, one snapshot every 5 days, change flag at 20 points or more (says where, not why) | Canned demo values |
 | Farms | Farms and blocks; add a block | Seed data plus entries |
 | Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
 | Zone ranking | Weekly within-orchard nitrogen ranking in thirds, no-data zones, next steps, water stress not built yet | Invented zone values |
-| Phenology | Stage by block and variety on the team's A to H scale, flower % | Invented values |
+| Phenology | Bloom week by week per block and variety on the team's A to H scale: most common stage, most behind to most advanced, open flowers | Invented values, laid out like the team's phenology summary |
 
 ## Rules
 
 - Mock data only. Never add real names, boundaries, lab results, credentials or private operational data.
-- Every mock value is labelled as a demo value.
+- Every screen and every copied report is labelled as demo data. Single values don't repeat the label.
 - No live AI keys, no backend, no subscriptions. Voice proposals use simple rules.
 - Data stays in the browser (localStorage for state, IndexedDB for photos). Nothing is sent anywhere.
 
@@ -34,7 +35,7 @@ cd app
 npm ci --legacy-peer-deps
 npm run dev          # local preview
 npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
-node --test src/lib/analysis.test.ts src/lib/voice.test.ts src/lib/ranking.test.ts   # unit tests
+node --test src/lib/analysis.test.ts src/lib/voice.test.ts src/lib/ranking.test.ts src/lib/checkFirst.test.ts src/i18n.test.ts   # unit tests
 ```
 
 The app installs to the home screen as a PWA. Once the app shell is cached, the demo works offline. Map tiles need a connection.

@@ -11,13 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { savePhoto } from '@/photos';
-import { isoToday } from '@/lib/dates';
+import { formatDay, isoToday } from '@/lib/dates';
 import type { Task } from '@/types';
 
 const NO_BLOCK = 'none';
 
 export default function Checklist() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const isCoordinator = me.role !== 'worker';
@@ -58,14 +58,14 @@ export default function Checklist() {
       <Tabs value={viewId} onValueChange={setViewId}>
         <TabsList className="w-full">
           {state.people.filter(p => p.role !== 'owner').map(p => (
-            <TabsTrigger key={p.id} value={p.id} className="flex-1">{t(p.name).replace(' (demo)', '')}</TabsTrigger>
+            <TabsTrigger key={p.id} value={p.id} className="flex-1">{t(p.name)}</TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
 
-      <p className="text-sm text-muted-foreground">{today} · {t('{done} of {total} done', { done, total: shown.length })}</p>
+      <p className="text-sm text-muted-foreground">{formatDay(today, locale, true)} · {t('{done} of {total} done', { done, total: shown.length })}</p>
 
-      {shown.length === 0 && <p className="text-sm text-muted-foreground">{t('No tasks today (demo).')}</p>}
+      {shown.length === 0 && <p className="text-sm text-muted-foreground">{t('No tasks today.')}</p>}
       {shown.map(task => (
         <Card key={task.id}>
           <CardContent className="flex flex-col gap-3">
@@ -92,7 +92,7 @@ export default function Checklist() {
       {isCoordinator && (
         <Card>
           <CardContent className="flex flex-col gap-4">
-            <p className="font-medium">{t('Delegate a task (demo)')}</p>
+            <p className="font-medium">{t('Delegate a task')}</p>
             <div className="flex flex-col gap-2">
               <Label htmlFor="task-text">{t('Task')}</Label>
               <Input id="task-text" value={text} onChange={e => setText(e.target.value)} />

@@ -23,7 +23,7 @@ export default function Farms() {
     if (!name.trim() || !(areaHa > 0)) return;
     const block: Block = {
       id: `B-${String(state.blocks.length + 1).padStart(2, '0')}`,
-      name: `${name.trim()} (demo)`,
+      name: `${name.trim()}`,
       farmId,
       areaHa,
       stage: 'A',
@@ -47,7 +47,7 @@ export default function Farms() {
               <div key={b.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="font-medium">{t(b.name)}</p>
-                  <p className="text-sm text-muted-foreground">{t('ID {id} · {area} ha · stage {stage} (demo)', { id: b.id, area: b.areaHa, stage: b.stage })}</p>
+                  <p className="text-sm text-muted-foreground">{t('ID {id} · {area} ha · stage {stage}', { id: b.id, area: b.areaHa, stage: b.stage })}</p>
                 </div>
                 <Badge variant="secondary">
                   {currentCover(b) === null ? t('no snapshot') : `${currentCover(b)}%`}
@@ -60,7 +60,7 @@ export default function Farms() {
 
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <p className="font-medium">{t('Add a block (demo)')}</p>
+          <p className="font-medium">{t('Add a block')}</p>
           <div className="flex flex-col gap-2">
             <Label>{t('Farm')}</Label>
             <Select value={farmId} onValueChange={setFarmId}>

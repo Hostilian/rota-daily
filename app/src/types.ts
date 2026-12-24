@@ -102,6 +102,7 @@ export type State = {
 export type WeeklyReport = { id: string; authorId: string; week: string; sections: Record<string, string>; sentAt: string };
 
 export type Action =
+  | { type: 'demo/reset' }
   | { type: 'me/set'; id: string }
   | { type: 'task/add'; task: Task }
   | { type: 'task/toggle'; id: string }

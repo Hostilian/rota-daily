@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Page from '@/components/Page';
+import { demoNow } from '@/lib/dates';
 import { useLang } from '@/i18n';
 import PhotoThumb from '@/components/PhotoThumb';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ export default function Uploads() {
         authorId: me.id,
         blockId: blockId === NO_BLOCK ? null : blockId,
         caption: caption.trim(),
-        createdAt: new Date().toISOString(),
+        createdAt: demoNow().toISOString(),
         photoId,
       },
     });
@@ -44,7 +45,7 @@ export default function Uploads() {
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="photo">{t('Photo (demo)')}</Label>
+            <Label htmlFor="photo">{t('Photo')}</Label>
             <Input id="photo" type="file" accept="image/*" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} />
           </div>
           <div className="flex flex-col gap-2">
@@ -66,7 +67,7 @@ export default function Uploads() {
       </Card>
 
       <h2 className="text-base font-semibold">{t('Uploads')}</h2>
-      {state.uploads.length === 0 && <p className="text-sm text-muted-foreground">{t('No uploads yet (demo).')}</p>}
+      {state.uploads.length === 0 && <p className="text-sm text-muted-foreground">{t('No uploads yet.')}</p>}
       {state.uploads.map(u => (
         <Card key={u.id}>
           <CardContent className="flex flex-col gap-3">

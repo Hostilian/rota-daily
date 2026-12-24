@@ -41,7 +41,7 @@ export default function ZoneRanking() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('Nitrogen ranking this week (demo)')}</CardTitle>
+          <CardTitle>{t('Nitrogen ranking this week')}</CardTitle>
           <CardDescription>
             {t('Satellite image used {used} · last usable image {last} (demo dates).', { used: dates.imageUsed, last: dates.lastUsable })}
             {' '}{t('This is a ranking within your orchard. It has not been checked against leaf samples across orchards.')}
