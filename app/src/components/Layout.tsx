@@ -65,7 +65,7 @@ export default function Layout() {
             </div>
             <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
               <span className="font-semibold">Farm Daily</span>
-              <span className="text-xs text-muted-foreground">{t('Demo Farm A')}</span>
+              <span className="text-xs text-muted-foreground">Quinta do Exemplo</span>
             </div>
           </div>
         </SidebarHeader>

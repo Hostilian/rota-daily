@@ -1,12 +1,15 @@
 // The demo always plays the same invented day, in the irrigation season, so water, cover and tasks fit together
-// whenever someone opens it. Only the time of day is real.
+// whenever someone opens it. The clock starts at 14:30 and runs on, so the morning's entries are always in the past.
 export const DEMO_DAY = '2027-06-30';
+const OPENED = Date.now();
 
 export function demoNow(): Date {
-  const now = new Date();
-  const [year, month, day] = DEMO_DAY.split('-').map(Number);
-  return new Date(year, month - 1, day, now.getHours(), now.getMinutes(), now.getSeconds());
+  return new Date(new Date(`${DEMO_DAY}T14:30:00`).getTime() + Date.now() - OPENED);
 }
+
+export const atTime = (clock: string): string => new Date(`${DEMO_DAY}T${clock}:00`).toISOString();
+
+export const formatTime = (iso: string, locale: string): string => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
 // Local calendar day as YYYY-MM-DD (not UTC), so tasks match the phone's day.
 export function isoToday(now: Date = demoNow()): string {

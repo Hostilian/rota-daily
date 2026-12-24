@@ -10,7 +10,7 @@ const check = (state: typeof seed) => checkFirst(state, demoWater.systems, demoD
 
 test('the list is devices, then stock and faults, water, services, crop stages and cover, largest first', () => {
   const items = check(seed);
-  assert.deepEqual(items.map(i => i.id), ['silent-probe-3', 'battery-station', 'stock-T-08-pc', 'repair-r1', 'water-S2', 'water-S3', 'service-m1', 'split-Block-01', 'cover-B-04']);
+  assert.deepEqual(items.map(i => i.id), ['silent-probe-3', 'battery-station', 'stock-T-08-pc', 'repair-r1', 'water-S2', 'water-S3', 'service-m1', 'split-Cerro', 'cover-B-04']);
 });
 
 test('a system leaves the list once somebody said why', () => {

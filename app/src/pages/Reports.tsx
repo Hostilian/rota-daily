@@ -62,7 +62,7 @@ function ThisWeek() {
   const inReport: Translate = (english, vars) => translate(reportLang, english, vars);
   const locale = reportLang === 'pt' ? 'pt-PT' : 'en-GB';
   const sections = weeklySections(state, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, from, today);
-  const heading = inReport('Weekly report (DEMO, fake data), {from} to {to}', { from: formatDay(from, locale), to: formatDay(today, locale) });
+  const heading = inReport('Weekly report (example data), {from} to {to}', { from: formatDay(from, locale), to: formatDay(today, locale) });
   const sent = state.weeklyReports.some(r => r.to === today);
 
   const copy = async () => {

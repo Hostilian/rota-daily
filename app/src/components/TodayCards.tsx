@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, Camera, ChevronRight, Droplets, FileText, Hourglass, Mail, Moon, Radio, Satellite, SprayCan, Sprout, Target, Users, Wrench } from 'lucide-react';
+import { Bell, Camera, ChevronRight, Clock, Droplets, FileText, Hourglass, Mail, Moon, Radio, Satellite, SprayCan, Sprout, Target, Users, Wrench } from 'lucide-react';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/co
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging } from '@/lib/analysis';
 import type { CheckItem } from '@/lib/checkFirst';
-import { demoNow, formatDay, isoToday } from '@/lib/dates';
+import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
 import { demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { isSprayed } from '@/lib/spray';
 import { gapKey, lastWeek } from '@/lib/water';
@@ -166,6 +166,34 @@ export function MyTasksCard() {
   );
 }
 
+const LOG_SHOWN = 6;
+
+// What has happened on the farm today, written by the app as the team works.
+export function TodayLogCard() {
+  const { t, locale } = useLang();
+  const { state } = useStore();
+  const [all, setAll] = useState(false);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Clock className="size-4" /> {t('Today so far')}</CardTitle>
+        <CardDescription>{t('Each line appears when somebody on the team taps, speaks or fills up.')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ol className="flex flex-col divide-y">
+          {(all ? state.log : state.log.slice(0, LOG_SHOWN)).map((e, i) => (
+            <li key={state.log.length - i} className="flex gap-3 py-2.5 text-sm first:pt-0">
+              <time className="w-12 shrink-0 tabular-nums text-muted-foreground">{formatTime(e.at, locale)}</time>
+              <span className="min-w-0"><span className="font-medium">{t(state.people.find(p => p.id === e.who)!.name)}</span> · {lineText(e.line, t)}</span>
+            </li>
+          ))}
+        </ol>
+        {!all && state.log.length > LOG_SHOWN && <Button variant="ghost" className="mt-1 w-full" onClick={() => setAll(true)}>{t('Show {count} more', { count: state.log.length - LOG_SHOWN })}</Button>}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function TeamCard() {
   const { t } = useLang();
   const { state } = useStore();
@@ -209,7 +237,7 @@ export function InboxCard() {
         {state.inbox.map(m => (
           <div key={m.id} className={`flex flex-col gap-2 rounded-lg border p-3 ${m.read ? '' : 'border-sky-200 bg-sky-50'}`}>
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{t(state.people.find(p => p.id === m.authorId)!.name)} · {new Date(m.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</span>
+              <span>{t(state.people.find(p => p.id === m.authorId)!.name)} · {formatTime(m.createdAt, locale)}</span>
               {!m.read && <Badge variant="secondary">{t('new')}</Badge>}
             </div>
             <p className="text-sm">{t(m.text)}</p>

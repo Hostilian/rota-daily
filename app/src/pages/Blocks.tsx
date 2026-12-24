@@ -18,7 +18,7 @@ export default function Blocks() {
         {state.blocks.map(b => (
           <Item key={b.id} variant="outline" className={isChanging(b) ? 'border-amber-300 bg-amber-50' : ''}>
             <ItemContent>
-              <ItemTitle className="text-base">{t(b.name)}</ItemTitle>
+              <ItemTitle className="text-base">{t(b.name)} <span className="font-normal text-muted-foreground">{b.hectares} ha</span></ItemTitle>
               <ItemDescription>{t('Green cover {pct}%', { pct: currentCover(b)! })}</ItemDescription>
               {isChanging(b) && <Badge variant="outline" className="border-amber-400 text-amber-900">{t('{pts} points since the last image', { pts: coverChange(b)! })}</Badge>}
             </ItemContent>

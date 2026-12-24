@@ -92,7 +92,7 @@ function Sheet({ recipe }: { recipe: Recipe }) {
             {t('Not enough {product} for this job: {missing} {unit} missing.', { product: t(s.product.name), missing: amount(s.missing), unit: s.product.unit })}
           </p>
         ))}
-        <p className="text-sm text-muted-foreground">{t('Whole job: {litres} L of mix. Demo doses, not advice.', { litres: amount(mixLitres(recipe)) })}</p>
+        <p className="text-sm text-muted-foreground">{t('Whole job: {litres} L of mix. Example doses, not advice.', { litres: amount(mixLitres(recipe)) })}</p>
         {missing.length === 0 && <Finish recipe={recipe} />}
       </CardContent>
     </Card>

@@ -52,7 +52,9 @@ test('every English text shown on screen has a Portuguese entry', () => {
     for (const key of literalsIn(readFileSync(file, 'utf8'))) found.add(key);
   }
   for (const key of seedTexts()) found.add(unescape(key));
-  const missing = [...found].filter(key => /[A-Za-z]/.test(key) && !(key in ptDictionary));
+  const seed = seedState();
+  const proper = new Set([...seed.people, ...seed.blocks].map(x => x.name)); // names stay the same in both languages
+  const missing = [...found].filter(key => !proper.has(key) && /[A-Za-z]/.test(key) && !(key in ptDictionary));
   assert.deepEqual(missing.sort(), []);
 });
 

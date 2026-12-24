@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
 import Page from '@/components/Page';
 import {
-  CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, SprayTodayCard, TeamCard, UrgentCard, WaterCard,
+  CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, SprayTodayCard, TeamCard, TodayLogCard, UrgentCard, WaterCard,
 } from '@/components/TodayCards';
 import OwnerNumbers from '@/components/OwnerNumbers';
 import WhyCard from '@/components/WhyCard';
@@ -46,7 +46,7 @@ export default function Today() {
   }[me.role];
 
   const readAloud = () => {
-    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), t('Demo values.')].join('. ');
+    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), t('Example data')].join('. ');
     const u = new SpeechSynthesisUtterance(spoken);
     u.lang = locale;
     u.onend = () => setSpeaking(false);
@@ -56,13 +56,13 @@ export default function Today() {
   };
 
   const roleTabs = [
+    { id: 'owner', name: 'Owner' },
     { id: me.role === 'worker' ? me.id : 'wa', name: 'Worker' },
     { id: 'coord', name: 'Coordinator' },
-    { id: 'owner', name: 'Owner' },
   ];
 
   return (
-    <Page title={t('Today')} subtitle={t('Demo day: {date}', { date: formatDay(today, locale) })}>
+    <Page title={t('Today')} subtitle={formatDay(today, locale, true)}>
       <Tabs value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
         <TabsList className="h-11 w-full" aria-label={t('See the day as')}>
           {roleTabs.map(r => <TabsTrigger key={r.id} value={r.id} className="flex-1">{t(r.name)}</TabsTrigger>)}
@@ -71,7 +71,7 @@ export default function Today() {
 
       <section className="flex flex-col gap-4 rounded-2xl bg-emerald-800 p-5 text-white md:flex-row md:items-end md:justify-between md:p-7">
         <div>
-          <p className="text-sm text-emerald-100">{t('Demo Farm A')}</p>
+          <p className="text-sm text-emerald-100">Quinta do Exemplo · 92 ha</p>
           <p className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{headline}</p>
           <p className="mt-2 text-sm text-emerald-50">{detail}</p>
         </div>
@@ -87,6 +87,7 @@ export default function Today() {
       </section>
 
       {me.role === 'owner' && <OwnerNumbers />}
+      {me.role === 'owner' && <TodayLogCard />}
       {me.role === 'worker' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">

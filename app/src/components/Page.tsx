@@ -26,7 +26,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('DEMO · fake data')}</Badge>
+        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>
       </header>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 pb-28 md:p-6">{children}</div>
     </>

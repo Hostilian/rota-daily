@@ -97,7 +97,7 @@ export default function Voice() {
       />
       <div className="flex flex-wrap gap-2">
         {!transcriptText && (
-          <Button variant="outline" onClick={() => setTranscript(t('Check the filter at Block 02 tomorrow. Worker B repairs the drip line at Block 04 by Friday.'))}>{t('Try an example')}</Button>
+          <Button variant="outline" onClick={() => setTranscript(t('Check the filter at Ribeira tomorrow. Xavier repairs the drip line at Chaparral by Friday.'))}>{t('Try an example')}</Button>
         )}
         <Button disabled={!transcriptText} onClick={makeProposals}>{t('Turn into proposals')}</Button>
         {me.role === 'worker' && (
