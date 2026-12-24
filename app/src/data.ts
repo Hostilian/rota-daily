@@ -1,5 +1,5 @@
 // FAKE DEMO DATA ONLY. No real farm, person, boundary, date, photo or lab value.
-// Polygons are invented rectangles near a public Alentejo basemap location.
+// Polygons are invented rectangles in open countryside, away from any real farm of the team.
 import type { LatLng, Person, State } from './types';
 
 import { demoNow, isoDayOffset, isoToday } from './lib/dates.ts';
@@ -11,8 +11,6 @@ const rect = (lat: number, lng: number, size = 0.006): LatLng[] => [
   [lat - size, lng + size],
   [lat - size, lng],
 ];
-
-export const demoCentre: LatLng = [38.57, -7.91];
 
 export const people: Person[] = [
   { id: 'owner', name: 'Owner', role: 'owner' },
@@ -32,10 +30,10 @@ export function seedState(): State {
     snapshotDates: dates,
     newestCloudFree: isoDay(-2),
     blocks: [
-      { id: 'B-01', name: 'Block 01', cover: [62, 63, 61, 60, 58], polygon: rect(38.5725, -7.9125) },
-      { id: 'B-02', name: 'Block 02', cover: [48, 49, 49, 51, 52], polygon: rect(38.5725, -7.9045) },
-      { id: 'B-03', name: 'Block 03', cover: [70, 69, 68, 66, 65], polygon: rect(38.5655, -7.9125) },
-      { id: 'B-04', name: 'Block 04', cover: [55, 55, 56, 54, 31], polygon: rect(38.5655, -7.9045) },
+      { id: 'B-01', name: 'Block 01', cover: [62, 63, 61, 60, 58], polygon: rect(38.6436, -7.7037) },
+      { id: 'B-02', name: 'Block 02', cover: [48, 49, 49, 51, 52], polygon: rect(38.6436, -7.6957) },
+      { id: 'B-03', name: 'Block 03', cover: [70, 69, 68, 66, 65], polygon: rect(38.6366, -7.7037) },
+      { id: 'B-04', name: 'Block 04', cover: [55, 55, 56, 54, 31], polygon: rect(38.6366, -7.6957) },
     ],
     tasks: [
       { id: 't1', text: 'Check pump pressure', ownerId: 'wa', blockId: 'B-02', date: isoDay(0), done: true, photoIds: [] },
