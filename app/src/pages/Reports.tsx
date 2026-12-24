@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { translate, useLang, type Lang } from '@/i18n';
 import { demoNow, formatDay, isoDayOffset, isoToday } from '@/lib/dates';
-import { demoDevices, demoHullSplit, demoWater } from '@/lib/reportTemplates';
+import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { lineText, reportText, weeklySections, type Section, type Translate } from '@/lib/weeklyReport';
 import { useStore } from '@/storeContext';
 import type { Goal } from '@/types';
@@ -61,7 +61,7 @@ function ThisWeek() {
   const from = isoDayOffset(today, -6);
   const inReport: Translate = (english, vars) => translate(reportLang, english, vars);
   const locale = reportLang === 'pt' ? 'pt-PT' : 'en-GB';
-  const sections = weeklySections(state, demoWater.systems, demoDevices, demoHullSplit, from, today);
+  const sections = weeklySections(state, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, from, today);
   const heading = inReport('Weekly report (DEMO, fake data), {from} to {to}', { from: formatDay(from, locale), to: formatDay(today, locale) });
   const sent = state.weeklyReports.some(r => r.to === today);
 

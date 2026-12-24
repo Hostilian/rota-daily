@@ -6,7 +6,8 @@ import { ptDictionary } from './i18nDict.ts';
 import { seedState } from './data.ts';
 import { SPLIT_MOMENT_TEXT } from './lib/bloom.ts';
 import { checkFirst } from './lib/checkFirst.ts';
-import { demoBloom, demoDevices, demoHullSplit, demoStageReminders, demoWater } from './lib/reportTemplates.ts';
+import { demoBloom, demoDevices, demoHullSplit, demoRecipes, demoStageReminders, demoWater } from './lib/reportTemplates.ts';
+import { REPAIR_STAGES } from './lib/machines.ts';
 import { GAP_REASONS, MAKE_UP_TEXT } from './lib/water.ts';
 import { weeklySections } from './lib/weeklyReport.ts';
 import { TERMS } from './lib/works.ts';
@@ -38,9 +39,9 @@ function literalsIn(text: string): string[] {
 // Demo seed and report templates: their text reaches the screen through t() at render time.
 function seedTexts(): string[] {
   const seed = seedState();
-  const checks = checkFirst(seed.blocks, demoWater.systems, demoDevices, {}, demoHullSplit);
-  const report = weeklySections(seed, demoWater.systems, demoDevices, demoHullSplit, '2027-06-24', '2027-06-30');
-  const json = JSON.stringify({ seed, checks, report, demoWater, demoBloom, demoDevices, demoStageReminders, GAP_REASONS, MAKE_UP_TEXT, SPLIT_MOMENT_TEXT, TERMS });
+  const checks = checkFirst(seed, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, '2027-06-30');
+  const report = weeklySections(seed, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, '2027-06-24', '2027-06-30');
+  const json = JSON.stringify({ seed, checks, report, demoWater, demoBloom, demoDevices, demoStageReminders, demoRecipes, REPAIR_STAGES, GAP_REASONS, MAKE_UP_TEXT, SPLIT_MOMENT_TEXT, TERMS });
   return [...json.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]).filter(s => s.includes(' ') || s.includes('(demo)'));
 }
 

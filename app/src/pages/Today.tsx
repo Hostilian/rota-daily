@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
 import Page from '@/components/Page';
 import {
-  CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, TeamCard, UrgentCard, WaterCard,
+  CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, SprayTodayCard, TeamCard, UrgentCard, WaterCard,
 } from '@/components/TodayCards';
 import OwnerNumbers from '@/components/OwnerNumbers';
 import WhyCard from '@/components/WhyCard';
@@ -14,7 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { checkFirst } from '@/lib/checkFirst';
 import { formatDay, isoToday } from '@/lib/dates';
-import { demoDevices, demoHullSplit, demoWater } from '@/lib/reportTemplates';
+import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { gapKey, isUnexplained, lastWeek } from '@/lib/water';
 import { lineText } from '@/lib/weeklyReport';
 import { isOpen } from '@/lib/works';
@@ -26,7 +26,7 @@ export default function Today() {
   const [speaking, setSpeaking] = useState(false);
   const me = state.people.find(p => p.id === state.me)!;
   const today = isoToday();
-  const items = checkFirst(state.blocks, demoWater.systems, demoDevices, state.gapAnswers, demoHullSplit);
+  const items = checkFirst(state, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, today);
   const askedMe = demoWater.systems.filter(s => isUnexplained(s, state.gapAnswers) && state.gapAsked[gapKey(s, lastWeek(s))] === me.id);
   const decisions = state.works.filter(w => isOpen(w) && w.ownerDecides).length;
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
@@ -91,6 +91,7 @@ export default function Today() {
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
             {askedMe.map(s => <WhyCard key={s.id} system={s} />)}
+            <SprayTodayCard />
             <MyTasksCard />
           </div>
           <UrgentCard />

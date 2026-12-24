@@ -8,6 +8,8 @@ import Reports from './pages/Reports';
 import Voice from './pages/Voice';
 import Water from './pages/Water';
 import Phenology from './pages/Phenology';
+import Spray from './pages/Spray';
+import Machines from './pages/Machines';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
 
@@ -23,6 +25,8 @@ export default function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/voice" element={<Voice />} />
             <Route path="/water" element={<Water />} />
+            <Route path="/spray" element={<Spray />} />
+            <Route path="/machines" element={<Machines />} />
             <Route path="/phenology" element={<Phenology />} />
           </Route>
           <Route path="*" element={<Navigate to="/today" replace />} />

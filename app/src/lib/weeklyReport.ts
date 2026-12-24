@@ -4,6 +4,8 @@ import type { State } from '../types';
 import { coverChange, isChanging } from './analysis.ts';
 import { isLowBattery, isSilent, type Device } from './devices.ts';
 import { SPLIT_MOMENT_TEXT, splitMoment, type HullSplit } from './bloom.ts';
+import { hoursLeft, isRepairOpen, isServiceLate, REPAIR_STAGES } from './machines.ts';
+import { isUseOff, needed, shortages, useGapPct, type Recipe } from './spray.ts';
 import { gapKey, gapPct, MAKE_UP_TEXT, isOffPlan, lastWeek, type WaterSystem } from './water.ts';
 import { isOpen, isStuck, STUCK_DAYS, TERMS } from './works.ts';
 
@@ -19,7 +21,7 @@ export function reportText(heading: string, sections: Section[], t: Translate): 
   return [heading, ...sections.flatMap(s => ['', t(s.title), ...(s.lines.length ? s.lines.map(l => `- ${lineText(l, t)}`) : [`- ${t('Nothing this week')}`])])].join('\n');
 }
 
-export function weeklySections(state: State, systems: WaterSystem[], devices: Device[], splits: HullSplit[], from: string, today: string): Section[] {
+export function weeklySections(state: State, systems: WaterSystem[], devices: Device[], splits: HullSplit[], recipes: Recipe[], from: string, today: string): Section[] {
   const inWeek = (day: string) => day >= from && day <= today;
   const personName = (id: string) => state.people.find(p => p.id === id)!.name;
   const open = state.works.filter(isOpen);
@@ -47,8 +49,26 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
     ...state.blocks.filter(isChanging).map(b => ({ key: '{block}: green cover changed by {pts} points', vars: { block: b.name, pts: coverChange(b)! } })),
   ];
 
+  const sprays = state.sprayUses.filter(u => inWeek(u.date)).flatMap((u): Line[] => {
+    const recipe = recipes.find(r => r.code === u.code)!;
+    const off = recipe.doses.filter(d => isUseOff(needed(recipe, d), u.used[d.productId]));
+    return [
+      { key: '{code}, {place}: {ha} ha done', vars: { code: u.code, place: recipe.place, ha: recipe.hectares } },
+      ...off.map((d): Line => {
+        const gap = useGapPct(needed(recipe, d), u.used[d.productId]);
+        return { key: '{code}: {product} used {gap}% against the sheet', vars: { code: u.code, product: state.products.find(p => p.id === d.productId)!.name, gap: gap > 0 ? `+${gap}` : `${gap}` } };
+      }),
+    ];
+  });
+  const repairs: Line[] = [
+    ...state.machines.filter(isServiceLate).map(m => ({ key: '{machine}: service is {hours} hours late', vars: { machine: m.name, hours: -hoursLeft(m) } })),
+    ...state.repairs.filter(isRepairOpen).map(r => ({ key: '{place}: {what}. {stage}', vars: { place: r.place, what: r.text, stage: REPAIR_STAGES[r.stage] } })),
+  ];
+
   const sections: Section[] = [
     { title: 'Water last week', lines: water },
+    { title: 'Sprays', lines: sprays },
+    { title: 'Machines and repairs', lines: repairs },
     { title: 'Planned for next week', lines: state.goals.filter(g => !g.done).map(g => ({ key: '{goal} ({name})', vars: { goal: g.text, name: personName(g.ownerId) } })) },
     {
       title: 'Started (% done)',
@@ -63,7 +83,13 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
         ...state.goals.filter(g => g.done).map(g => ({ key: g.text })),
       ],
     },
-    { title: 'Items needed', lines: open.filter(w => w.waitingFor).map(w => ({ key: '{work}: {waiting}', vars: { work: w.text, waiting: w.waitingFor! } })) },
+    {
+      title: 'Items needed',
+      lines: [
+        ...shortages(recipes, state.products, state.sprayUses).map(s => ({ key: '{missing} {unit} of {product} for spray {code}', vars: { missing: s.missing, unit: s.product.unit, product: s.product.name, code: s.recipe.code } })),
+        ...open.filter(w => w.waitingFor).map(w => ({ key: '{work}: {waiting}', vars: { work: w.text, waiting: w.waitingFor! } })),
+      ],
+    },
     { title: 'Main concerns', lines: concerns },
     { title: 'From the evening updates', lines: state.eveningUpdates.filter(e => inWeek(e.date)).flatMap(e => e.text.split('\n').filter(l => l.trim()).map(l => ({ key: l.trim() }))) },
     { title: 'Absences and events', lines: state.absences.map(key => ({ key })) },

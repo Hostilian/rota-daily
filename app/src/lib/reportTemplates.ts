@@ -1,5 +1,6 @@
 // Structure follows the reports the farm team already sends: water report, phenology report and weekly report.
 // Every value here is invented. No real names, farms or measurements belong in this public repo.
+import type { Recipe } from './spray';
 import type { BloomBlock, BloomStage, BloomWeek, HullSplit } from './bloom';
 import type { Device } from './devices';
 import type { WaterSystem } from './water';
@@ -80,3 +81,12 @@ export const demoWater = {
     system(3, [296, 312, 333, 371], 2230, 164),
   ],
 };
+
+// Two invented spray sheets. In real use the agronomist writes them; codes, products and doses here mean nothing.
+export const demoRecipes: Recipe[] = [
+  { code: 'T-07', operation: 'Leaf feed', place: 'Block 03', date: '2027-06-29', hectares: 20, litresPerHa: 800, doses: [{ productId: 'pb', per1000: 3 }] },
+  {
+    code: 'T-08', operation: 'Spray at the start of hull split', place: 'Block 01', date: '2027-06-30', hectares: 30, litresPerHa: 1000,
+    doses: [{ productId: 'pc', per1000: 0.5 }, { productId: 'pa', per1000: 2 }, { productId: 'pb', per1000: 3 }],
+  },
+];

@@ -81,6 +81,23 @@ export function seedState(): State {
     gapAnswers: { 'S2|2027-06-14': { reason: 'Pump or generator stopped', makeUp: true, authorId: 'wa', date: '2027-06-22' } },
     gapAsked: { 'S2|2027-06-21': 'wa' },
     absences: ['Worker B on leave, 7 to 9 July', 'Safety training on Thursday afternoon'],
+    products: [
+      { id: 'pa', name: 'Product A (fungicide)', unit: 'L', stock: 64 },
+      { id: 'pb', name: 'Product B (leaf feed)', unit: 'kg', stock: 110 },
+      { id: 'pc', name: 'Product C (water conditioner)', unit: 'kg', stock: 12 },
+    ],
+    sprayUses: [{ code: 'T-07', date: isoDay(-1), used: { pb: 57 } }],
+    machines: [
+      { id: 'm1', name: 'Tractor 1', hours: 4192, nextService: 4180, serviceEvery: 500 },
+      { id: 'm2', name: 'Tractor 2', hours: 1640, nextService: 1670, serviceEvery: 500 },
+      { id: 'm3', name: 'Generator 1', hours: 930, nextService: 1000, serviceEvery: 250 },
+    ],
+    fills: [{ id: 'f1', machineId: 'm1', litres: 90, hours: 4192, date: isoDay(-1), perHour: 9 }],
+    repairs: [
+      { id: 'r1', text: 'Fertilizer pump trips the switch', place: 'System 2', reportedOn: isoDay(-5), stage: 0 },
+      { id: 'r2', text: 'Valve 4 does not close', place: 'System 3', reportedOn: isoDay(-9), stage: 1 },
+      { id: 'r3', text: 'Broken field cable replaced', place: 'System 1', reportedOn: isoDay(-41), stage: 2 },
+    ],
     inbox: [{ id: 'm1', authorId: 'wa', text: 'Pump at Block 02 is slow this morning, I am checking the filter.', createdAt: demoNow().toISOString(), read: false }],
     eveningUpdates: [
       { id: 'e1', authorId: 'coord', date: isoDay(-2), text: 'Order a spare filter for System 2' },

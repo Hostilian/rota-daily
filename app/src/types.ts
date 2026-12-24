@@ -1,6 +1,8 @@
 import type { Section } from './lib/weeklyReport';
 import type { GapAnswer, GapAnswers } from './lib/water';
 import type { Work } from './lib/works';
+import type { Product, SprayUse } from './lib/spray';
+import type { Fill, Machine, Repair } from './lib/machines';
 
 // Shapes for the demo state. Every value stored here is fake demo data.
 export type Role = 'owner' | 'coordinator' | 'worker';
@@ -82,6 +84,11 @@ export type State = {
   gapAnswers: GapAnswers;
   gapAsked: Record<string, string>; // gapKey: the person who was asked why
   absences: string[];
+  products: Product[];
+  sprayUses: SprayUse[];
+  machines: Machine[];
+  fills: Fill[];
+  repairs: Repair[];
 };
 
 // A weekly report as it was sent to the owner.
@@ -108,4 +115,10 @@ export type Action =
   | { type: 'report/send'; report: WeeklyReport }
   | { type: 'inbox/add'; message: InboxMessage }
   | { type: 'inbox/read'; id: string }
-  | { type: 'evening/add'; update: EveningUpdate };
+  | { type: 'evening/add'; update: EveningUpdate }
+  | { type: 'stock/delivery'; id: string; amount: number }
+  | { type: 'spray/finish'; use: SprayUse }
+  | { type: 'machine/fill'; fill: Fill }
+  | { type: 'machine/serviced'; id: string }
+  | { type: 'repair/add'; repair: Repair }
+  | { type: 'repair/next'; id: string };
