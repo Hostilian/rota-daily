@@ -8,7 +8,7 @@ import Reports from './pages/Reports';
 import Voice from './pages/Voice';
 import Water from './pages/Water';
 import Phenology from './pages/Phenology';
-import Outputs from './pages/Outputs';
+import Satellite from './pages/Satellite';
 import Spray from './pages/Spray';
 import Machines from './pages/Machines';
 import Samples from './pages/Samples';
@@ -31,7 +31,7 @@ export default function App() {
             <Route path="/machines" element={<Machines />} />
             <Route path="/samples" element={<Samples />} />
             <Route path="/phenology" element={<Phenology />} />
-            <Route path="/outputs" element={<Outputs />} />
+            <Route path="/satellite" element={<Satellite />} />
           </Route>
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>
