@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ptDictionary } from '../i18nDict.ts';
 import { seedState } from '../data.ts';
 import type { State } from '../types.ts';
 import { withLog } from './log.ts';
@@ -50,6 +52,30 @@ test('greetings, "but", "I have just…" and a day said first', () => {
     'task | Check the pumps | wa |  | 07-01', 'task | Mow Chaparral | wb | B-04 | 07-01']);
   assert.deepEqual(seen('coord', 'Afonso you need to clean the filters then check the pump pressure at Ribeira please'), [
     'task | Clean the filters | wa |  | 06-30', 'task | Check the pump pressure | wa | B-02 | 06-30']);
+});
+
+test('a day counts only when it was said', () => {
+  assert.deepEqual(seen('owner', 'Ask Benedita for a second fence quote by Friday'), ['task | Get a second fence quote | coord |  | 07-02']);
+  assert.deepEqual(seen('owner', 'Pedir à Benedita um segundo orçamento da vedação até sexta-feira'), ['task | Obter um segundo orçamento da vedação | coord |  | 07-02']);
+  assert.deepEqual(seen('coord', 'Xavier repara a segunda válvula no Moinho'), ['task | Reparar a segunda válvula | wb | B-03 | 06-30']);
+  assert.deepEqual(seen('coord', 'Afonso limpa os filtros daqui a 3 dias'), ['task | Limpar os filtros | wa |  | 07-03']);
+  assert.deepEqual(seen('coord', 'Afonso limpa os filtros na segunda-feira'), ['task | Limpar os filtros | wa |  | 07-05']);
+  assert.deepEqual(seen('coord', 'Afonso checks the pump this morning').map(s => s.slice(-5)), ['06-30']);
+});
+
+// The examples on the screen are the first thing a visitor tries, so they must come out right.
+test('every example on the voice screen is sorted correctly', () => {
+  const kinds = (me: string, said: string) => seen(me, said).map(s => s.split(' | ')).map(([kind, , who, , day]) => `${kind} ${who} ${day}`);
+  const page = readFileSync(new URL('../pages/Voice.tsx', import.meta.url), 'utf8');
+  const example = (role: string) => page.slice(page.indexOf('const EXAMPLE')).match(new RegExp(`${role}: \\{ text: '([^']+)'`))![1];
+  const expected: [string, string, string[]][] = [
+    ['worker', 'wa', ['done wa 06-30', 'repair wa 06-30', 'water wa 06-30', 'fill wa 06-30', 'need wa 06-30']],
+    ['coordinator', 'coord', ['task wa 07-01', 'task wb 07-02', 'task null 06-30']],
+    ['owner', 'owner', ['task coord 07-02', 'note null 06-30']],
+  ];
+  for (const [role, me, want] of expected)
+    for (const text of [example(role), ptDictionary[example(role) as keyof typeof ptDictionary]])
+      assert.deepEqual(kinds(me, text).map(k => k.replace('  ', ' null ')), want, text);
 });
 
 test('numbers and reasons go to their own list, in both languages', () => {
