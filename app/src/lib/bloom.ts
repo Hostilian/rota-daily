@@ -19,7 +19,7 @@ export function splitMoment({ rounds }: HullSplit): SplitMoment | null {
 }
 
 export const SPLIT_MOMENT_TEXT: Record<SplitMoment, string> = {
-  started: 'Hull split has started. Ask the agronomist about treatment now',
+  started: 'Hull split has started. Check with the agronomist that the treatment is planned',
   finished: 'All hulls have split. Harvest can start',
 };
 

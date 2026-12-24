@@ -62,9 +62,9 @@ export function seedState(): State {
       {
         id: 'w1',
         authorId: 'coord',
-        from: '2027-06-21',
-        to: '2027-06-27',
-        sentAt: `${isoDay(-5)}T17:10:00.000Z`,
+        from: '2027-06-16',
+        to: '2027-06-22',
+        sentAt: `${isoDay(-8)}T17:10:00.000Z`,
         sections: [
           { title: 'Water last week', lines: [{ key: '{name}: {applied} of {plan} m³/ha ({gap}%). {reason}. {makeUp}', vars: { name: 'Ribeira', applied: 240, plan: 315, gap: '-24', reason: 'Pump or generator stopped', makeUp: 'The missing water will be made up' } }] },
           { title: 'Started (% done)', lines: [{ key: '{work}: {pct}% ({who})', vars: { work: 'Repair the fence at Chaparral', pct: 15, who: 'Fencing company' } }] },
