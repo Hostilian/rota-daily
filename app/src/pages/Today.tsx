@@ -3,8 +3,10 @@ import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
 import Page from '@/components/Page';
 import {
-  CheckFirstCard, CoverCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, SuggestionsCard, TeamCard, UrgentCard, WaterCard,
+  CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, TeamCard, UrgentCard, WaterCard,
 } from '@/components/TodayCards';
+import OwnerNumbers from '@/components/OwnerNumbers';
+import WhyCard from '@/components/WhyCard';
 import { useLang } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,7 +14,10 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { checkFirst } from '@/lib/checkFirst';
 import { formatDay, isoToday } from '@/lib/dates';
-import { demoProbes, demoWater } from '@/lib/reportTemplates';
+import { demoDevices, demoHullSplit, demoWater } from '@/lib/reportTemplates';
+import { gapKey, isUnexplained, lastWeek } from '@/lib/water';
+import { lineText } from '@/lib/weeklyReport';
+import { isOpen } from '@/lib/works';
 
 // One day, three views: a worker sees tasks, the coordinator sees the team, the owner sees the week.
 export default function Today() {
@@ -21,17 +26,18 @@ export default function Today() {
   const [speaking, setSpeaking] = useState(false);
   const me = state.people.find(p => p.id === state.me)!;
   const today = isoToday();
-  const items = checkFirst(state.blocks, demoWater.systems, demoProbes);
+  const items = checkFirst(state.blocks, demoWater.systems, demoDevices, state.gapAnswers, demoHullSplit);
+  const askedMe = demoWater.systems.filter(s => isUnexplained(s, state.gapAnswers) && state.gapAsked[gapKey(s, lastWeek(s))] === me.id);
+  const decisions = state.works.filter(w => isOpen(w) && w.ownerDecides).length;
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
   const todays = state.tasks.filter(task => task.date === today);
   const mineOpen = todays.filter(task => task.ownerId === me.id && !task.done).length;
   const teamDone = todays.filter(task => task.done).length;
-  const goalsDone = state.goals.filter(g => g.done).length;
 
   const headline = {
     worker: t('Tasks left today: {count}', { count: mineOpen }),
     coordinator: t('{count} places to check first', { count: items.length }),
-    owner: t('{done} of {total} goals done this week', { done: goalsDone, total: state.goals.length }),
+    owner: t('Waiting for your answer: {count}', { count: decisions }),
   }[me.role];
   const detail = {
     worker: t('Tick them off here, or speak a note to the coordinator.'),
@@ -40,7 +46,7 @@ export default function Today() {
   }[me.role];
 
   const readAloud = () => {
-    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${t(i.reason, i.vars)}`), t('Demo values.')].join('. ');
+    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), t('Demo values.')].join('. ');
     const u = new SpeechSynthesisUtterance(spoken);
     u.lang = locale;
     u.onend = () => setSpeaking(false);
@@ -71,7 +77,7 @@ export default function Today() {
         </div>
         <div className="flex flex-wrap gap-2">
           {me.role === 'worker' && <Button variant="secondary" asChild><Link to="/voice"><Mic /> {t('Speak a note')}</Link></Button>}
-          {me.role === 'coordinator' && <Button variant="secondary" asChild><Link to="/reports">{t('Write evening update')}</Link></Button>}
+          {me.role === 'coordinator' && <Button variant="secondary" asChild><Link to="/reports">{t('See the weekly report')}</Link></Button>}
           {'speechSynthesis' in window && (
             <Button variant="outline" className="border-emerald-300/50 bg-transparent text-white hover:bg-emerald-700 hover:text-white" onClick={readAloud} disabled={speaking}>
               <Volume2 /> {speaking ? t('Reading…') : t('Read summary')}
@@ -80,12 +86,14 @@ export default function Today() {
         </div>
       </section>
 
+      {me.role === 'owner' && <OwnerNumbers />}
       {me.role === 'worker' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <MyTasksCard />
-          <CheckFirstCard items={items} />
+          <div className="flex flex-col gap-6">
+            {askedMe.map(s => <WhyCard key={s.id} system={s} />)}
+            <MyTasksCard />
+          </div>
           <UrgentCard />
-          <SuggestionsCard />
         </div>
       )}
       {me.role === 'coordinator' && (
@@ -94,22 +102,18 @@ export default function Today() {
           <div className="flex flex-col gap-6">
             <InboxCard />
             <TeamCard />
-            <GoalsCard />
           </div>
+          <EveningCard />
           <UrgentCard />
-          <SuggestionsCard />
         </div>
       )}
       {me.role === 'owner' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <WaterCard />
+          <DecisionsCard />
           <LatestReportCard />
-          <CheckFirstCard items={items} />
-          <div className="flex flex-col gap-6">
-            <GoalsCard />
-            <CoverCard />
-          </div>
-          <SuggestionsCard />
+          <WaterCard />
+          <GoalsCard />
+          <CoverCard />
         </div>
       )}
 

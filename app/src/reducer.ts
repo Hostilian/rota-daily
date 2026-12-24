@@ -1,5 +1,5 @@
-import { seedState } from './data';
-import type { Action, State } from './types';
+import { seedState } from './data.ts';
+import type { Action, State } from './types.ts';
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -13,8 +13,6 @@ export function reducer(state: State, action: Action): State {
       return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, done: !t.done } : t)) };
     case 'task/photo':
       return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, photoIds: [...t.photoIds, action.photoId] } : t)) };
-    case 'upload/add':
-      return { ...state, uploads: [action.upload, ...state.uploads] };
     case 'alert/add':
       return { ...state, alerts: [action.alert, ...state.alerts] };
     case 'alert/ack':
@@ -23,8 +21,6 @@ export function reducer(state: State, action: Action): State {
       return { ...state, goals: [...state.goals, action.goal] };
     case 'goal/toggle':
       return { ...state, goals: state.goals.map(g => (g.id === action.id ? { ...g, done: !g.done } : g)) };
-    case 'block/add':
-      return { ...state, blocks: [...state.blocks, action.block] };
     case 'voice/add':
       return { ...state, voiceNotes: [action.note, ...state.voiceNotes] };
     case 'proposal/approve':
@@ -34,10 +30,18 @@ export function reducer(state: State, action: Action): State {
         goals: action.goal ? [...state.goals, action.goal] : state.goals,
         voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'approved'),
       };
+    case 'work/add':
+      return { ...state, works: [...state.works, action.work] };
+    case 'work/progress':
+      return { ...state, works: state.works.map(w => (w.id === action.id ? { ...w, pct: action.pct, movedOn: action.date } : w)) };
+    case 'work/waiting':
+      return { ...state, works: state.works.map(w => (w.id === action.id ? { ...w, waitingFor: action.waitingFor, ownerDecides: false, movedOn: action.date } : w)) };
+    case 'gap/ask':
+      return { ...state, gapAsked: { ...state.gapAsked, [action.key]: action.personId } };
+    case 'gap/answer':
+      return { ...state, gapAnswers: { ...state.gapAnswers, [action.key]: action.answer } };
     case 'report/send':
       return { ...state, weeklyReports: [action.report, ...state.weeklyReports] };
-    case 'suggestion/add':
-      return { ...state, suggestions: [action.suggestion, ...state.suggestions] };
     case 'inbox/add':
       return { ...state, inbox: [action.message, ...state.inbox] };
     case 'inbox/read':

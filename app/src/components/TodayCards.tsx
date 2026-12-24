@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, ChevronRight, Droplets, FileText, Mail, MessageSquare, Radio, Satellite, Target, Users } from 'lucide-react';
+import { Bell, Camera, ChevronRight, Droplets, FileText, Hourglass, Mail, Moon, Radio, Satellite, Sprout, Target, Users } from 'lucide-react';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,15 +9,23 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
+import PhotoThumb from '@/components/PhotoThumb';
 import WaterGap from '@/components/WaterGap';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging } from '@/lib/analysis';
 import type { CheckItem } from '@/lib/checkFirst';
 import { demoNow, formatDay, isoToday } from '@/lib/dates';
 import { demoWater } from '@/lib/reportTemplates';
+import { gapKey, lastWeek } from '@/lib/water';
+import { lineText } from '@/lib/weeklyReport';
+import { isOpen } from '@/lib/works';
+import { savePhoto } from '@/photos';
+import type { Work } from '@/lib/works';
 
 const KIND = {
-  probe: { icon: Radio, label: 'Soil probe', tone: 'bg-red-100 text-red-700' },
+  device: { icon: Radio, label: 'Meter or probe', tone: 'bg-red-100 text-red-700' },
+  stage: { icon: Sprout, label: 'Stage of the crop', tone: 'bg-lime-100 text-lime-800' },
   water: { icon: Droplets, label: 'Water', tone: 'bg-sky-100 text-sky-700' },
   satellite: { icon: Satellite, label: 'Satellite', tone: 'bg-emerald-100 text-emerald-700' },
 } as const;
@@ -29,8 +37,10 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
   const isCoordinator = state.people.find(p => p.id === state.me)!.role === 'coordinator';
   const workers = state.people.filter(p => p.role === 'worker');
 
+  const personName = (id: string) => t(state.people.find(p => p.id === id)!.name);
+
   const give = (item: CheckItem, ownerId: string) => {
-    const text = `${t(item.place)}: ${t(item.reason, item.vars)}`;
+    const text = `${t(item.place)}: ${lineText({ key: item.reason, vars: item.vars }, t)}`;
     const blockId = state.blocks.find(b => b.name === item.place)?.id ?? null;
     dispatch({ type: 'task/add', task: { id: `check-${item.id}`, text, ownerId, blockId, date: isoToday(), done: false, photoIds: [] } });
   };
@@ -45,20 +55,32 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
         {items.map(item => {
           const { icon: Icon, label, tone } = KIND[item.kind];
           const given = state.tasks.find(task => task.id === `check-${item.id}`);
+          const system = demoWater.systems.find(sys => sys.id === item.systemId);
+          const askKey = system && gapKey(system, lastWeek(system));
+          const askedId = askKey && state.gapAsked[askKey];
           return (
             <div key={item.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
               <Link to={item.link} className="flex items-center gap-3">
                 <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon className="size-4" aria-label={t(label)} /></span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">{t(item.place)}</span>
-                  <span className="text-sm text-muted-foreground">{t(item.reason, item.vars)}</span>
+                  <span className="text-sm text-muted-foreground">{lineText({ key: item.reason, vars: item.vars }, t)}</span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
               </Link>
               {isCoordinator && (
                 <div className="flex flex-wrap items-center gap-1.5 pl-12">
-                  {given ? (
-                    <Badge variant="secondary">{t(given.done ? 'Done by {name}' : 'Given to {name}', { name: t(state.people.find(p => p.id === given.ownerId)!.name) })}</Badge>
+                  {askKey ? (
+                    askedId ? (
+                      <Badge variant="secondary">{t('Asked {name} why', { name: personName(askedId) })}</Badge>
+                    ) : (
+                      <>
+                        <span className="text-sm text-muted-foreground">{t('Ask why')}</span>
+                        {workers.map(p => <Button key={p.id} size="sm" variant="outline" className="px-2" onClick={() => dispatch({ type: 'gap/ask', key: askKey, personId: p.id })}>{t(p.name)}</Button>)}
+                      </>
+                    )
+                  ) : given ? (
+                    <Badge variant="secondary">{t(given.done ? 'Done by {name}' : 'Given to {name}', { name: personName(given.ownerId) })}</Badge>
                   ) : (
                     <>
                       <span className="text-sm text-muted-foreground">{t('Give to')}</span>
@@ -80,23 +102,40 @@ export function MyTasksCard() {
   const { state, dispatch } = useStore();
   const mine = state.tasks.filter(task => task.ownerId === state.me && task.date === isoToday());
   const done = mine.filter(task => task.done).length;
+  const attach = async (taskId: string, file: File | undefined) => {
+    if (!file) return;
+    const photoId = crypto.randomUUID();
+    await savePhoto(photoId, file);
+    dispatch({ type: 'task/photo', id: taskId, photoId });
+  };
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('My tasks')}</CardTitle>
         <CardDescription>{t('{done} of {total} done', { done, total: mine.length })}</CardDescription>
-        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/checklist">{t('Add photo')}</Link></Button></CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-1">
         <Progress value={mine.length ? (done / mine.length) * 100 : 0} className="mb-2 h-2" />
         {mine.map(task => (
-          <label key={task.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 hover:bg-muted/50">
-            <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6" />
-            <span className="flex flex-col">
-              <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(task.text)}</span>
-              <span className="text-xs text-muted-foreground">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')}</span>
-            </span>
-          </label>
+          <div key={task.id} className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded-lg py-1">
+                <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6" />
+                <span className="flex flex-col">
+                  <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(task.text)}</span>
+                  <span className="text-xs text-muted-foreground">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')}</span>
+                </span>
+              </label>
+              <Button variant="ghost" size="icon" className="size-11" asChild>
+                <label className="cursor-pointer" title={t('Add photo')}>
+                  <Camera className="size-5" />
+                  <span className="sr-only">{t('Add photo')}</span>
+                  <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => attach(task.id, e.target.files?.[0])} />
+                </label>
+              </Button>
+            </div>
+            {task.photoIds.map(id => <PhotoThumb key={id} photoId={id} />)}
+          </div>
         ))}
       </CardContent>
     </Card>
@@ -111,7 +150,7 @@ export function TeamCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Users className="size-4" /> {t('Team today')}</CardTitle>
-        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/checklist">{t('Checklist')}</Link></Button></CardAction>
+        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/work">{t('Give a task')}</Link></Button></CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {state.people.filter(p => p.role !== 'owner').map(p => {
@@ -252,7 +291,7 @@ export function CoverCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Satellite className="size-4" /> {t('Green cover')}</CardTitle>
         <CardDescription>{t('Green cover per block, one snapshot every 5 days')}</CardDescription>
-        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/satellite">{t('Open')}</Link></Button></CardAction>
+        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/blocks">{t('Open')}</Link></Button></CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {state.blocks.map(b => {
@@ -275,57 +314,84 @@ export function CoverCard() {
   );
 }
 
-// The newest weekly report the owner received: the lines an owner acts on.
+// The newest weekly report the owner received: the lines an owner acts on, in the owner's own language.
 export function LatestReportCard() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const { state } = useStore();
   const latest = state.weeklyReports[0];
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><FileText className="size-4" /> {t('Latest weekly report')}</CardTitle>
-        <CardDescription>{latest ? `${t(state.people.find(p => p.id === latest.authorId)!.name)} · ${t(latest.week)}` : t('None yet.')}</CardDescription>
+        <CardDescription>
+          {t(state.people.find(p => p.id === latest.authorId)!.name)} · {t('Week {from} to {to}', { from: formatDay(latest.from, locale), to: formatDay(latest.to, locale) })}
+        </CardDescription>
         <CardAction><Button variant="ghost" size="sm" asChild><Link to="/reports">{t('Open')}</Link></Button></CardAction>
       </CardHeader>
-      {latest && (
-        <CardContent className="flex flex-col gap-3 text-sm">
-          {(['Main concerns', 'Items needed', 'Completed'] as const).map(key => (
-            <div key={key}>
-              <p className="text-xs text-muted-foreground">{t(key)}</p>
-              <p className="whitespace-pre-wrap">{latest.sections[key] ? t(latest.sections[key]) : '—'}</p>
-            </div>
-          ))}
-        </CardContent>
-      )}
-    </Card>
-  );
-}
-
-export function SuggestionsCard() {
-  const { t } = useLang();
-  const { state, dispatch } = useStore();
-  const [text, setText] = useState('');
-  const send = () => {
-    if (!text.trim()) return;
-    dispatch({ type: 'suggestion/add', suggestion: { id: crypto.randomUUID(), text: text.trim(), authorId: state.me, createdAt: demoNow().toISOString() } });
-    setText('');
-  };
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><MessageSquare className="size-4" /> {t('Suggestions and improvements')}</CardTitle>
-        <CardDescription>{t('Anyone can leave an idea for the app or the farm. In the demo it stays on this device.')}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <Textarea rows={2} aria-label={t('Write a suggestion')} placeholder={t('Write a suggestion')} value={text} onChange={e => setText(e.target.value)} />
-        <Button variant="outline" className="w-fit" disabled={!text.trim()} onClick={send}>{t('Send suggestion')}</Button>
-        {state.suggestions.map(s => (
-          <p key={s.id} className="rounded-md bg-muted/50 p-3 text-sm">
-            <span className="font-medium">{t(state.people.find(p => p.id === s.authorId)!.name)}:</span> {s.text}
-          </p>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {latest.sections.filter(sec => sec.title === 'Main concerns' || sec.title === 'Items needed').map(sec => (
+          <div key={sec.title}>
+            <p className="text-xs text-muted-foreground">{t(sec.title)}</p>
+            {sec.lines.map((line, i) => <p key={i}>{lineText(line, t)}</p>)}
+          </div>
         ))}
       </CardContent>
     </Card>
   );
 }
 
+// Jobs that cannot go on until the owner answers.
+export function DecisionsCard() {
+  const { t } = useLang();
+  const { state, dispatch } = useStore();
+  const waiting = state.works.filter(w => isOpen(w) && w.ownerDecides);
+  const decide = (w: Work, yes: boolean) => dispatch({ type: 'work/waiting', id: w.id, waitingFor: yes ? null : 'The owner said no', date: isoToday() });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Hourglass className="size-4" /> {t('Waiting for your answer')}</CardTitle>
+        <CardDescription>{t('The team cannot go on until you decide')}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {waiting.length === 0 && <p className="text-sm text-muted-foreground">{t('Nothing waits for you.')}</p>}
+        {waiting.map(w => (
+          <Item key={w.id} variant="outline">
+            <ItemContent>
+              <ItemTitle className="text-base">{t(w.text)}</ItemTitle>
+              <ItemDescription className="line-clamp-none">{t(w.who)} · {t(w.waitingFor!)}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button onClick={() => decide(w, true)}>{t('Yes')}</Button>
+              <Button variant="outline" onClick={() => decide(w, false)}>{t('No')}</Button>
+            </ItemActions>
+          </Item>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+// The coordinator's end of the day. Each line goes into the weekly report and can become a Monday goal.
+export function EveningCard() {
+  const { t } = useLang();
+  const { state, dispatch } = useStore();
+  const [text, setText] = useState('');
+  const todays = state.eveningUpdates.filter(e => e.date === isoToday());
+  const save = () => {
+    dispatch({ type: 'evening/add', update: { id: crypto.randomUUID(), authorId: state.me, date: isoToday(), text: text.trim() } });
+    setText('');
+  };
+  return (
+    <Card id="evening">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Moon className="size-4" /> {t('Evening update')}</CardTitle>
+        <CardDescription>{t('One line per item. It goes into the weekly report on its own.')}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <Textarea rows={2} aria-label={t('Evening update')} placeholder={t('What does tomorrow need?')} value={text} onChange={e => setText(e.target.value)} />
+        <Button className="w-fit" disabled={!text.trim()} onClick={save}>{t('Save evening update')}</Button>
+        {todays.map(e => <p key={e.id} className="whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm">{e.text}</p>)}
+      </CardContent>
+    </Card>
+  );
+}
