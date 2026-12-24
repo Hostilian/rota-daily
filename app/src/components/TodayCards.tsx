@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, Camera, ChevronRight, Droplets, FileText, Hourglass, Mail, Moon, Radio, Satellite, Sprout, Target, Users } from 'lucide-react';
+import { Bell, Camera, ChevronRight, Clock, Droplets, FileText, FlaskConical, Hourglass, Mail, Moon, Radio, Satellite, SprayCan, Sprout, Target, Users, Wrench } from 'lucide-react';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,9 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/co
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging } from '@/lib/analysis';
 import type { CheckItem } from '@/lib/checkFirst';
-import { demoNow, formatDay, isoToday } from '@/lib/dates';
-import { demoWater } from '@/lib/reportTemplates';
+import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
+import { demoRecipes, demoWater } from '@/lib/reportTemplates';
+import { isSprayed } from '@/lib/spray';
 import { gapKey, lastWeek } from '@/lib/water';
 import { lineText } from '@/lib/weeklyReport';
 import { isOpen } from '@/lib/works';
@@ -25,10 +26,15 @@ import type { Work } from '@/lib/works';
 
 const KIND = {
   device: { icon: Radio, label: 'Meter or probe', tone: 'bg-red-100 text-red-700' },
+  stock: { icon: SprayCan, label: 'Spray', tone: 'bg-violet-100 text-violet-700' },
+  repair: { icon: Wrench, label: 'Machine or repair', tone: 'bg-orange-100 text-orange-800' },
   stage: { icon: Sprout, label: 'Stage of the crop', tone: 'bg-lime-100 text-lime-800' },
   water: { icon: Droplets, label: 'Water', tone: 'bg-sky-100 text-sky-700' },
+  sample: { icon: FlaskConical, label: 'Sample', tone: 'bg-amber-100 text-amber-800' },
   satellite: { icon: Satellite, label: 'Satellite', tone: 'bg-emerald-100 text-emerald-700' },
 } as const;
+
+const CHECK_FIRST_SHOWN = 6;
 
 // Places to look at first, each with the reading behind it. A coordinator can hand one to a worker.
 export function CheckFirstCard({ items }: { items: CheckItem[] }) {
@@ -36,6 +42,7 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
   const { state, dispatch } = useStore();
   const isCoordinator = state.people.find(p => p.id === state.me)!.role === 'coordinator';
   const workers = state.people.filter(p => p.role === 'worker');
+  const [all, setAll] = useState(false);
 
   const personName = (id: string) => t(state.people.find(p => p.id === id)!.name);
 
@@ -52,7 +59,7 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
         <CardDescription>{t('Where a reading moved. It does not say why.')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col divide-y">
-        {items.map(item => {
+        {(all ? items : items.slice(0, CHECK_FIRST_SHOWN)).map(item => {
           const { icon: Icon, label, tone } = KIND[item.kind];
           const given = state.tasks.find(task => task.id === `check-${item.id}`);
           const system = demoWater.systems.find(sys => sys.id === item.systemId);
@@ -92,9 +99,27 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
             </div>
           );
         })}
+        {!all && items.length > CHECK_FIRST_SHOWN && <Button variant="ghost" className="mt-1" onClick={() => setAll(true)}>{t('Show {count} more', { count: items.length - CHECK_FIRST_SHOWN })}</Button>}
       </CardContent>
     </Card>
   );
+}
+
+// Today's spray, one tap from the amounts for the tank.
+export function SprayTodayCard() {
+  const { t } = useLang();
+  const { state } = useStore();
+  const todays = demoRecipes.filter(r => r.date === isoToday() && !isSprayed(r, state.sprayUses));
+  return todays.map(r => (
+    <Link key={r.code} to="/spray" className="flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 p-4">
+      <SprayCan className="size-5 shrink-0 text-violet-700" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">{t('Today’s spray sheet: {code}', { code: r.code })}</span>
+        <span className="text-sm text-muted-foreground">{t(r.operation)}, {t(r.place)}, {r.hectares} ha</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </Link>
+  ));
 }
 
 export function MyTasksCard() {
@@ -137,6 +162,34 @@ export function MyTasksCard() {
             {task.photoIds.map(id => <PhotoThumb key={id} photoId={id} />)}
           </div>
         ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+const LOG_SHOWN = 6;
+
+// What has happened on the farm today, written by the app as the team works.
+export function TodayLogCard() {
+  const { t, locale } = useLang();
+  const { state } = useStore();
+  const [all, setAll] = useState(false);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Clock className="size-4" /> {t('Today so far')}</CardTitle>
+        <CardDescription>{t('Each line appears when somebody on the team taps, speaks or fills up.')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ol className="flex flex-col divide-y">
+          {(all ? state.log : state.log.slice(0, LOG_SHOWN)).map((e, i) => (
+            <li key={state.log.length - i} className="flex gap-3 py-2.5 text-sm first:pt-0">
+              <time className="w-12 shrink-0 tabular-nums text-muted-foreground">{formatTime(e.at, locale)}</time>
+              <span className="min-w-0"><span className="font-medium">{t(state.people.find(p => p.id === e.who)!.name)}</span> · {lineText(e.line, t)}</span>
+            </li>
+          ))}
+        </ol>
+        {!all && state.log.length > LOG_SHOWN && <Button variant="ghost" className="mt-1 w-full" onClick={() => setAll(true)}>{t('Show {count} more', { count: state.log.length - LOG_SHOWN })}</Button>}
       </CardContent>
     </Card>
   );
@@ -185,7 +238,7 @@ export function InboxCard() {
         {state.inbox.map(m => (
           <div key={m.id} className={`flex flex-col gap-2 rounded-lg border p-3 ${m.read ? '' : 'border-sky-200 bg-sky-50'}`}>
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{t(state.people.find(p => p.id === m.authorId)!.name)} · {new Date(m.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</span>
+              <span>{t(state.people.find(p => p.id === m.authorId)!.name)} · {formatTime(m.createdAt, locale)}</span>
               {!m.read && <Badge variant="secondary">{t('new')}</Badge>}
             </div>
             <p className="text-sm">{t(m.text)}</p>

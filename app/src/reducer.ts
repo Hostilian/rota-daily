@@ -48,6 +48,34 @@ export function reducer(state: State, action: Action): State {
       return { ...state, inbox: state.inbox.map(m => (m.id === action.id ? { ...m, read: true } : m)) };
     case 'evening/add':
       return { ...state, eveningUpdates: [action.update, ...state.eveningUpdates] };
+    case 'stock/delivery':
+      return { ...state, products: state.products.map(p => (p.id === action.id ? { ...p, stock: p.stock + action.amount } : p)) };
+    case 'spray/finish':
+      return {
+        ...state,
+        sprayUses: [action.use, ...state.sprayUses],
+        products: state.products.map(p => (p.id in action.use.used ? { ...p, stock: p.stock - action.use.used[p.id] } : p)),
+      };
+    case 'machine/fill':
+      return {
+        ...state,
+        fills: [action.fill, ...state.fills],
+        machines: state.machines.map(m => (m.id === action.fill.machineId ? { ...m, hours: action.fill.hours } : m)),
+      };
+    case 'machine/serviced':
+      return { ...state, machines: state.machines.map(m => (m.id === action.id ? { ...m, nextService: m.hours + m.serviceEvery } : m)) };
+    case 'repair/add':
+      return { ...state, repairs: [action.repair, ...state.repairs] };
+    case 'repair/next':
+      return { ...state, repairs: state.repairs.map(r => (r.id === action.id ? { ...r, stage: r.stage + 1 } : r)) };
+    case 'sample/next':
+      return { ...state, samples: state.samples.map(s => (s.id === action.id ? { ...s, stage: s.stage + 1, movedOn: action.date } : s)) };
+    case 'sample/decide':
+      return {
+        ...state,
+        samples: state.samples.map(s => (s.id === action.id ? { ...s, decision: action.decision } : s)),
+        works: action.work ? [...state.works, action.work] : state.works,
+      };
     case 'proposal/reject':
       return { ...state, voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'rejected') };
   }

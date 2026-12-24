@@ -1,6 +1,9 @@
-import type { Section } from './lib/weeklyReport';
+import type { Line, Section } from './lib/weeklyReport';
 import type { GapAnswer, GapAnswers } from './lib/water';
 import type { Work } from './lib/works';
+import type { Product, SprayUse } from './lib/spray';
+import type { Sample } from './lib/samples';
+import type { Fill, Machine, Repair } from './lib/machines';
 
 // Shapes for the demo state. Every value stored here is fake demo data.
 export type Role = 'owner' | 'coordinator' | 'worker';
@@ -10,6 +13,7 @@ export type LatLng = [number, number];
 export type Block = {
   id: string;
   name: string;
+  hectares: number;
   cover: number[]; // green cover %, aligned with State.snapshotDates
   polygon: LatLng[];
 };
@@ -65,6 +69,9 @@ export type InboxMessage = { id: string; authorId: string; text: string; created
 // The coordinator's end-of-day update. Its lines feed the Friday report and the Monday goals.
 export type EveningUpdate = { id: string; authorId: string; date: string; text: string };
 
+// What was done today, by whom and when. Written by the app from what people tap, newest first.
+export type LogEntry = { at: string; who: string; line: Line };
+
 export type State = {
   me: string;
   people: Person[];
@@ -82,6 +89,13 @@ export type State = {
   gapAnswers: GapAnswers;
   gapAsked: Record<string, string>; // gapKey: the person who was asked why
   absences: string[];
+  log: LogEntry[];
+  products: Product[];
+  sprayUses: SprayUse[];
+  machines: Machine[];
+  fills: Fill[];
+  repairs: Repair[];
+  samples: Sample[];
 };
 
 // A weekly report as it was sent to the owner.
@@ -108,4 +122,12 @@ export type Action =
   | { type: 'report/send'; report: WeeklyReport }
   | { type: 'inbox/add'; message: InboxMessage }
   | { type: 'inbox/read'; id: string }
-  | { type: 'evening/add'; update: EveningUpdate };
+  | { type: 'evening/add'; update: EveningUpdate }
+  | { type: 'stock/delivery'; id: string; amount: number }
+  | { type: 'spray/finish'; use: SprayUse }
+  | { type: 'machine/fill'; fill: Fill }
+  | { type: 'machine/serviced'; id: string }
+  | { type: 'repair/add'; repair: Repair }
+  | { type: 'repair/next'; id: string }
+  | { type: 'sample/next'; id: string; date: string }
+  | { type: 'sample/decide'; id: string; decision: string; work: Work | null };

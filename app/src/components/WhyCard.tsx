@@ -16,7 +16,7 @@ export default function WhyCard({ system }: { system: WaterSystem }) {
   const answer = (why: string, makeUp: boolean | null) =>
     dispatch({ type: 'gap/answer', key: gapKey(system, lastWeek(system)), answer: { reason: why, makeUp, authorId: state.me, date: isoToday() } });
   const button = (text: string, onClick: () => void) => (
-    <Button key={text} variant="outline" className="h-auto min-h-11 whitespace-normal border-amber-300 bg-white text-left" onClick={onClick}>{t(text)}</Button>
+    <Button key={text} variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal border-amber-300 bg-white text-left" onClick={onClick}>{t(text)}</Button>
   );
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-5">
