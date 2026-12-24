@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { demoNow } from '@/lib/dates';
 import { useLang, type Vars } from '@/i18n';
 import { useStore } from '@/storeContext';
 import { demoWeeklyReport, weeklyReportSections } from '@/lib/reportTemplates';
@@ -33,7 +34,7 @@ export default function WeeklyTemplate() {
   const send = () => {
     dispatch({
       type: 'report/send',
-      report: { id: crypto.randomUUID(), authorId: me.id, week: text['Week and dates'] ?? '', sections: text, sentAt: new Date().toISOString() },
+      report: { id: crypto.randomUUID(), authorId: me.id, week: text['Week and dates'] ?? '', sections: text, sentAt: demoNow().toISOString() },
     });
   };
 
@@ -42,7 +43,7 @@ export default function WeeklyTemplate() {
       {me.role !== 'owner' && (
         <Card>
           <CardHeader>
-            <CardTitle>{t('Weekly report form (demo)')}</CardTitle>
+            <CardTitle>{t('Weekly report form')}</CardTitle>
             <CardDescription>{t('The sections the team sends every week. Edit and send it to the owner. Values are invented.')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -65,7 +66,7 @@ export default function WeeklyTemplate() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{me.role === 'owner' ? t('Weekly reports received (demo)') : t('My sent reports (demo)')}</CardTitle>
+          <CardTitle>{me.role === 'owner' ? t('Weekly reports received') : t('My sent reports')}</CardTitle>
           <CardDescription>{visible.length === 0 ? t('None yet.') : t('{count} report(s)', { count: visible.length })}</CardDescription>
         </CardHeader>
         {visible.length > 0 && (
@@ -73,14 +74,14 @@ export default function WeeklyTemplate() {
             {visible.map(w => (
               <details key={w.id} className="rounded-md border p-3">
                 <summary className="cursor-pointer text-sm font-medium">
-                  {t(state.people.find(p => p.id === w.authorId)!.name)} · {w.week}{' '}
+                  {t(state.people.find(p => p.id === w.authorId)!.name)} · {t(w.week)}{' '}
                   <Badge variant="outline" className="ml-1">{t('sent {time}', { time: w.sentAt.slice(0, 16).replace('T', ' ') })}</Badge>
                 </summary>
                 <div className="mt-2 flex flex-col gap-2">
                   {weeklyReportSections.map(section => (
                     <div key={section.title}>
                       <p className="text-xs font-semibold">{t(section.title)}</p>
-                      <p className="whitespace-pre-wrap text-sm">{w.sections[section.title] || '—'}</p>
+                      <p className="whitespace-pre-wrap text-sm">{w.sections[section.title] ? t(w.sections[section.title]) : '—'}</p>
                     </div>
                   ))}
                 </div>

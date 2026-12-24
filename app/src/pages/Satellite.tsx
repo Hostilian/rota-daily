@@ -7,17 +7,18 @@ import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { formatDay } from '@/lib/dates';
 import { useStore } from '@/storeContext';
 import { coverChange, currentCover, isChanging, CHANGE_THRESHOLD } from '@/lib/analysis';
 
 export default function Satellite() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const { state } = useStore();
   const config: ChartConfig = Object.fromEntries(
     state.blocks.map((b, i) => [b.id, { label: t(b.name), color: BLOCK_COLOURS[i % BLOCK_COLOURS.length] }]),
   );
   const rows = state.snapshotDates.map((date, i) => ({
-    date,
+    date: formatDay(date, locale),
     ...Object.fromEntries(state.blocks.map(b => [b.id, b.cover[i] ?? null])),
   }));
 
@@ -26,7 +27,7 @@ export default function Satellite() {
       <Card>
         <CardHeader>
           <CardTitle>{t('Green cover per block')}</CardTitle>
-          <CardDescription>{t('One snapshot every 5 days (demo values). Newest cloud-free image: {date}.', { date: state.newestCloudFree })}</CardDescription>
+          <CardDescription>{t('One snapshot every 5 days (demo values). Newest cloud-free image: {date}.', { date: formatDay(state.newestCloudFree, locale) })}</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={config} className="h-64 w-full">

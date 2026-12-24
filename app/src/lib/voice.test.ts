@@ -41,3 +41,11 @@ test('Portuguese sentences become a task and a goal', () => {
   assert.equal(out[1].kind, 'goal');
   assert.equal(out[1].due, '2026-12-25');
 });
+
+test('Portuguese block and worker names are recognised, with or without the leading zero', () => {
+  const s = seedState();
+  const out = proposalsFromTranscript('Verificar a bomba no Bloco 02 amanhã. O Trabalhador B repara a linha no bloco 4.', '2026-12-21', s.people, s.blocks, () => 'x');
+  assert.equal(out[0].blockId, 'B-02');
+  assert.equal(out[1].blockId, 'B-04');
+  assert.equal(out[1].ownerId, 'wb');
+});

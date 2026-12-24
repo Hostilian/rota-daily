@@ -18,12 +18,15 @@ void i18next.use(initReactI18next).init({
   interpolation: { prefix: '{', suffix: '}', escapeValue: false },
 });
 
+document.documentElement.lang = i18next.language;
+
 export function translate(lang: Lang, english: string, vars: Vars = {}): string {
   return i18next.getFixedT(lang)(english, vars);
 }
 
 export function setLang(lang: Lang) {
   localStorage.setItem(KEY, lang);
+  document.documentElement.lang = lang;
   void i18next.changeLanguage(lang);
 }
 

@@ -1,8 +1,10 @@
 // Pure functions: satellite change flags and the Friday report text.
 // A change flag says WHERE the cover moved, never WHY.
 import type { Block, State } from '../types';
+import { gapPct, lastWeek, type WaterSystem } from './water.ts';
 
-export const CHANGE_THRESHOLD = 3; // percentage points between the last two snapshots
+// Satellite cover is an estimate: a move of a few points is noise, so only a large one is worth a walk.
+export const CHANGE_THRESHOLD = 20;
 
 export const currentCover = (block: Block): number | null => block.cover.at(-1) ?? null;
 
@@ -25,7 +27,7 @@ export function coverColour(pct: number | null): string {
 
 export type Translate = (english: string, vars?: Record<string, string | number>) => string;
 
-export function buildFridayReport(state: State, from: string, to: string, t: Translate): string {
+export function buildFridayReport(state: State, water: WaterSystem[], from: string, to: string, t: Translate): string {
   const inWeek = (day: string) => day >= from && day <= to;
   const tasks = state.tasks.filter(task => inWeek(task.date));
   const uploads = state.uploads.filter(u => inWeek(u.createdAt.slice(0, 10)));
@@ -42,13 +44,19 @@ export function buildFridayReport(state: State, from: string, to: string, t: Tra
       const cover = currentCover(b);
       const change = coverChange(b);
       const flag = isChanging(b) ? t(' (changing)') : '';
-      return t('- {name}: cover {cover}, change {change} pts{flag}, stage {stage} (demo)', {
+      return t('- {name}: cover {cover}, change {change} pts{flag}', {
         name: t(b.name),
         cover: cover === null ? noSnapshot : `${cover}%`,
         change: change ?? t('n/a'),
         flag,
-        stage: b.stage,
       });
+    }),
+    '',
+    t('Water last week'),
+    ...water.map(s => {
+      const { plan, applied } = lastWeek(s);
+      const gap = gapPct(lastWeek(s));
+      return t('- {name}: {applied} of {plan} m³/ha ({gap}%)', { name: t(s.name), applied, plan, gap: gap > 0 ? `+${gap}` : gap });
     }),
     '',
     t('Tasks by person'),
@@ -63,7 +71,7 @@ export function buildFridayReport(state: State, from: string, to: string, t: Tra
     ...uploads.map(u => t('- {block}: {caption}', { block: blockName(u.blockId), caption: u.caption || t('(no caption)') })),
     '',
     t('Evening updates from the coordinator'),
-    ...(evenings.length ? evenings.map(e => `- ${e.date}: ${e.text}`) : [t('None this week.')]),
+    ...(evenings.length ? evenings.map(e => `- ${e.date}: ${t(e.text)}`) : [t('None this week.')]),
     '',
     t('Urgent alerts: {count}', { count: urgent.length }),
     ...urgent.map(a => t('- {text} ({status})', { text: t(a.text), status: a.acknowledged ? t('acknowledged') : t('open') })),

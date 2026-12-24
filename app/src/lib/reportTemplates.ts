@@ -1,5 +1,7 @@
-// Structure follows the weekly reports the farm team sends each week and the weekly phenology report.
-// Every value here is invented demo text. No real names, farms or measurements belong in this public repo.
+// Structure follows the reports the farm team already sends: weekly report, water report and phenology report.
+// Every value here is invented. No real names, farms or measurements belong in this public repo.
+import type { SilentProbe } from './checkFirst';
+import type { WaterSystem } from './water';
 
 export const weeklyReportSections = [
   { title: 'Week and dates', detail: 'Week number and the Monday to Sunday dates' },
@@ -12,47 +14,75 @@ export const weeklyReportSections = [
 ] as const;
 
 export const demoWeeklyReport = {
-  week: 'Week 50 (demo)',
-  dates: '13/12 to 19/12 (demo)',
-  planned: ['Block 01 (demo): prune rows', 'Block 03 (demo): check drip lines'],
+  week: 'Week 26',
+  dates: '28/06 to 04/07',
+  planned: ['Block 01: mow between the rows', 'Block 03: check drip lines'],
   started: [
-    { term: 'Short term', task: 'Irrigation check (demo)', pct: 40 },
-    { term: 'Medium term', task: 'Fence repair (demo)', pct: 15 },
+    { term: 'Short term', task: 'Irrigation check', pct: 40 },
+    { term: 'Medium term', task: 'Fence repair', pct: 15 },
   ],
-  completed: ['Pump pressure check (demo)'],
-  needed: ['Spare filter (demo)'],
-  concerns: ['Soil probe reading missing for 6 hours (demo)'],
-  absences: ['Worker B leave, 22 to 24 Dec (demo)'],
+  completed: ['Pump pressure check'],
+  needed: ['Spare filter for System 2'],
+  concerns: ['Soil probe silent for 6 hours at Block 03'],
+  absences: ['Worker B on leave, 7 to 9 July'],
 };
 
-// Stage letters follow the team's scale A to H. The meaning of each letter is not stated here.
+export const demoProbes: SilentProbe[] = [{ blockId: 'B-03', hours: 6 }];
+
+// Bloom stages use the team's scale A to H. The meaning of each letter is not stated here.
 export const phenologyStages = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
+export type BloomStage = (typeof phenologyStages)[number];
+export type BloomWeek = { behind: BloomStage; advanced: BloomStage; dominant: BloomStage; flowerPct: number | null };
+export type BloomRow = { variety: string; weeks: (BloomWeek | null)[] }; // null: no visit that week
 
-export type PhenologyRow = {
-  system: string;
-  variety: string;
-  mostBehind: string;
-  mostAdvanced: string;
-  predominant: string;
-  flowerPct: number | null;
+const w = (behind: BloomStage, advanced: BloomStage, dominant: BloomStage, flowerPct: number | null = null): BloomWeek => ({ behind, advanced, dominant, flowerPct });
+
+export const demoBloom: { weekStarts: string[]; blocks: { block: string; note: string; rows: BloomRow[] }[] } = {
+  weekStarts: ['2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'],
+  blocks: [
+    {
+      block: 'Block 01',
+      note: 'Variety X opened about a week before Variety Y. Few flowers left, mostly at the top of the trees.',
+      rows: [
+        { variety: 'Variety X', weeks: [w('A', 'C', 'B'), w('B', 'D', 'C'), w('C', 'F', 'E', 20), w('D', 'G', 'F', 65), w('E', 'H', 'G', 30), w('G', 'H', 'H')] },
+        { variety: 'Variety Y', weeks: [w('A', 'B', 'A'), w('A', 'C', 'B'), w('B', 'D', 'C'), w('C', 'F', 'E', 25), w('D', 'G', 'F', 70), w('F', 'H', 'G', 15)] },
+      ],
+    },
+    {
+      block: 'Block 02',
+      note: 'Bloom was uneven along the lower rows.',
+      rows: [
+        { variety: 'Variety X', weeks: [w('A', 'B', 'B'), w('A', 'D', 'C'), w('B', 'F', 'D', 10), w('C', 'G', 'F', 55), w('E', 'H', 'G', 35), w('F', 'H', 'G', 5)] },
+        { variety: 'Variety Z', weeks: [w('A', 'A', 'A'), w('A', 'B', 'B'), w('A', 'C', 'B'), w('B', 'E', 'D', 10), w('C', 'F', 'F', 45), w('D', 'G', 'F', 60)] },
+      ],
+    },
+    {
+      block: 'Block 03',
+      note: 'No visit in the week of 1 February because of rain.',
+      rows: [
+        { variety: 'Variety Y', weeks: [w('A', 'B', 'A'), w('A', 'C', 'B'), null, w('C', 'F', 'E', 30), w('E', 'G', 'F', 75), w('F', 'H', 'G', 20)] },
+      ],
+    },
+  ],
 };
 
-export const demoPhenology: PhenologyRow[] = [
-  { system: 'Block 01 (demo)', variety: 'Variety X (demo)', mostBehind: 'F', mostAdvanced: 'H', predominant: 'G', flowerPct: 80 },
-  { system: 'Block 02 (demo)', variety: 'Variety Y (demo)', mostBehind: 'C', mostAdvanced: 'G', predominant: 'D', flowerPct: 50 },
-  { system: 'Block 03 (demo)', variety: 'Variety Z (demo)', mostBehind: 'F', mostAdvanced: 'G', predominant: 'F', flowerPct: null },
-];
+// Water report: flow meter data, four finished weeks per system and the season so far.
+const weeks = ['2027-05-31', '2027-06-07', '2027-06-14', '2027-06-21'];
+const plan = [290, 305, 315, 320];
+const system = (n: number, applied: number[], seasonApplied: number, note: string): WaterSystem => ({
+  id: `S${n}`,
+  name: `System ${n}`,
+  weeks: weeks.map((weekStart, i) => ({ weekStart, plan: plan[i], applied: applied[i] })),
+  seasonPlan: 2140,
+  seasonApplied,
+  note,
+});
 
-// Water report structure: planned and applied m3 per hectare per system, from flow meter data.
-// Every number and date here is invented.
 export const demoWater = {
-  reportDate: '01/01/2027 (demo)',
-  dataUntil: '31/12/2026 (demo)',
-  source: 'Flow meters (demo)',
+  dataUntil: '2027-06-27',
   systems: [
-    { system: 'System 1 (demo)', plan: 300, applied: 280 },
-    { system: 'System 2 (demo)', plan: 320, applied: 335 },
-    { system: 'System 3 (demo)', plan: 290, applied: 270 },
+    system(1, [284, 299, 308, 316], 2105, 'On plan all month.'),
+    system(2, [281, 262, 240, 249], 1855, 'One pump ran for part of the week during a repair. Is the repair finished?'),
+    system(3, [296, 312, 333, 371], 2230, 'The timer was changed on Tuesday. Nobody has confirmed the new setting.'),
   ],
-  note: 'Example note (demo): one pump ran for part of the week during a repair.',
-} as const;
+};

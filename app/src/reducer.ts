@@ -1,7 +1,10 @@
+import { seedState } from './data';
 import type { Action, State } from './types';
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
+    case 'demo/reset':
+      return seedState();
     case 'me/set':
       return { ...state, me: action.id };
     case 'task/add':

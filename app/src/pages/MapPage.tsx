@@ -23,7 +23,7 @@ export default function MapPage() {
     for (const b of state.blocks) {
       const cover = currentCover(b);
       L.polygon(b.polygon, { color: coverColour(cover), fillOpacity: 0.55 })
-        .bindPopup(`${translate(lang, b.name)}<br />${translate(lang, 'Cover: {cover}', { cover: cover === null ? translate(lang, 'no snapshot') : `${cover}%` })}<br />${translate(lang, 'Stage: {stage} (demo)', { stage: b.stage })}`)
+        .bindPopup(`${translate(lang, b.name)}<br />${translate(lang, 'Cover: {cover}', { cover: cover === null ? translate(lang, 'no snapshot') : `${cover}%` })}<br />${translate(lang, 'Stage: {stage}', { stage: b.stage })}`)
         .addTo(map);
     }
     // The page is laid out after this effect runs, so re-measure when the box gets its size.
@@ -37,7 +37,7 @@ export default function MapPage() {
 
   return (
     <Page title={t('Farm map')}>
-      <p className="text-sm text-muted-foreground">{t('Block shapes are invented (demo). Colour shows green cover from the newest snapshot.')}</p>
+      <p className="text-sm text-muted-foreground">{t('Block shapes are invented. Colour shows green cover from the newest snapshot.')}</p>
       <Card>
         <CardContent className="p-2">
           <div ref={mapEl} className="h-[60svh] w-full overflow-hidden rounded-md md:h-[70svh]" />
