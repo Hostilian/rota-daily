@@ -68,6 +68,14 @@ export function reducer(state: State, action: Action): State {
       return { ...state, repairs: [action.repair, ...state.repairs] };
     case 'repair/next':
       return { ...state, repairs: state.repairs.map(r => (r.id === action.id ? { ...r, stage: r.stage + 1 } : r)) };
+    case 'sample/next':
+      return { ...state, samples: state.samples.map(s => (s.id === action.id ? { ...s, stage: s.stage + 1, movedOn: action.date } : s)) };
+    case 'sample/decide':
+      return {
+        ...state,
+        samples: state.samples.map(s => (s.id === action.id ? { ...s, decision: action.decision } : s)),
+        works: action.work ? [...state.works, action.work] : state.works,
+      };
     case 'proposal/reject':
       return { ...state, voiceNotes: setProposalStatus(state, action.noteId, action.proposalId, 'rejected') };
   }

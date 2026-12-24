@@ -3,6 +3,7 @@
 import type { Recipe } from './spray';
 import type { BloomBlock, BloomStage, BloomWeek, HullSplit } from './bloom';
 import type { Device } from './devices';
+import type { Reading } from './samples';
 import type { WaterSystem } from './water';
 
 export const demoDevices: Device[] = [
@@ -94,3 +95,26 @@ export const demoRecipes: Recipe[] = [
     doses: [{ productId: 'pc', per1000: 0.5 }, { productId: 'pa', per1000: 2 }, { productId: 'pb', per1000: 3 }],
   },
 ];
+
+// Invented lab reports, one per sample. Every lab prints its own ranges, so the range travels with the value.
+const v = (...values: number[]) => values.map(value => ({ value }));
+const soil = (organic: number[], ph: number[], potassium: number[], salt: number[], boron: Reading['values']): Reading[] => [
+  { name: 'Organic matter', unit: '%', low: 1.5, high: 3, values: v(...organic) },
+  { name: 'pH', unit: '', low: 6.5, high: 7.8, values: v(...ph) },
+  { name: 'Potassium', unit: 'mg/kg', low: 100, high: 200, values: v(...potassium) },
+  { name: 'Salt', unit: 'dS/m', low: 0, high: 1.5, values: v(...salt) },
+  { name: 'Boron', unit: 'mg/kg', low: 0.5, high: 1.5, values: boron },
+];
+const leaves = (nitrogen: number, potassium: number, zinc: number, boron: number): Reading[] => [
+  { name: 'Nitrogen', unit: '%', low: 2.2, high: 2.7, values: v(nitrogen) },
+  { name: 'Potassium', unit: '%', low: 1.4, high: 2, values: v(potassium) },
+  { name: 'Zinc', unit: 'mg/kg', low: 15, high: 40, values: v(zinc) },
+  { name: 'Boron', unit: 'mg/kg', low: 30, high: 65, values: v(boron) },
+];
+export const demoLabReports: Record<string, Reading[]> = {
+  s1: soil([1.2, 0.9, 0.6], [7.4, 7.6, 7.7], [164, 131, 88], [0.6, 0.7, 0.9], [{ value: 0.7 }, { value: 0.5 }, { value: 0.2, below: true }]),
+  s2: leaves(2.1, 1.5, 19, 41),
+  s3: leaves(2.4, 1.3, 22, 38),
+  s4: leaves(2.5, 1.7, 14, 44),
+  s5: soil([1.6, 1.1, 0.7], [7.2, 7.5, 7.9], [178, 140, 104], [0.9, 1.3, 1.8], [{ value: 0.8 }, { value: 0.6 }, { value: 0.5 }]),
+};

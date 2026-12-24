@@ -52,6 +52,7 @@ export function seedState(): State {
     log: [
       { at: atTime('13:50'), who: 'wb', line: { key: 'Urgent: {text}', vars: { text: 'Broken pipe near Ribeira, water is running' } } },
       { at: atTime('11:20'), who: 'coord', line: { key: 'Done: {task}', vars: { task: 'Record spray log' } } },
+      { at: atTime('10:15'), who: 'coord', line: { key: '{place}, {kind}: {stage}', vars: { place: 'Cerro', kind: 'Soil', stage: 'Results are in' } } },
       { at: atTime('09:05'), who: 'coord', line: { key: 'Asked {name} why {place} was off its water plan', vars: { name: 'Afonso', place: 'Ribeira' } } },
       { at: atTime('07:42'), who: 'wa', line: { key: 'Message: {text}', vars: { text: 'Pump at Ribeira is slow this morning, I am checking the filter.' } } },
       { at: atTime('07:15'), who: 'wa', line: { key: 'Done: {task}, {place}', vars: { task: 'Check pump pressure', place: 'Ribeira' } } },
@@ -110,6 +111,13 @@ export function seedState(): State {
       { id: 'r1', text: 'Fertilizer pump trips the switch', place: 'Ribeira', reportedOn: isoDay(-5), stage: 0 },
       { id: 'r2', text: 'Valve 4 does not close', place: 'Moinho', reportedOn: isoDay(-9), stage: 1 },
       { id: 'r3', text: 'Broken field cable replaced', place: 'Cerro', reportedOn: isoDay(-41), stage: 2 },
+    ],
+    samples: [
+      { id: 's1', kind: 'Soil', place: 'Cerro', points: 10, bags: [41, 42, 43], stage: 4, movedOn: isoDay(0), decision: null },
+      { id: 's2', kind: 'Leaves', place: 'Ribeira', points: 8, bags: [44], stage: 1, movedOn: isoDay(-6), decision: null },
+      { id: 's3', kind: 'Leaves', place: 'Moinho', points: 8, bags: [45], stage: 3, movedOn: isoDay(-5), decision: null },
+      { id: 's4', kind: 'Leaves', place: 'Chaparral', points: 8, bags: [46], stage: 0, movedOn: isoDay(0), decision: null },
+      { id: 's5', kind: 'Soil', place: 'Chaparral', points: 10, bags: [47, 48, 49], stage: 0, movedOn: isoDay(0), decision: null },
     ],
     inbox: [{ id: 'm1', authorId: 'wa', text: 'Pump at Ribeira is slow this morning, I am checking the filter.', createdAt: atTime('07:42'), read: false }],
     eveningUpdates: [

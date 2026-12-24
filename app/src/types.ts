@@ -2,6 +2,7 @@ import type { Line, Section } from './lib/weeklyReport';
 import type { GapAnswer, GapAnswers } from './lib/water';
 import type { Work } from './lib/works';
 import type { Product, SprayUse } from './lib/spray';
+import type { Sample } from './lib/samples';
 import type { Fill, Machine, Repair } from './lib/machines';
 
 // Shapes for the demo state. Every value stored here is fake demo data.
@@ -94,6 +95,7 @@ export type State = {
   machines: Machine[];
   fills: Fill[];
   repairs: Repair[];
+  samples: Sample[];
 };
 
 // A weekly report as it was sent to the owner.
@@ -126,4 +128,6 @@ export type Action =
   | { type: 'machine/fill'; fill: Fill }
   | { type: 'machine/serviced'; id: string }
   | { type: 'repair/add'; repair: Repair }
-  | { type: 'repair/next'; id: string };
+  | { type: 'repair/next'; id: string }
+  | { type: 'sample/next'; id: string; date: string }
+  | { type: 'sample/decide'; id: string; decision: string; work: Work | null };

@@ -4,7 +4,7 @@ import { withLog } from './lib/log';
 import { StoreContext } from './storeContext';
 import type { State } from './types';
 
-const KEY = 'rota-daily-demo-v7';
+const KEY = 'rota-daily-demo-v8';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(withLog, undefined, load);

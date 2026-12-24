@@ -5,6 +5,7 @@ import { coverChange, isChanging } from './analysis.ts';
 import { isLowBattery, isSilent, type Device } from './devices.ts';
 import { SPLIT_MOMENT_TEXT, splitMoment, type HullSplit } from './bloom.ts';
 import { hoursLeft, isRepairOpen, isServiceLate, REPAIR_STAGES } from './machines.ts';
+import { SAMPLE_STAGES } from './samples.ts';
 import { isUseOff, needed, shortages, useGapPct, type Recipe } from './spray.ts';
 import { gapKey, gapPct, MAKE_UP_TEXT, isOffPlan, lastWeek, type WaterSystem } from './water.ts';
 import { isOpen, isStuck, STUCK_DAYS, TERMS } from './works.ts';
@@ -65,10 +66,13 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
     ...state.repairs.filter(isRepairOpen).map(r => ({ key: '{place}: {what}. {stage}', vars: { place: r.place, what: r.text, stage: REPAIR_STAGES[r.stage] } })),
   ];
 
+  const samples = state.samples.filter(s => s.stage > 0 && (s.decision === null || inWeek(s.movedOn))).map((s): Line => ({ key: '{place}, {kind}: {stage}', vars: { place: s.place, kind: s.kind, stage: s.decision ?? SAMPLE_STAGES[s.stage] } }));
+
   const sections: Section[] = [
     { title: 'Water last week', lines: water },
     { title: 'Sprays', lines: sprays },
     { title: 'Machines and repairs', lines: repairs },
+    ...(samples.length ? [{ title: 'Soil and leaf samples', lines: samples }] : []), // seasonal, so the heading only appears when there is something
     { title: 'Planned for next week', lines: state.goals.filter(g => !g.done).map(g => ({ key: '{goal} ({name})', vars: { goal: g.text, name: personName(g.ownerId) } })) },
     {
       title: 'Started (% done)',

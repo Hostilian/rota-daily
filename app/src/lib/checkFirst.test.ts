@@ -8,9 +8,9 @@ import { gapKey, lastWeek } from './water.ts';
 const seed = seedState();
 const check = (state: typeof seed) => checkFirst(state, demoWater.systems, demoDevices, demoHullSplit, demoRecipes, '2027-06-30');
 
-test('the list is devices, then stock and faults, water, services, crop stages and cover, largest first', () => {
+test('the list is devices, then stock and faults, water, samples, services, crop stages and cover, largest first', () => {
   const items = check(seed);
-  assert.deepEqual(items.map(i => i.id), ['silent-probe-3', 'battery-station', 'stock-T-08-pc', 'repair-r1', 'water-S2', 'water-S3', 'service-m1', 'split-Cerro', 'cover-B-04']);
+  assert.deepEqual(items.map(i => i.id), ['silent-probe-3', 'battery-station', 'stock-T-08-pc', 'repair-r1', 'water-S2', 'water-S3', 'sample-s1', 'sample-s2', 'service-m1', 'split-Cerro', 'cover-B-04']);
 });
 
 test('a system leaves the list once somebody said why', () => {
@@ -22,5 +22,5 @@ test('a system leaves the list once somebody said why', () => {
 });
 
 test('nothing to check gives an empty list', () => {
-  assert.deepEqual(checkFirst({ ...seed, blocks: [], repairs: [], machines: [] }, [], [], [], [], '2027-06-30'), []);
+  assert.deepEqual(checkFirst({ ...seed, blocks: [], repairs: [], machines: [], samples: [] }, [], [], [], [], '2027-06-30'), []);
 });

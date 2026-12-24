@@ -10,6 +10,7 @@ import Water from './pages/Water';
 import Phenology from './pages/Phenology';
 import Spray from './pages/Spray';
 import Machines from './pages/Machines';
+import Samples from './pages/Samples';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
 
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/water" element={<Water />} />
             <Route path="/spray" element={<Spray />} />
             <Route path="/machines" element={<Machines />} />
+            <Route path="/samples" element={<Samples />} />
             <Route path="/phenology" element={<Phenology />} />
           </Route>
           <Route path="*" element={<Navigate to="/today" replace />} />

@@ -4,13 +4,14 @@ import { coverChange, isChanging } from './analysis.ts';
 import { isLowBattery, isSilent, type Device } from './devices.ts';
 import { SPLIT_MOMENT_TEXT, splitMoment, type HullSplit } from './bloom.ts';
 import { isServiceLate, isUnbooked, hoursLeft } from './machines.ts';
+import { isUndecided, isUnsent } from './samples.ts';
 import { shortages, type Recipe } from './spray.ts';
 import { gapPct, isUnexplained, lastWeek, type WaterSystem } from './water.ts';
 import { daysBetween } from './works.ts';
 
 export type CheckItem = {
   id: string;
-  kind: 'device' | 'stock' | 'repair' | 'stage' | 'water' | 'satellite';
+  kind: 'device' | 'stock' | 'repair' | 'stage' | 'water' | 'sample' | 'satellite';
   place: string;
   reason: string; // English key for t()
   vars: Record<string, string | number>;
@@ -20,7 +21,7 @@ export type CheckItem = {
 
 const bySize = (a: { size: number }, b: { size: number }) => Math.abs(b.size) - Math.abs(a.size);
 
-// Order: devices that stopped or are about to, then a missing product and faults nobody booked, then water nobody has explained, then late services, stages of the crop that just arrived, and cover. Largest first.
+// Order: devices that stopped or are about to, then a missing product and faults nobody booked, then water nobody has explained, then bags nobody sent and lab results nobody decided on, then late services, stages of the crop that just arrived, and cover. Largest first.
 export function checkFirst(state: State, systems: WaterSystem[], devices: Device[], splits: HullSplit[], recipes: Recipe[], today: string): CheckItem[] {
   const { blocks, gapAnswers: answers } = state;
   const silent = devices.filter(isSilent).map((d): CheckItem => ({
@@ -56,6 +57,11 @@ export function checkFirst(state: State, systems: WaterSystem[], devices: Device
       link: '/water',
       systemId: s.id,
     }));
+  const samples = state.samples.flatMap((s): CheckItem[] => {
+    const item = { id: `sample-${s.id}`, kind: 'sample' as const, place: s.place, link: '/samples' };
+    if (isUnsent(s, today)) return [{ ...item, reason: '{kind}: bags waiting {days} days to go to the lab', vars: { kind: s.kind, days: daysBetween(s.movedOn, today) } }];
+    return isUndecided(s) ? [{ ...item, reason: '{kind}: lab results are in, waiting for the agronomist', vars: { kind: s.kind } }] : [];
+  });
   const cover = blocks
     .filter(isChanging)
     .map(b => ({ b, size: coverChange(b)! }))
@@ -68,5 +74,5 @@ export function checkFirst(state: State, systems: WaterSystem[], devices: Device
       vars: { pts: Math.abs(size) },
       link: '/blocks',
     }));
-  return [...silent, ...battery, ...stock, ...faults, ...water, ...services, ...stages, ...cover];
+  return [...silent, ...battery, ...stock, ...faults, ...water, ...samples, ...services, ...stages, ...cover];
 }

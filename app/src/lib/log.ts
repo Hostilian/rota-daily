@@ -4,6 +4,7 @@ import type { Action, State } from '../types.ts';
 import { demoNow } from './dates.ts';
 import { demoWater } from './reportTemplates.ts';
 import { REPAIR_STAGES } from './machines.ts';
+import { SAMPLE_STAGES } from './samples.ts';
 import type { Line } from './weeklyReport.ts';
 
 export function logLine(state: State, action: Action): Line | null {
@@ -53,6 +54,12 @@ export function logLine(state: State, action: Action): Line | null {
       const r = state.repairs.find(x => x.id === action.id)!;
       return { key: '{place}: {what}. {stage}', vars: { place: r.place, what: r.text, stage: REPAIR_STAGES[r.stage + 1] } };
     }
+    case 'sample/next': {
+      const s = state.samples.find(x => x.id === action.id)!;
+      return { key: '{place}, {kind}: {stage}', vars: { place: s.place, kind: s.kind, stage: SAMPLE_STAGES[s.stage + 1] } };
+    }
+    case 'sample/decide':
+      return { key: 'Decided after the lab results of {place}: {decision}', vars: { place: state.samples.find(s => s.id === action.id)!.place, decision: action.decision } };
     default:
       return null;
   }

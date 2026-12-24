@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, Camera, ChevronRight, Clock, Droplets, FileText, Hourglass, Mail, Moon, Radio, Satellite, SprayCan, Sprout, Target, Users, Wrench } from 'lucide-react';
+import { Bell, Camera, ChevronRight, Clock, Droplets, FileText, FlaskConical, Hourglass, Mail, Moon, Radio, Satellite, SprayCan, Sprout, Target, Users, Wrench } from 'lucide-react';
 import { useLang } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ const KIND = {
   repair: { icon: Wrench, label: 'Machine or repair', tone: 'bg-orange-100 text-orange-800' },
   stage: { icon: Sprout, label: 'Stage of the crop', tone: 'bg-lime-100 text-lime-800' },
   water: { icon: Droplets, label: 'Water', tone: 'bg-sky-100 text-sky-700' },
+  sample: { icon: FlaskConical, label: 'Sample', tone: 'bg-amber-100 text-amber-800' },
   satellite: { icon: Satellite, label: 'Satellite', tone: 'bg-emerald-100 text-emerald-700' },
 } as const;
 

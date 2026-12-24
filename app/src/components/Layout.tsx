@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Droplets, FileText, Hammer, Home, Map as MapIcon, Mic, RotateCcw, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, Home, Map as MapIcon, Mic, RotateCcw, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -33,6 +33,7 @@ const daily: Screen[] = [
 const farm: Screen[] = [
   { to: '/spray', label: 'Spray sheet and store', icon: SprayCan },
   { to: '/machines', label: 'Machines and repairs', icon: Wrench },
+  { to: '/samples', label: 'Soil and leaf samples', icon: FlaskConical },
   { to: '/phenology', label: 'Bloom and hull split', icon: Sprout },
   { to: '/blocks', label: 'Blocks from above', icon: MapIcon },
 ];
