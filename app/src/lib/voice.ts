@@ -95,10 +95,16 @@ function twoPeople(sentence: string, names: string): string[] {
 }
 
 // Dates come from chrono-node (MIT, github.com/wanasit/chrono), in English ("by Friday") and Portuguese ("até sexta-feira").
-// A bare number such as "1650" is a meter reading, not a date, so the date must contain a word.
+// It counts only when a day was really said: "1650 hours", "a second quote" and "this morning" name no other day.
+const DAYS_AHEAD = /\b(?:daqui a|dentro de) (\d+) dias?\b/i;
+const ORDINAL = /(?<!\p{L})(a|uma) (segunda|terça|quarta|quinta|sexta)(?![-\p{L}])/giu; // "a segunda válvula" is the second valve, not Monday
 function dateIn(sentence: string, today: string): { iso: string; phrase: string } | null {
   const ref = new Date(`${today}T12:00:00`);
-  const found = [...chrono.en.parse(sentence, ref, { forwardDate: true }), ...chrono.pt.parse(sentence, ref, { forwardDate: true })].find(r => /\p{L}{3}/u.test(r.text));
+  const ahead = sentence.match(DAYS_AHEAD);
+  if (ahead) return { iso: localIso(new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + Number(ahead[1]))), phrase: ahead[0] };
+  const plain = sentence.replace(ORDINAL, m => '_'.repeat(m.length));
+  const found = [...chrono.en.parse(plain, ref, { forwardDate: true }), ...chrono.pt.parse(plain, ref, { forwardDate: true })]
+    .find(r => /\p{L}{3}/u.test(r.text) && !r.start.isCertain('second') && (r.start.isCertain('day') || r.start.isCertain('weekday')));
   return found ? { iso: localIso(found.start.date()), phrase: found.text } : null;
 }
 
