@@ -29,6 +29,7 @@ const farm: { to: string; label: string; icon: typeof Home }[] = [
   { to: '/map', label: 'Farm map', icon: MapIcon },
   { to: '/satellite', label: 'Satellite review', icon: Satellite },
   { to: '/zones', label: 'Zone ranking (demo)', icon: Leaf },
+  { to: '/outputs', label: 'Product outputs (demo)', icon: Satellite },
   { to: '/farms', label: 'Farm registry', icon: Warehouse },
   { to: '/phenology', label: 'Phenology', icon: Sprout },
   { to: '/uploads', label: 'Photos & uploads', icon: Image },

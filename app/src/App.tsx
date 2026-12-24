@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { StoreProvider } from './store';
 import Layout from './components/Layout';
 import Today from './pages/Today';
+import Outputs from './pages/Outputs';
 import MapPage from './pages/MapPage';
 import Checklist from './pages/Checklist';
 import Reports from './pages/Reports';
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/voice" element={<Voice />} />
             <Route path="/satellite" element={<Satellite />} />
             <Route path="/zones" element={<ZoneRanking />} />
+            <Route path="/outputs" element={<Outputs />} />
             <Route path="/farms" element={<Farms />} />
             <Route path="/phenology" element={<Phenology />} />
             <Route path="/uploads" element={<Uploads />} />
