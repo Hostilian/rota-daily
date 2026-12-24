@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Page from '@/components/Page';
 import { useLang } from '@/i18n';
 import PhotoThumb from '@/components/PhotoThumb';
 import { Button } from '@/components/ui/button';
@@ -16,13 +15,14 @@ import type { Task } from '@/types';
 
 const NO_BLOCK = 'none';
 
-export default function Checklist() {
+// Today's tasks for one person at a time. The coordinator can give a new one.
+export default function TeamTasks() {
   const { t, locale } = useLang();
   const { state, dispatch } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const isCoordinator = me.role !== 'worker';
   const workers = state.people.filter(p => p.role === 'worker');
-  const [viewId, setViewId] = useState(state.me);
+  const [viewId, setViewId] = useState(me.role === 'owner' ? workers[0].id : state.me);
   const [text, setText] = useState('');
   const [blockId, setBlockId] = useState(NO_BLOCK);
   const [ownerId, setOwnerId] = useState(workers[0].id);
@@ -54,7 +54,7 @@ export default function Checklist() {
   };
 
   return (
-    <Page title={t('Daily checklist')}>
+    <>
       <Tabs value={viewId} onValueChange={setViewId}>
         <TabsList className="w-full">
           {state.people.filter(p => p.role !== 'owner').map(p => (
@@ -92,7 +92,7 @@ export default function Checklist() {
       {isCoordinator && (
         <Card>
           <CardContent className="flex flex-col gap-4">
-            <p className="font-medium">{t('Delegate a task')}</p>
+            <p className="font-medium">{t('Give a task')}</p>
             <div className="flex flex-col gap-2">
               <Label htmlFor="task-text">{t('Task')}</Label>
               <Input id="task-text" value={text} onChange={e => setText(e.target.value)} />
@@ -120,6 +120,6 @@ export default function Checklist() {
           </CardContent>
         </Card>
       )}
-    </Page>
+    </>
   );
 }

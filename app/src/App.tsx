@@ -2,14 +2,10 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { StoreProvider } from './store';
 import Layout from './components/Layout';
 import Today from './pages/Today';
-import MapPage from './pages/MapPage';
-import Checklist from './pages/Checklist';
+import Work from './pages/Work';
+import Blocks from './pages/Blocks';
 import Reports from './pages/Reports';
 import Voice from './pages/Voice';
-import ZoneRanking from '@/pages/ZoneRanking';
-import Satellite from './pages/Satellite';
-import Farms from './pages/Farms';
-import Uploads from './pages/Uploads';
 import Water from './pages/Water';
 import Phenology from './pages/Phenology';
 import './index.css';
@@ -22,16 +18,12 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/today" element={<Today />} />
-            <Route path="/map" element={<MapPage />} />
-            <Route path="/checklist" element={<Checklist />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/blocks" element={<Blocks />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/voice" element={<Voice />} />
-            <Route path="/satellite" element={<Satellite />} />
-            <Route path="/zones" element={<ZoneRanking />} />
-            <Route path="/farms" element={<Farms />} />
             <Route path="/water" element={<Water />} />
             <Route path="/phenology" element={<Phenology />} />
-            <Route path="/uploads" element={<Uploads />} />
           </Route>
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>

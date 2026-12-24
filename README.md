@@ -2,24 +2,20 @@
 
 This public repository has two parts.
 
-1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. A "DEMO · fake data" label stays at the top of every screen (English or Portuguese, from the language switch), and copied reports carry it in their first line. The demo always plays the same invented day in the irrigation season, 30 June 2027 (`DEMO_DAY` in `app/src/lib/dates.ts`). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing.
+1. **Public mock demo (this repo).** A phone-first farm daily app built only with fake data. Names, numbers, block shapes, photos, dates and lab values are invented. A "DEMO · fake data" label stays at the top of every screen (English or Portuguese, from the language switch), and copied reports carry it in their first line. The demo always plays the same invented day in the irrigation season, 30 June 2027 (`DEMO_DAY` in `app/src/lib/dates.ts`). Every English text has a Portuguese entry in `app/src/i18nDict.ts`; `app/src/i18n.test.ts` fails if one is missing or left over.
 2. **Real product (research-gated).** Real farm data is not in this repo. It waits for the research phase and an authorised, private place to live.
 
 ## Screens (demo)
 
 | Screen | What it shows | Source of the demo values |
 |---|---|---|
-| Today | One day, three views. Worker: own tasks to tick off. Coordinator: places to check first, which can be given to a worker, team progress and messages. Owner: water against plan, the latest weekly report, goals and green cover | Seed data; the check-first list is computed from the water, probe and cover values |
-| Water | Planned against applied water per irrigation system: four weeks, season so far, and the author's note. Systems 15% or more off plan are marked (a demo rule) | Invented values, laid out like the team's water report |
-| Map | Invented block shapes on a public OpenStreetMap basemap, coloured by green cover | Seed data |
-| Checklist | Daily checklist per person; coordinators delegate tasks; photo per task | Entered in the app |
-| Reports | Who reports to whom; the coordinator's evening update (each line can become a Monday goal); weekly report form with the team's seven sections, sent to the owner; Friday report text, including last week's water, which includes the week's evening updates; Monday goals with a weekly completion chart | Computed from app data and invented demo text |
-| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. A worker can send the note to the coordinator's inbox. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
-| Satellite | Green cover per block, one snapshot every 5 days, change flag at 20 points or more (says where, not why) | Canned demo values |
-| Farms | Farms and blocks; add a block | Seed data plus entries |
-| Uploads | Photo, caption and block tag for worker uploads | Entered in the app |
-| Zone ranking | Weekly within-orchard nitrogen ranking in thirds, no-data zones, next steps, water stress not built yet | Invented zone values |
-| Phenology | Bloom week by week per block and variety on the team's A to H scale: most common stage, most behind to most advanced, open flowers | Invented values, laid out like the team's phenology summary |
+| Today | One day, three views. Worker: a question when a water system was off plan ("do you know why?"), own tasks, urgent notes. Coordinator: places to check first (silent meters, crop stages, water, green cover), each given to a worker or turned into a question, plus the evening update. Owner: decisions the team waits for, four numbers, the latest report | Seed data; the check-first list and the numbers are computed from it |
+| Work | Long jobs (short, medium, long term) with % done, who does them and what they wait for. No progress for 14 days marks a job as stuck. Second tab: today's tasks per person | Seed data plus entries |
+| Voice | Speak or type a note (browser speech input, English or Portuguese, follows the app language). Each sentence becomes a proposed goal or task with a due date. A worker can send the note to the coordinator. Nothing changes until a person approves | Rule-based parser, dates by chrono-node, not AI |
+| Water and fertilizer | Planned against applied water per irrigation system, weeks off plan in a row, the reason and whether missing water will be made up, nitrogen so far, and which meters and probes still report. Systems 15% or more off plan are marked (a demo rule) | Invented values, laid out like the team's water report |
+| Report | The weekly report writes itself from the water, jobs, tasks and evening updates, in English or Portuguese; send to the owner (stays on the device), copy or print. Second tab: Monday goals | Computed from app data |
+| Bloom and hull split | Hull split per block with the two moments that matter (1% split, 100% split), bloom week by week on the A to H scale, weeks when varieties flowered together, and reminders tied to a stage | Invented values. Moments follow the public SARDI / University of California fact sheet "Assessing Phenology in Almonds" (2018); the team's agronomist decides what to do |
+| Blocks from above | Map of invented block shapes and green cover per block from the last five images, marked when it moves 20 points or more (says where, not why) | Canned demo values on a public OpenStreetMap basemap |
 
 ## Rules
 
@@ -35,7 +31,7 @@ cd app
 npm ci --legacy-peer-deps
 npm run dev          # local preview
 npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
-node --test src/lib/analysis.test.ts src/lib/voice.test.ts src/lib/ranking.test.ts src/lib/checkFirst.test.ts src/i18n.test.ts   # unit tests
+node --test 'src/**/*.test.ts'   # unit tests
 ```
 
 The app installs to the home screen as a PWA. Once the app shell is cached, the demo works offline. Map tiles need a connection.
@@ -44,7 +40,7 @@ The app installs to the home screen as a PWA. Once the app shell is cached, the 
 
 | Part | Project | Licence |
 |---|---|---|
-| Interface components (`src/components/ui`) | shadcn/ui, copied from `apps/v4/registry/new-york-v4/ui` | MIT |
+| Interface components (`src/components/ui`) | shadcn/ui, copied from `apps/v4/registry/new-york-v4/ui`; the owner's number cards follow its `dashboard-01` block | MIT |
 | Styling | Tailwind CSS v4, theme variables from shadcn `globals.css` | MIT |
 | Accessible primitives | Radix UI (`radix-ui`) | MIT |
 | Charts | Recharts (through the shadcn chart component) | MIT |
