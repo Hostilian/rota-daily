@@ -1,10 +1,12 @@
 // The demo always plays the same invented day, in the irrigation season, so water, cover and tasks fit together
 // whenever someone opens it. The clock starts at 14:30 and runs on, so the morning's entries are always in the past.
+// It stops just before midnight: a page left open overnight still shows the same day.
 export const DEMO_DAY = '2027-06-30';
 const OPENED = Date.now();
 
 export function demoNow(): Date {
-  return new Date(new Date(`${DEMO_DAY}T14:30:00`).getTime() + Date.now() - OPENED);
+  const running = new Date(`${DEMO_DAY}T14:30:00`).getTime() + Date.now() - OPENED;
+  return new Date(Math.min(running, new Date(`${DEMO_DAY}T23:59:00`).getTime()));
 }
 
 export const atTime = (clock: string): string => new Date(`${DEMO_DAY}T${clock}:00`).toISOString();

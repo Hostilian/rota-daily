@@ -22,6 +22,7 @@ export type Block = {
 export type Task = {
   id: string;
   text: string;
+  vars?: Line['vars']; // for a task the app worded itself, so it reads in both languages
   ownerId: string;
   blockId: string | null;
   date: string; // YYYY-MM-DD
@@ -94,12 +95,13 @@ export type Action =
   | { type: 'task/toggle'; id: string }
   | { type: 'task/photo'; id: string; photoId: string }
   | { type: 'alert/add'; alert: Alert }
-  | { type: 'alert/ack'; id: string }
+  | { type: 'alert/ack'; id: string; task: Task | null }
   | { type: 'goal/add'; goal: Goal }
   | { type: 'goal/toggle'; id: string }
   | { type: 'work/add'; work: Work }
   | { type: 'work/progress'; id: string; pct: number; date: string }
-  | { type: 'work/waiting'; id: string; waitingFor: string | null; date: string }
+  | { type: 'work/goOn'; id: string; date: string }
+  | { type: 'work/decide'; id: string; waitingFor: string | null; date: string; message: InboxMessage }
   | { type: 'gap/ask'; key: string; personId: string }
   | { type: 'gap/answer'; key: string; answer: GapAnswer }
   | { type: 'report/send'; report: WeeklyReport }

@@ -3,6 +3,9 @@
 import * as chrono from 'chrono-node';
 import { ptDictionary } from '../i18nDict.ts';
 import type { State } from '../types';
+import { isoToday } from './dates.ts';
+import { isMeterPossible } from './machines.ts';
+import { lineText, taskLine, type Line } from './weeklyReport.ts';
 import { isOpen } from './works.ts';
 import { afterEu, verbForm, type VerbForm } from './verbs.ts';
 import { GAP_REASONS, gapPct, isUnexplained, lastWeek, type WaterSystem } from './water.ts';
@@ -34,6 +37,9 @@ export type SpokenLine = {
 const norm = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '');
 const words = (s: string): string[] => norm(s).match(/[\p{L}\d]+(?:-\p{L}+)*/gu) ?? [];
 const both = (english: string): string[] => [english, ptDictionary[english as keyof typeof ptDictionary] ?? english];
+// A line as it reads in English and in Portuguese.
+const inBoth = (line: Line): string[] => [{}, ptDictionary as Record<string, string>].map(dict =>
+  lineText(line, (key, vars = {}) => (dict[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name]))));
 const says = (sentence: string, name: string): boolean => ` ${words(sentence).join(' ')} `.includes(` ${words(name).join(' ')} `);
 const saysEither = (sentence: string, english: string): boolean => both(english).some(name => says(sentence, name));
 
@@ -210,7 +216,7 @@ function factIn(sentence: string, state: State, systems: WaterSystem[]): Fact | 
 
   const pct = s.match(/(\d+) ?(%|percent|por cento)/);
   if (pct && Number(pct[1]) <= 100) {
-    const work = best(state.works.filter(isOpen), w => w.text, sentence);
+    const work = best(state.works.filter(isOpen), w => both(w.text), sentence);
     if (work) return { type: 'work', workId: work.id, pct: Number(pct[1]) };
   }
 
@@ -225,11 +231,11 @@ function factIn(sentence: string, state: State, systems: WaterSystem[]): Fact | 
 }
 
 // The listed job that shares most words with what was said: at least half of its words, one of them not the verb.
-function best<T>(jobs: T[], text: (job: T) => string, sentence: string): T | undefined {
+function best<T>(jobs: T[], texts: (job: T) => string[], sentence: string): T | undefined {
   const token = (w: string) => (verbForm(w) ? `v${verbForm(w)!.verb}` : w.slice(0, 5));
   const tokens = (s: string) => [...new Set(words(s).filter(w => w.length > 3 || verbForm(w)).map(token))];
   const said = new Set(tokens(sentence));
-  const score = (job: T) => Math.max(...both(text(job)).map(s => {
+  const score = (job: T) => Math.max(...texts(job).map(s => {
     const shared = tokens(s).filter(w => said.has(w));
     return shared.some(w => !/^v\d/.test(w)) ? shared.length / tokens(s).length : 0;
   }));
@@ -239,7 +245,7 @@ function best<T>(jobs: T[], text: (job: T) => string, sentence: string): T | und
 
 // The open task of this person that a "done" line ticks off, if there is one.
 export const taskDone = (state: State, line: SpokenLine): State['tasks'][number] | undefined =>
-  best(state.tasks.filter(x => !x.done && x.ownerId === line.personId && (!line.blockId || !x.blockId || x.blockId === line.blockId)), x => x.text, line.text);
+  best(state.tasks.filter(x => !x.done && x.ownerId === line.personId && (!line.blockId || !x.blockId || x.blockId === line.blockId)), x => inBoth(taskLine(x)), line.text);
 
 function kindOf(sentence: string, people: State['people'], isWorker: boolean): TextKind {
   const who = person(sentence, people);
@@ -293,7 +299,7 @@ export function missing(line: SpokenLine, state: State): Missing | null {
   if (line.kind === 'task' && !line.personId) return 'person';
   if (line.fact?.type === 'water' && line.fact.less && line.fact.makeUp === null) return 'makeUp';
   const { fact } = line;
-  if (fact?.type === 'fill' && fact.hours <= state.machines.find(m => m.id === fact.machineId)!.hours) return 'meter';
+  if (fact?.type === 'fill' && !isMeterPossible(state.machines.find(m => m.id === fact.machineId)!, state.fills, isoToday(), fact.hours)) return 'meter';
   return null;
 }
 

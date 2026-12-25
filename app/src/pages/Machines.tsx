@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLang } from '@/i18n';
 import { formatDay, isoToday } from '@/lib/dates';
-import { fillUp, hoursLeft, isRepairOpen, isServiceLate, isServiceSoon, isUnbooked, REPAIR_STAGES, type Machine, type Repair } from '@/lib/machines';
+import { fillUp, hoursLeft, isMeterPossible, isRepairOpen, isServiceLate, isServiceSoon, isUnbooked, REPAIR_STAGES, type Machine, type Repair } from '@/lib/machines';
 import { useStore } from '@/storeContext';
 
 // Two lists the team keeps on paper and in several sheets: when each machine needs its service, and which repairs are still open.
@@ -94,7 +94,8 @@ function MachineCard({ machine }: { machine: Machine }) {
   const left = hoursLeft(machine);
   const late = isServiceLate(machine);
   const fills = state.fills.filter(f => f.machineId === machine.id);
-  const valid = Number(litres) > 0 && Number(hours) > machine.hours;
+  const possible = isMeterPossible(machine, state.fills, isoToday(), Number(hours));
+  const valid = Number(litres) > 0 && possible;
   const save = () => {
     dispatch({
       type: 'machine/fill',
@@ -115,12 +116,12 @@ function MachineCard({ machine }: { machine: Machine }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-2xl font-semibold tracking-tight">{late ? t('Service is {hours} hours late', { hours: -left }) : t('Service in {hours} hours', { hours: left })}</p>
-        {fills[0] && <p className="text-sm text-muted-foreground">{t('Last fill {date}: {litres} L, {perHour} L per hour', { date: formatDay(fills[0].date, locale), litres: fills[0].litres, perHour: fills[0].perHour.toLocaleString(locale) })}</p>}
+        <p className="text-sm text-muted-foreground">{t('Last fill {date}: {litres} L, {perHour} L per hour', { date: formatDay(fills[0].date, locale), litres: fills[0].litres, perHour: fills[0].perHour.toLocaleString(locale) })}</p>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5"><Label htmlFor={`l-${machine.id}`}>{t('Litres')}</Label><Input id={`l-${machine.id}`} type="number" inputMode="decimal" min={0} className="h-11" value={litres} onChange={e => setLitres(e.target.value)} /></div>
           <div className="flex flex-col gap-1.5"><Label htmlFor={`h-${machine.id}`}>{t('Hour meter')}</Label><Input id={`h-${machine.id}`} type="number" inputMode="numeric" min={machine.hours} className="h-11" value={hours} onChange={e => setHours(e.target.value)} /></div>
         </div>
-        {hours !== '' && Number(hours) <= machine.hours && <p className="text-sm text-red-800">{t('The meter was already at {hours}. Please read it again.', { hours: machine.hours.toLocaleString(locale) })}</p>}
+        {hours !== '' && !possible && <p className="text-sm text-red-800">{t('The meter was at {hours} on {date}. Please read it again.', { hours: machine.hours.toLocaleString(locale), date: formatDay(fills[0].date, locale) })}</p>}
         <div className="flex flex-wrap gap-2">
           <Button className="h-11" disabled={!valid} onClick={save}><Fuel /> {t('Save the fill')}</Button>
           {(late || isServiceSoon(machine)) && <Button variant="outline" className="h-11" onClick={() => dispatch({ type: 'machine/serviced', id: machine.id })}><Wrench /> {t('Service done')}</Button>}

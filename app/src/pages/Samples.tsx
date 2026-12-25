@@ -43,7 +43,7 @@ function SampleCard({ sample }: { sample: Sample }) {
         <CardTitle>{t(sample.place)}: {t(sample.kind)}</CardTitle>
         <CardDescription>
           {sample.stage === 0
-            ? t('Walk to {points} points and mix them into {bags} bag(s)', { points: sample.points, bags: sample.bags.length })
+            ? t('Points to walk to: {points}. Bags to fill: {bags}', { points: sample.points, bags: sample.bags.length })
             : t('Bag {numbers} · since {date}', { numbers: sample.bags.join(', '), date: formatDay(sample.movedOn, locale) })}
         </CardDescription>
         {!done && sample.stage > 0 && <CardAction><Badge variant="outline" className={waiting ? 'border-amber-400 text-amber-900' : ''}>{t('{days} days', { days })}</Badge></CardAction>}
@@ -129,7 +129,7 @@ function Decide({ sample }: { sample: Sample }) {
     : `${amount.toLocaleString(locale)} kg`;
   const valid = product.trim() !== '' && Number(perHa) > 0;
   const makeJob = () => {
-    const decision = `${product.trim()}, ${t(sample.place)}: ${sum}`;
+    const decision = `${product.trim()}, ${sample.place}: ${amount} ${unit}`; // the same in both languages
     dispatch({
       type: 'sample/decide', id: sample.id, decision,
       work: { id: crypto.randomUUID(), text: decision, term: 'Medium term', who: 'Team', pct: 0, movedOn: isoToday(), waitingFor: null, ownerDecides: false },

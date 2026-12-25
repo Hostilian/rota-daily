@@ -17,6 +17,12 @@ export const isServiceSoon = (m: Machine): boolean => !isServiceLate(m) && hours
 export const isRepairOpen = (r: Repair): boolean => r.stage < REPAIR_STAGES.length - 1;
 export const isUnbooked = (r: Repair, today: string): boolean => r.stage === 0 && daysBetween(r.reportedOn, today) >= UNBOOKED_DAYS;
 
+// A meter cannot run faster than the clock: at most 24 hours for each day since the last fill.
+export function isMeterPossible(m: Machine, fills: Fill[], today: string, hours: number): boolean {
+  const last = fills.find(f => f.machineId === m.id)!;
+  return hours > m.hours && hours <= m.hours + 24 * (daysBetween(last.date, today) + 1);
+}
+
 export function fillUp(m: Machine, litres: number, hours: number): number {
   if (!(litres > 0) || !(hours > m.hours)) throw new Error(`The meter must be above ${m.hours}`);
   return Math.round((litres / (hours - m.hours)) * 10) / 10;

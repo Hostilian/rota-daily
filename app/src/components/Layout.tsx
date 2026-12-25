@@ -16,6 +16,7 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import UndoBar from '@/components/UndoBar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLang, useLang, type Lang } from '@/i18n';
@@ -124,6 +125,7 @@ export default function Layout() {
       </Sidebar>
       <SidebarInset>
         <Outlet />
+        <UndoBar />
         <nav aria-label={t('Main screens')} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
           {daily.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-1 text-xs ${isActive ? 'font-semibold text-emerald-800' : 'text-muted-foreground'}`}>

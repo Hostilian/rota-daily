@@ -1,7 +1,8 @@
 import { createContext, useContext, type Dispatch } from 'react';
-import type { Action, State } from './types';
+import type { SessionAction } from './lib/undo';
+import type { State } from './types';
 
-export const StoreContext = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
+export const StoreContext = createContext<{ state: State; canUndo: boolean; dispatch: Dispatch<SessionAction> } | null>(null);
 
 export function useStore() {
   const ctx = useContext(StoreContext);

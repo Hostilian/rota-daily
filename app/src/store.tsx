@@ -1,17 +1,17 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { seedState } from './data';
-import { withLog } from './lib/log';
+import { session } from './lib/undo';
 import { StoreContext } from './storeContext';
 import type { State } from './types';
 
 const KEY = 'rota-daily-demo-v10';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(withLog, undefined, load);
+  const [{ state, before }, dispatch] = useReducer(session, undefined, () => ({ state: load(), before: [] }));
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state));
   }, [state]);
-  return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ state, canUndo: before.length > 0, dispatch }}>{children}</StoreContext.Provider>;
 }
 
 function load(): State {

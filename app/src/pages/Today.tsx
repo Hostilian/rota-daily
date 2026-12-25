@@ -18,6 +18,7 @@ import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/report
 import { gapKey, isUnexplained, lastWeek } from '@/lib/water';
 import { lineText } from '@/lib/weeklyReport';
 import { isOpen } from '@/lib/works';
+import type { Alert } from '@/types';
 
 // One day, three views: a worker sees tasks, the coordinator sees the team, the owner sees the week.
 export default function Today() {
@@ -30,6 +31,7 @@ export default function Today() {
   const askedMe = demoWater.systems.filter(s => isUnexplained(s, state.gapAnswers) && state.gapAsked[gapKey(s, lastWeek(s))] === me.id);
   const decisions = state.works.filter(w => isOpen(w) && w.ownerDecides).length;
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
+  const popup = openUrgent.find(a => a.authorId !== me.id); // nobody needs a pop-up for their own alert
   const todays = state.tasks.filter(task => task.date === today);
   const mineOpen = todays.filter(task => task.ownerId === me.id && !task.done).length;
   const teamDone = todays.filter(task => task.done).length;
@@ -41,9 +43,15 @@ export default function Today() {
   }[me.role];
   const detail = {
     worker: t('Tick them off here, or speak a note to the coordinator.'),
-    coordinator: t('Team: {done} of {total} tasks done · {urgent} urgent alert(s) open', { done: teamDone, total: todays.length, urgent: openUrgent.length }),
+    coordinator: t('Team: {done} of {total} tasks done · urgent alerts open: {urgent}', { done: teamDone, total: todays.length, urgent: openUrgent.length }),
     owner: t('{places} places to check · team: {done} of {total} tasks done today', { places: items.length, done: teamDone, total: todays.length }),
   }[me.role];
+
+  const answerAlert = (alert: Alert, ownerId: string | null) => {
+    const blockId = state.blocks.find(b => alert.text.includes(b.name))?.id ?? null;
+    const task = ownerId && { id: `alert-${alert.id}`, text: alert.text, ownerId, blockId, date: today, done: false, photoIds: [] };
+    dispatch({ type: 'alert/ack', id: alert.id, task: task || null });
+  };
 
   const readAloud = () => {
     const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), t('Example data')].join('. ');
@@ -105,6 +113,7 @@ export default function Today() {
             <CheckFirstCard items={items} />
           </div>
           <div className="flex flex-col gap-6">
+            <MyTasksCard />
             <TeamCard />
             <EveningCard />
             <UrgentCard />
@@ -121,14 +130,15 @@ export default function Today() {
         </div>
       )}
 
-      <Dialog open={me.role === 'coordinator' && openUrgent.length > 0}>
+      <Dialog open={me.role === 'coordinator' && popup !== undefined}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t('Urgent alert')}</DialogTitle>
-            <DialogDescription>{openUrgent[0] ? t(openUrgent[0].text) : ''}</DialogDescription>
+            <DialogDescription>{popup && t(popup.text)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={() => openUrgent[0] && dispatch({ type: 'alert/ack', id: openUrgent[0].id })}>{t('Acknowledge')}</Button>
+            <Button variant="outline" className="h-11" onClick={() => answerAlert(popup!, null)}>{t('Acknowledge')}</Button>
+            {state.people.filter(p => p.role === 'worker').map(p => <Button key={p.id} className="h-11" onClick={() => answerAlert(popup!, p.id)}>{t('Give to {name}', { name: t(p.name) })}</Button>)}
           </DialogFooter>
         </DialogContent>
       </Dialog>
