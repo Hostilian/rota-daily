@@ -21,7 +21,7 @@ import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
 import { demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { isSprayed } from '@/lib/spray';
 import { gapKey, lastWeek } from '@/lib/water';
-import { lineText } from '@/lib/weeklyReport';
+import { lineText, taskLine } from '@/lib/weeklyReport';
 import { isOpen } from '@/lib/works';
 import { savePhoto } from '@/photos';
 import type { Work } from '@/lib/works';
@@ -50,9 +50,8 @@ export function CheckFirstCard({ items }: { items: CheckItem[] }) {
   const personName = (id: string) => t(state.people.find(p => p.id === id)!.name);
 
   const give = (item: CheckItem, ownerId: string) => {
-    const text = `${t(item.place)}: ${lineText({ key: item.reason, vars: item.vars }, t)}`;
     const blockId = state.blocks.find(b => b.name === item.place)?.id ?? null;
-    dispatch({ type: 'task/add', task: { id: `check-${item.id}`, text, ownerId, blockId, date: isoToday(), done: false, photoIds: [] } });
+    dispatch({ type: 'task/add', task: { id: `check-${item.id}`, text: '{block}: {what}', vars: { block: item.place, what: { key: item.reason, vars: item.vars } }, ownerId, blockId, date: isoToday(), done: false, photoIds: [] } });
   };
 
   return (
@@ -150,7 +149,7 @@ export function MyTasksCard() {
               <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded-lg py-1">
                 <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6" />
                 <span className="flex flex-col">
-                  <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(task.text)}</span>
+                  <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{lineText(taskLine(task), t)}</span>
                   <span className="text-xs text-muted-foreground">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')}</span>
                 </span>
               </label>
@@ -236,7 +235,7 @@ export function InboxCard() {
   const messages = state.inbox.filter(m => m.authorId !== state.me);
   const personName = (id: string) => t(state.people.find(p => p.id === id)!.name);
   const give = (l: ReportLine, ownerId: string) =>
-    dispatch({ type: 'task/add', task: { id: `said-${l.id}`, text: lineText(l.line, t), ownerId, blockId: l.blockId, date: isoToday(), done: false, photoIds: [] } });
+    dispatch({ type: 'task/add', task: { id: `said-${l.id}`, text: l.line.key, vars: l.line.vars, ownerId, blockId: l.blockId, date: isoToday(), done: false, photoIds: [] } });
   return (
     <Card>
       <CardHeader>
@@ -303,7 +302,7 @@ export function UrgentCard() {
         {open.map(a => (
           <div key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 p-3">
             <p className="text-sm">{t(a.text)}</p>
-            {canAck && <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'alert/ack', id: a.id })}>{t('Acknowledge')}</Button>}
+            {canAck && <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'alert/ack', id: a.id, task: null })}>{t('Acknowledge')}</Button>}
           </div>
         ))}
         <div className="flex gap-2">
@@ -328,7 +327,7 @@ export function GoalsCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <Progress value={state.goals.length ? (done / state.goals.length) * 100 : 0} className="h-2" />
-        {state.goals.slice(0, 4).map(g => (
+        {state.goals.map(g => (
           <div key={g.id} className="flex items-start justify-between gap-3 text-sm">
             <span className={g.done ? 'text-muted-foreground line-through' : ''}>{t(g.text)}</span>
             <span className="shrink-0 text-xs text-muted-foreground">{t('due {date}', { date: formatDay(g.due, locale) })}</span>
@@ -428,7 +427,15 @@ export function DecisionsCard() {
   const { t } = useLang();
   const { state, dispatch } = useStore();
   const waiting = state.works.filter(w => isOpen(w) && w.ownerDecides);
-  const decide = (w: Work, yes: boolean) => dispatch({ type: 'work/waiting', id: w.id, waitingFor: yes ? null : 'The owner said no', date: isoToday() });
+  // The answer also lands in the coordinator's reports, so nobody has to look for it.
+  const decide = (w: Work, yes: boolean) => {
+    const waitingFor = yes ? null : 'The owner said no';
+    const line = { key: '{work}: {waiting}', vars: { work: w.text, waiting: yes ? 'The owner said yes' : 'The owner said no' } };
+    dispatch({
+      type: 'work/decide', id: w.id, waitingFor, date: isoToday(),
+      message: { id: crypto.randomUUID(), authorId: state.me, createdAt: demoNow().toISOString(), read: false, lines: [{ id: crypto.randomUUID(), kind: 'fact', blockId: null, personId: null, line }] },
+    });
+  };
   return (
     <Card>
       <CardHeader>

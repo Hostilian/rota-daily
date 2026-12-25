@@ -5,7 +5,7 @@ import { demoNow } from './dates.ts';
 import { demoWater } from './reportTemplates.ts';
 import { REPAIR_STAGES } from './machines.ts';
 import { SAMPLE_STAGES } from './samples.ts';
-import type { Line } from './weeklyReport.ts';
+import { taskLine, type Line } from './weeklyReport.ts';
 
 export function logLine(state: State, action: Action): Line | null {
   const person = (id: string) => state.people.find(p => p.id === id)!.name;
@@ -13,7 +13,7 @@ export function logLine(state: State, action: Action): Line | null {
   switch (action.type) {
     case 'task/add':
       if (action.task.done) return doneLine(state, action.task);
-      return { key: 'New task for {name}: {task}', vars: { name: person(action.task.ownerId), task: action.task.text } };
+      return { key: 'New task for {name}: {task}', vars: { name: person(action.task.ownerId), task: taskLine(action.task) } };
     case 'task/toggle': {
       const task = state.tasks.find(x => x.id === action.id)!;
       if (task.done) return null; // an undone tick is a correction, not an event
@@ -21,6 +21,8 @@ export function logLine(state: State, action: Action): Line | null {
     }
     case 'alert/add':
       return { key: 'Urgent: {text}', vars: { text: action.alert.text } };
+    case 'alert/ack':
+      return action.task ? logLine(state, { type: 'task/add', task: action.task }) : { key: 'Urgent alert seen: {text}', vars: { text: state.alerts.find(a => a.id === action.id)!.text } };
     case 'inbox/add': {
       // The other lines of a report change a list, and that change already wrote its own line.
       const words = action.message.lines.filter(l => l.kind === 'note' || l.kind === 'need').map(l => l.line.key);
@@ -34,10 +36,10 @@ export function logLine(state: State, action: Action): Line | null {
       return { key: 'Water at {place}: {reason}', vars: { place: placeOf(action.key), reason: action.answer.reason } };
     case 'work/progress':
       return { key: '{work}: {pct}% done', vars: { work: work(action.id), pct: action.pct } };
-    case 'work/waiting':
-      return action.waitingFor
-        ? { key: '{work}: {waiting}', vars: { work: work(action.id), waiting: action.waitingFor } }
-        : { key: '{work} can go on', vars: { work: work(action.id) } };
+    case 'work/goOn':
+      return { key: '{work} can go on', vars: { work: work(action.id) } };
+    case 'work/decide':
+      return action.message.lines[0].line;
     case 'report/send':
       return { key: 'Weekly report sent' };
     case 'evening/add':
@@ -71,8 +73,8 @@ export function logLine(state: State, action: Action): Line | null {
 
 const doneLine = (state: State, task: Task): Line =>
   task.blockId
-    ? { key: 'Done: {task}, {place}', vars: { task: task.text, place: state.blocks.find(b => b.id === task.blockId)!.name } }
-    : { key: 'Done: {task}', vars: { task: task.text } };
+    ? { key: 'Done: {task}, {place}', vars: { task: taskLine(task), place: state.blocks.find(b => b.id === task.blockId)!.name } }
+    : { key: 'Done: {task}', vars: { task: taskLine(task) } };
 const machine = (state: State, id: string): string => state.machines.find(m => m.id === id)!.name;
 const placeOf = (key: string): string => demoWater.systems.find(s => key.startsWith(`${s.id}|`))!.name;
 

@@ -1,6 +1,6 @@
 // Writes the weekly report from what the team already recorded, in the sections the team already uses.
 // Each line keeps its English key and values, so the same report can be read in English or Portuguese.
-import type { State } from '../types';
+import type { State, Task } from '../types';
 import { coverChange, isChanging } from './analysis.ts';
 import { isoToday } from './dates.ts';
 import { isLowBattery, isSilent, type Device } from './devices.ts';
@@ -11,13 +11,15 @@ import { isUseOff, needed, shortages, useGapPct, type Recipe } from './spray.ts'
 import { gapKey, gapPct, MAKE_UP_TEXT, isOffPlan, lastWeek, type WaterSystem } from './water.ts';
 import { isOpen, isStuck, STUCK_DAYS, TERMS } from './works.ts';
 
-export type Line = { key: string; vars?: Record<string, string | number> };
+export type Line = { key: string; vars?: Record<string, string | number | Line> };
 export type Section = { title: string; lines: Line[] };
 export type Translate = (english: string, vars?: Record<string, string | number>) => string;
 
 // Names inside a line (blocks, people, systems) are translated too.
 export const lineText = (line: Line, t: Translate): string =>
-  t(line.key, Object.fromEntries(Object.entries(line.vars ?? {}).map(([k, v]) => [k, typeof v === 'string' ? t(v) : v])));
+  t(line.key, Object.fromEntries(Object.entries(line.vars ?? {}).map(([k, v]) => [k, typeof v === 'string' ? t(v) : typeof v === 'object' ? lineText(v, t) : v])));
+
+export const taskLine = (task: Task): Line => ({ key: task.text, vars: task.vars });
 
 export function reportText(heading: string, sections: Section[], t: Translate): string {
   return [heading, ...sections.flatMap(s => ['', t(s.title), ...(s.lines.length ? s.lines.map(l => `- ${lineText(l, t)}`) : [`- ${t('Nothing this week')}`])])].join('\n');
@@ -40,7 +42,7 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
   });
 
   const concerns: Line[] = [
-    ...state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged).map(a => ({ key: a.text })),
+    ...state.alerts.filter(a => a.level === 'urgent' && inWeek(isoToday(new Date(a.createdAt)))).map(a => ({ key: a.text })),
     ...splits.flatMap(h => {
       const moment = splitMoment(h);
       return moment ? [{ key: '{block}: {what}', vars: { block: h.block, what: SPLIT_MOMENT_TEXT[moment] } }] : [];
@@ -86,7 +88,7 @@ export function weeklySections(state: State, systems: WaterSystem[], devices: De
       lines: [
         ...state.works.filter(w => !isOpen(w) && inWeek(w.movedOn)).map(w => ({ key: w.text })),
         ...state.tasks.filter(task => task.done && inWeek(task.date)).map(task =>
-          task.blockId ? { key: '{task}, {block}', vars: { task: task.text, block: state.blocks.find(b => b.id === task.blockId)!.name } } : { key: task.text }),
+          task.blockId ? { key: '{task}, {block}', vars: { task: taskLine(task), block: state.blocks.find(b => b.id === task.blockId)!.name } } : taskLine(task)),
         ...state.goals.filter(g => g.done).map(g => ({ key: g.text })),
       ],
     },

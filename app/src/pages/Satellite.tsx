@@ -30,7 +30,7 @@ export default function Satellite() {
   const { state } = useStore();
   const number = (n: number) => n.toLocaleString(locale);
   const proof = [
-    { value: t('9 of 10'), text: t('change alerts were right') },
+    { value: t('9 of 10'), text: t('changes confirmed by a second satellite') },
     { value: t('18 of 20'), text: t('fields fell inside the range we gave') },
     { value: number(173), text: t('measuring towers on five continents checked plant growth') },
     { value: number(18983), text: t('soil samples across Europe checked soil pH') },
@@ -81,9 +81,9 @@ export default function Satellite() {
         <Topic
           title={t('What changed since last summer?')}
           about={t('Each field against the same months one year before')}
-          proof={<Dots filled={9} of={10} text={t('Of 10 changes it reports, about 9 are real. It finds 8 or 9 of every 10 real changes.')} />}
+          proof={<Dots filled={9} of={10} text={t('A second satellite confirmed 9 of 10 changes. The method found 8 or 9 of every 10 changes that satellite saw.')} />}
           note={t('It shows where to look, and your visit tells you why. For clear changes, in fields of 3 hectares or more.')}
-          details={t('Two satellite systems compared on 288 squares of public cropland: it found 85% of the changes (80 to 90%), and 90% of its reports were right (85 to 95%). A change counts from 0.10 on the greenness index (NDVI). Next comes a comparison with farm records.')}
+          details={t('Two satellite systems compared on 288 squares of public cropland: it found 85% of the changes (80 to 90%), and 90% of its reports were confirmed (85 to 95%). A change counts from 0.10 on the greenness index (NDVI). Next comes a comparison with farm records.')}
         >
           <ul className="flex flex-col divide-y">
             {state.blocks.map(b => {
@@ -103,7 +103,7 @@ export default function Satellite() {
           about={t('Read from how the orchard looks from above, without the planting date')}
           proof={<p>{t('In 11 orchards we compared it with the planting records, and the two agreed well.')}</p>}
           note={t('An early result. More orchards will tell us how many years it can be off.')}
-          details={t('11 orchards of one farm, 26 yearly values, each orchard left out while the method learned. Agreement 0.82 (1 is perfect, range 0.63 to 0.92).')}
+          details={t('11 orchards of one farm, 26 yearly values, each orchard left out while the method learned. Agreement 0.82 (1 is perfect).')}
         >
           <ul className="grid h-full grid-cols-4 content-center items-end gap-2">
             {state.blocks.map(b => (

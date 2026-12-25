@@ -16,7 +16,7 @@ export function reducer(state: State, action: Action): State {
     case 'alert/add':
       return { ...state, alerts: [action.alert, ...state.alerts] };
     case 'alert/ack':
-      return { ...state, alerts: state.alerts.map(a => (a.id === action.id ? { ...a, acknowledged: true } : a)) };
+      return { ...state, alerts: state.alerts.map(a => (a.id === action.id ? { ...a, acknowledged: true } : a)), tasks: action.task ? [...state.tasks, action.task] : state.tasks };
     case 'goal/add':
       return { ...state, goals: [...state.goals, action.goal] };
     case 'goal/toggle':
@@ -25,8 +25,14 @@ export function reducer(state: State, action: Action): State {
       return { ...state, works: [...state.works, action.work] };
     case 'work/progress':
       return { ...state, works: state.works.map(w => (w.id === action.id ? { ...w, pct: action.pct, movedOn: action.date } : w)) };
-    case 'work/waiting':
-      return { ...state, works: state.works.map(w => (w.id === action.id ? { ...w, waitingFor: action.waitingFor, ownerDecides: false, movedOn: action.date } : w)) };
+    case 'work/goOn':
+      return { ...state, works: state.works.map(w => (w.id === action.id ? { ...w, waitingFor: null, movedOn: action.date } : w)) };
+    case 'work/decide':
+      return {
+        ...state,
+        works: state.works.map(w => (w.id === action.id ? { ...w, waitingFor: action.waitingFor, ownerDecides: false, movedOn: action.date } : w)),
+        inbox: [action.message, ...state.inbox],
+      };
     case 'gap/ask':
       return { ...state, gapAsked: { ...state.gapAsked, [action.key]: action.personId } };
     case 'gap/answer':

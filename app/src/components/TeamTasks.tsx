@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { savePhoto } from '@/photos';
 import { formatDay, isoToday } from '@/lib/dates';
+import { lineText, taskLine } from '@/lib/weeklyReport';
 import type { Task } from '@/types';
 
 const NO_BLOCK = 'none';
@@ -72,7 +73,7 @@ export default function TeamTasks() {
             <label className="flex items-start gap-3">
               <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="mt-1" />
               <span className="flex flex-col">
-                <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{t(task.text)}</span>
+                <span className={task.done ? 'text-muted-foreground line-through' : 'font-medium'}>{lineText(taskLine(task), t)}</span>
                 <span className="text-sm text-muted-foreground">
                   {task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')}
                 </span>

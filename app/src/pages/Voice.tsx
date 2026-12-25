@@ -176,7 +176,7 @@ function LineCard({ line, label, change, remove }: { line: SpokenLine; label: st
             {[true, false].map(yes => <Button key={`${yes}`} variant="outline" className={chip(fact?.type === 'water' && fact.makeUp === yes)} onClick={() => fact?.type === 'water' && change({ fact: { ...fact, makeUp: yes } })}>{t(yes ? 'Yes' : 'No')}</Button>)}
           </div>
         ) : null}
-        {gap === 'meter' && <p className="text-sm font-medium text-amber-900">{t('{machine}: the meter was already at {hours}. Remove this line and say it again.', { machine: t(machine!.name), hours: machine!.hours.toLocaleString(locale) })}</p>}
+        {gap === 'meter' && <p className="text-sm font-medium text-amber-900">{t('{machine}: the meter was at {hours}. Remove this line and say it again.', { machine: t(machine!.name), hours: machine!.hours.toLocaleString(locale) })}</p>}
         <p className="text-sm text-muted-foreground">
           {[place, line.kind === 'task' || line.kind === 'goal' ? t('due {date}', { date: formatDay(line.due, locale) }) : null, ticks ? t('ticks off: {task}', { task: t(ticks.text) }) : null].filter(Boolean).join(' · ')}
         </p>

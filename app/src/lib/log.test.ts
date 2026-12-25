@@ -8,7 +8,7 @@ test('a tick writes one line for the owner, and undoing it writes none', () => {
   const state = { ...seedState(), me: 'wa' };
   const done = withLog(state, { type: 'task/toggle', id: 't4' });
   assert.equal(done.log.length, state.log.length + 1);
-  assert.deepEqual(done.log[0].line, { key: 'Done: {task}, {place}', vars: { task: 'Clean the filters', place: 'Ribeira' } });
+  assert.deepEqual(done.log[0].line, { key: 'Done: {task}, {place}', vars: { task: { key: 'Clean the filters', vars: undefined }, place: 'Ribeira' } });
   assert.equal(done.log[0].who, 'wa');
   assert.equal(withLog(done, { type: 'task/toggle', id: 't4' }).log.length, done.log.length);
 });

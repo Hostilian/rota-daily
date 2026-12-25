@@ -82,7 +82,7 @@ function Job({ work }: { work: WorkItem }) {
           <span className="flex items-center gap-2"><Hourglass className="size-4 shrink-0" /> {t('Waiting for: {what}', { what: t(work.waitingFor) })}</span>
           {work.ownerDecides
             ? <Badge variant="secondary">{t('On the owner’s screen')}</Badge>
-            : <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'work/waiting', id: work.id, waitingFor: null, date: today })}>{t('No longer waiting')}</Button>}
+            : <Button size="sm" variant="outline" onClick={() => dispatch({ type: 'work/goOn', id: work.id, date: today })}>{t('No longer waiting')}</Button>}
         </ItemFooter>
       )}
     </Item>

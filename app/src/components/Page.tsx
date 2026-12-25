@@ -23,7 +23,7 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           </Button>
         )}
         <div className="flex min-w-0 flex-col leading-tight">
-          <h1 className="truncate text-base font-semibold">{title}</h1>
+          <h1 className={`text-base font-semibold ${subtitle ? 'truncate' : 'line-clamp-2'}`}>{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
         <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>
