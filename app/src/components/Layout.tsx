@@ -36,8 +36,9 @@ const farm: Screen[] = [
   { to: '/samples', label: 'Soil and leaf samples', icon: FlaskConical },
   { to: '/phenology', label: 'Bloom and hull split', icon: Sprout },
   { to: '/blocks', label: 'Blocks from above', icon: MapIcon },
-  { to: '/outputs', label: 'Product outputs (demo)', icon: Satellite },
 ];
+// Research, kept apart from the daily work.
+const research: Screen[] = [{ to: '/satellite', label: 'Satellite and soil', icon: Satellite }];
 
 // shadcn/ui sidebar: a side bar on desktop. Phones get a tab bar, and the full menu as a sheet opened from the header.
 export default function Layout() {
@@ -66,7 +67,7 @@ export default function Layout() {
               <Warehouse className="size-4" />
             </div>
             <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-              <span className="font-semibold">Farm Daily</span>
+              <span className="font-semibold">Rota Unica</span>
               <span className="text-xs text-muted-foreground">Quinta do Exemplo</span>
             </div>
           </div>
@@ -82,6 +83,12 @@ export default function Layout() {
             <SidebarGroupLabel>{t('Farm')}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{farm.map(link)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>{t('Research')}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>{research.map(link)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>

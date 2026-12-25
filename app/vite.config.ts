@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Farm Daily (demo)',
-        short_name: 'Farm Daily',
+        name: 'Rota Unica (demo)',
+        short_name: 'Rota Unica',
         description: 'Public demo with fake data only.',
         theme_color: '#2e7d32',
         background_color: '#ffffff',
