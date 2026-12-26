@@ -27,9 +27,9 @@ jobs:
       - name: Install
         working-directory: app
         run: npm ci --legacy-peer-deps
-      - name: Build with Pages base path
+      - name: Build with relative paths
         working-directory: app
-        run: npx vite build --base=/rota-daily/
+        run: npx vite build --base=./
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
