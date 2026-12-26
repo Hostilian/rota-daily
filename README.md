@@ -33,7 +33,7 @@ This public repository has two parts.
 cd app
 npm ci --legacy-peer-deps
 npm run dev          # local preview
-npm run build        # type-check and production build (GitHub Pages uses --base=/rota-daily/)
+npm run build        # type-check and production build (GitHub Pages uses --base=./)
 node --test 'src/**/*.test.ts'   # unit tests
 ```
 
