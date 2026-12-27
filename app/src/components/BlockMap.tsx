@@ -35,7 +35,7 @@ export default function BlockMap() {
   return (
     <div>
       <div ref={mapEl} className="isolate h-72 w-full overflow-hidden rounded-xl border md:h-96" />
-      <p className="mt-2 text-xs text-muted-foreground">{t('Block shapes are invented. Green 60%+ · light green 50–59% · amber under 50%')}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t('Green 60%+ · light green 50–59% · amber under 50%')}</p>
     </div>
   );
 }
