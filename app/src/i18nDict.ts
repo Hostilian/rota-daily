@@ -240,7 +240,7 @@ export const ptDictionary: Record<string, string> = {
   'Ask the agronomist about the spray planned for this stage': 'Falar com o agrónomo sobre a pulverização prevista para este estado',
   'Ask why': 'Perguntar porquê a',
   'Asked {name} why': 'Perguntado a {name}',
-  'Block shapes are invented. Green 60%+ · light green 50–59% · amber under 50%': 'As formas dos blocos são inventadas. Verde 60%+ · verde-claro 50–59% · âmbar abaixo de 50%',
+  'Green 60%+ · light green 50–59% · amber under 50%': 'Verde 60%+ · verde-claro 50–59% · âmbar abaixo de 50%',
   'Blocks from above': 'Blocos vistos de cima',
   'Bloom and hull split': 'Floração e abertura da casca',
   'Broken pipe near Ribeira, water is running': 'Tubo partido junto à Ribeira, há água a correr',
