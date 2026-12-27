@@ -1,0 +1,9 @@
+# rotadaily.app is published by Netlify. hostilian.github.io/rota-daily is published by GitHub Actions.
+[build]
+  base = "app"
+  command = "npx vite build --base=./"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--legacy-peer-deps"
