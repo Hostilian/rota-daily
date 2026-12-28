@@ -120,9 +120,9 @@ export default function Satellite() {
         <Topic
           title={t('Can we tell if a treatment worked?')}
           about={t('How small a change a trial could show, from free satellite images')}
-          proof={<p>{t('On 15 orchards, plots picked from the image of the year before showed a 5.5% change that could be seen, against 18.5% for random plots. Placebo check only: no real treatment has been tested yet.')}</p>}
+          proof={<p>{t('On 15 orchards, plots picked from the image of the year before showed a 5.5% change that could be seen, against 18.5% for random plots. A placebo check. The first field trial is planned.')}</p>}
           note={t('A trial plan, not a result. It says how big a trial must be, not that a product works.')}
-          details={t('Placebo checks on 15 farm orchards, summers 2025 and 2026. The rule: a trial must see a change of 10% or less. Random plots: 18.5%. Plots picked from the image of the year before: 5.5%, with about 5% false alarms. Harvest trials: 16 pairs of whole rows found a 6.9% yield change in a pistachio orchard dataset, with 5.4% false alarms. Eight pairs missed the rule.')}
+          details={t('Placebo checks on 15 farm orchards, summers 2025 and 2026. The rule: a trial must see a change of 10% or less. Random plots: 18.5%. Plots picked from the image of the year before: 5.5%, with about 5% false alarms. Harvest trials: 16 pairs of whole rows found a 6.9% yield change in a pistachio orchard dataset, with 5.4% false alarms. Eight pairs missed the rule. Data: Sentinel-2 satellite images and the farm orchard outlines, 2025 and 2026. Harvest weights: a public pistachio dataset (Noble et al. 2018).')}
         >
           <p className="text-3xl font-semibold">5.5%</p>
           <p className="mb-5 text-muted-foreground">{t('smallest visible change with chosen plots, against 18.5% with random plots')}</p>
