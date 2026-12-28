@@ -172,8 +172,19 @@ export default function Satellite() {
           <p className="text-3xl font-semibold">0.69</p>
           <p className="mb-5 text-muted-foreground">{t('clay, correlation on unseen areas')}</p>
         </Topic>
+        <Topic
+          title={t('Does picking plots work in other crops?')}
+          about={t('Six crops on 150 California fields, from free satellite images')}
+          proof={<p>{t('Plots picked from the image of the year before showed a smallest visible change of 1.2 to 4.5%, against 3.8 to 8.0% for random plots. A placebo check on Sentinel-2 images.')}</p>}
+          note={t('Not a product effect. It shows how small a change can be seen in each crop.')}
+          details={t('Sixteen pairs of plots per field, 25 mature fields per crop: almond, walnut, pistachio, citrus, olive and vines. Rule: a change of 10% or less must be visible, with false alarms at 7% or less. Random plots: 3.8 to 8.0%. Picked plots: 1.2 to 4.5%. Data: Sentinel-2 satellite images for 2024 and 2025, and California crop mapping outlines.')}
+        >
+          <p className="text-3xl font-semibold">1.2 to 4.5%</p>
+          <p className="mb-5 text-muted-foreground">{t('smallest visible change with chosen plots, in six crops')}</p>
+        </Topic>
       </Group>
     </Page>
+
   );
 }
 
