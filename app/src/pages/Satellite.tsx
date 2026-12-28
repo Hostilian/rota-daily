@@ -161,6 +161,17 @@ export default function Satellite() {
           </Scale>
           <div className="mt-2 flex justify-between text-sm text-muted-foreground"><span>{t('Hardly growing')}</span><span>{t('Growing fast')}</span></div>
         </Topic>
+
+        <Topic
+          title={t('Clay and water stress: a lead, not a pass')}
+          about={t('Results between 0.65 and 0.8, below the pass mark of 0.8')}
+          proof={<p>{t('Clay in European topsoil: 0.69 on public soil samples the model never saw. Water stress from satellite: 0.72 on the main towers, but 0.59 on a second set of American towers.')}</p>}
+          note={t('Leads, not passes. Both are below the pass mark of 0.8, so they are not for sale.')}
+          details={t('Agreement (correlation, 1 is perfect) on areas the model had not seen. Clay: 0.69 on public European soil samples. Water stress: 0.72 on the main set of measuring towers, and 0.59 on a second set of American towers. The pass mark is 0.8.')}
+        >
+          <p className="text-3xl font-semibold">0.69</p>
+          <p className="mb-5 text-muted-foreground">{t('clay, correlation on unseen areas')}</p>
+        </Topic>
       </Group>
     </Page>
   );
