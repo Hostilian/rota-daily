@@ -2,7 +2,7 @@ import { Droplets, Snowflake, Sun } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
 
-// Alerts and a reading that passed their tests in rota-unica-rd (PR 1034, 1038, 1039, 1044). The alert text is example data; the test figures are research results from airport weather stations.
+// Alerts, watches and a reading that passed their tests in rota-unica-rd (PR 1034, 1038, 1039, 1044, 1046). A watch is a longer-lead call, not an alarm. The alert text is example data; the test figures are research results from airport weather stations.
 export default function FrostHeatCards() {
   const { t } = useLang();
   const alerts = [
@@ -39,7 +39,50 @@ export default function FrostHeatCards() {
       limit: t('Gives overall stress, not which valve is off. 2022 was weaker (r 0.66, five days).'),
     },
   ];
+  const watches = [
+    {
+      icon: Snowflake,
+      title: t('Frost watch, 5 days ahead'),
+      about: t('Example watch for next week, from the nearest weather station'),
+      action: t('Not an alarm yet. Check the frost plan and the spare pumps.'),
+      tested: t('Caught 87% of damaging frosts (-2 °C or colder) five days ahead. Tested on 22 new airports, 301 frosts. 77% of calls were at 0 °C or colder.'),
+      limit: t('Two winters only. Airports, not orchards.'),
+    },
+    {
+      icon: Sun,
+      title: t('Hot day watch, 5 days ahead'),
+      about: t('Example watch for later this week, from the nearest weather station'),
+      action: t('Not an alarm yet. Check the labour plan for the hot day.'),
+      tested: t('Caught 85% of hot days (35 °C) five days ahead. Tested on 46 airports, 3,301 hot days. 73% of calls were real.'),
+      limit: t('Watch only. Airports, not orchards.'),
+    },
+    {
+      icon: Sun,
+      title: t('Hot day watch, 7 days ahead'),
+      about: t('Example watch for next week, from the nearest weather station'),
+      action: t('Not an alarm yet. Keep the labour plan flexible.'),
+      tested: t('Caught 81% of hot days seven days ahead. Tested on 3,234 hot days. 66% of calls were real. Passed just above its rule.'),
+      limit: t('Watch only. The weakest of the three lead times.'),
+    },
+  ];
+  const card = (a: { icon: typeof Snowflake; title: string; about: string; action: string; tested: string; limit: string }) => (
+    <Card key={a.title}>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg"><a.icon className="size-5 text-sky-700" /> {a.title}</CardTitle>
+        <CardDescription>{a.about}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <p className="font-medium">{a.action}</p>
+        <div className="rounded-lg bg-sky-50 p-4 text-sm text-sky-950">
+          <h3 className="mb-1 font-semibold">{t('Tested')}</h3>
+          <p>{a.tested}</p>
+        </div>
+        <p className="text-sm text-muted-foreground">{a.limit}</p>
+      </CardContent>
+    </Card>
+  );
   return (
+    <>
     <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {alerts.map(a => (
         <Card key={a.title}>
@@ -58,5 +101,10 @@ export default function FrostHeatCards() {
         </Card>
       ))}
     </section>
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-semibold">{t('Watch: longer lead, not an alarm')}</h2>
+      <div className="grid gap-4 md:grid-cols-3">{watches.map(card)}</div>
+    </section>
+    </>
   );
 }
