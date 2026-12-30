@@ -5,6 +5,7 @@ import Page from '@/components/Page';
 import {
   CheckFirstCard, CoverCard, DecisionsCard, EveningCard, GoalsCard, InboxCard, LatestReportCard, MyTasksCard, SprayTodayCard, TeamCard, TodayLogCard, UrgentCard, WaterCard,
 } from '@/components/TodayCards';
+import FrostHeatCards from '@/components/FrostHeatCards';
 import OwnerNumbers from '@/components/OwnerNumbers';
 import WhyCard from '@/components/WhyCard';
 import { useLang } from '@/i18n';
@@ -94,6 +95,7 @@ export default function Today() {
         </div>
       </section>
 
+      <FrostHeatCards />
       {me.role === 'owner' && <OwnerNumbers />}
       {me.role === 'owner' && <TodayLogCard />}
       {me.role === 'worker' && (
