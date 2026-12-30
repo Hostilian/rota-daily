@@ -1,8 +1,8 @@
-import { Snowflake, Sun } from 'lucide-react';
+import { Droplets, Snowflake, Sun } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
 
-// Alerts that passed their tests in rota-unica-rd (PR 1038, 1039, 1044). The alert text is example data; the test figures are research results from airport weather stations.
+// Alerts and a reading that passed their tests in rota-unica-rd (PR 1034, 1038, 1039, 1044). The alert text is example data; the test figures are research results from airport weather stations.
 export default function FrostHeatCards() {
   const { t } = useLang();
   const alerts = [
@@ -30,9 +30,17 @@ export default function FrostHeatCards() {
       tested: t('Caught 89% of hot days three days ahead, using two free forecasts. Tested on 23 airports, 8,248 days. 79% of calls were right.'),
       limit: t('Proven for Iberia only so far. It did not hold in France, Italy and Greece.'),
     },
+    {
+      icon: Droplets,
+      title: t('Overall water stress from 3 valves'),
+      about: t('Example reading from the farm pressure chamber, almonds'),
+      action: t('Use it as the farm overall stress level, then walk the valves to find a blocked one.'),
+      tested: t('Any 3 of the 7 valves matched the other 4 within 0.78 bar (typical error), r 0.89. Tested on 2021 farm data, 19 days.'),
+      limit: t('Gives overall stress, not which valve is off. 2022 was weaker (r 0.66, five days).'),
+    },
   ];
   return (
-    <section className="grid gap-4 md:grid-cols-3">
+    <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {alerts.map(a => (
         <Card key={a.title}>
           <CardHeader>
