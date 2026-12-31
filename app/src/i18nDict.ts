@@ -74,7 +74,7 @@ export const ptDictionary: Record<string, string> = {
   'New weak spots this summer': 'Novos pontos fracos este verão',
   'Example from demo block 3, from the free satellite image': 'Exemplo do bloco de demonstração 3, a partir da imagem de satélite gratuita',
   'Walk the flagged squares first. Look for the cause on foot.': 'Percorrer primeiro os quadrados assinalados. Procurar a causa no terreno.',
-  'Caught 62% of new weak spots in California orchards with satellite, against 25% without (73 orchards). Caught 53% in Alentejo (91 orchards), against 19% without.': 'Detetou 62% dos novos pontos fracos em pomares da Califórnia com satélite, contra 25% sem satélite (73 pomares). Detetou 53% no Alentejo (91 pomares), contra 19% sem satélite.',
+  'Caught 66% of new weak spots in vineyards with satellite, against 25% without (93 fields, tracks masked).': 'Detetou 66% dos novos pontos fracos em vinhas com satélite, contra 25% sem satélite (93 talhões, caminhos mascarados).',
   'It shows where to look, not why. Dead trees, thin soil, a blocked pipe and disease look alike.': 'Mostra onde procurar, não porquê. Árvores mortas, solo fino, um tubo entupido e doença têm aspeto semelhante.',
   'Soil flags from satellite and climate': 'Alertas de solo a partir de satélite e clima',
   'Example flags for demo block 3, not a soil test': 'Exemplo de alertas para o bloco de demonstração 3, não é uma análise de solo',

@@ -23,7 +23,7 @@ export default function FieldFlags() {
           <p className="font-medium">{t('Walk the flagged squares first. Look for the cause on foot.')}</p>
           <div className="rounded-lg bg-sky-50 p-4 text-sm text-sky-950">
             <h3 className="mb-1 font-semibold">{t('Tested')}</h3>
-            <p>{t('Caught 62% of new weak spots in California orchards with satellite, against 25% without (73 orchards). Caught 53% in Alentejo (91 orchards), against 19% without.')}</p>
+            <p>{t('Caught 66% of new weak spots in vineyards with satellite, against 25% without (93 fields, tracks masked).')}</p>
           </div>
           <p className="text-sm text-muted-foreground">{t('It shows where to look, not why. Dead trees, thin soil, a blocked pipe and disease look alike.')}</p>
         </CardContent>
