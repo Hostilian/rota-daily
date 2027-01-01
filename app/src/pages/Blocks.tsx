@@ -87,7 +87,7 @@ function ExampleBlocks() {
         about={t('The 2% of each block most likely to have lost trees, from the free satellite image')}
         action={t('Walk these squares first when counting dead or missing trees.')}
         tested={t('In 1,659 California nut orchards, walking 2% of the ground found 93% and 84% of large new gaps (200 m² or more), against 48% and 31% without satellite. For all new gaps: 69%, against 6%.')}
-        limit={t('California only. The test in Portugal stopped at the aerial photo check, so it is not proven here yet.')}
+        limit={t('California only. Not proven in Portugal: 53 of 55 “cleared” calls from the 2025 aerial photos were wrong, mostly leafless trees in winter, and a fresh test found no clearings to check against.')}
       />
       <p className="text-xs text-muted-foreground">{t('Bars: the last five cloud-free images, day of the month below each. Tap a block to find it on the map.')}</p>
     </Page>
