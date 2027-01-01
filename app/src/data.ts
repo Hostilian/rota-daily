@@ -39,6 +39,7 @@ export function seedState(): State {
       { id: 't3', text: 'Record spray log', ownerId: 'coord', blockId: null, date: isoDay(0), done: true, photoIds: [] },
       { id: 't7', text: 'Clean the filters', ownerId: 'wa', blockId: 'B-01', date: isoDay(-1), done: true, photoIds: [] },
       { id: 't8', text: 'Mow between the rows', ownerId: 'wb', blockId: 'B-03', date: isoDay(-1), done: true, photoIds: [] },
+      { id: 't11', text: 'Check the valve at the end of the line', ownerId: 'wa', blockId: 'B-03', date: isoDay(-1), done: false, photoIds: [] },
     ],
     alerts: [
       { id: 'a1', level: 'urgent', text: 'Broken pipe near Ribeira, water is running', authorId: 'wb', createdAt: atTime('13:50'), acknowledged: false },

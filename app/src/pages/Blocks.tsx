@@ -1,34 +1,73 @@
+import { useState } from 'react';
+import { Footprints } from 'lucide-react';
 import BlockMap from '@/components/BlockMap';
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useLang } from '@/i18n';
 import { CHANGE_THRESHOLD, coverChange, currentCover, isChanging } from '@/lib/analysis';
-import { formatDay } from '@/lib/dates';
+import { formatDay, isoToday } from '@/lib/dates';
 import { useStore } from '@/storeContext';
 
-// Green cover from satellite: the map, then each block with its last five images.
+// Green cover from satellite: what changed, the map, then each block with its last five images.
 export default function Blocks() {
   const { t, locale } = useLang();
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const [focus, setFocus] = useState<string | null>(null);
+  const today = isoToday();
+  const changed = state.blocks.filter(isChanging);
+  const blocks = [...changed, ...state.blocks.filter(b => !isChanging(b))];
+  const worker = state.people.find(p => p.role === 'worker')!;
+  const walkId = (id: string) => `walk-${id}-${today}`;
+
+  const giveWalk = (blockId: string, name: string) => dispatch({
+    type: 'task/add',
+    task: { id: walkId(blockId), text: 'Walk {block} and look for the cause on foot', vars: { block: name }, ownerId: worker.id, blockId, date: today, done: false, photoIds: [] },
+  });
+
   return (
     <Page title={t('Blocks from above')} subtitle={t('Newest cloud-free image: {date}', { date: formatDay(state.newestCloudFree, locale) })}>
-      <BlockMap />
+      <section className={`rounded-xl border p-4 ${changed.length ? 'border-amber-300 bg-amber-50' : 'bg-muted/40'}`}>
+        <p className="font-semibold">
+          {changed.length === 0
+            ? t('No block changed since the last image.')
+            : t('Changed since the last image: {list}', { list: changed.map(b => t(b.name)).join(', ') })}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('A block is marked only when it moves {pts} points or more, because smaller moves are within the error of the method. The mark says where the cover changed, not why.', { pts: CHANGE_THRESHOLD })}</p>
+      </section>
+
+      <BlockMap focus={focus} />
+
       <div className="grid gap-3 md:grid-cols-2">
-        {state.blocks.map(b => (
-          <Item key={b.id} variant="outline" className={isChanging(b) ? 'border-amber-300 bg-amber-50' : ''}>
-            <ItemContent>
-              <ItemTitle className="text-base">{t(b.name)} <span className="font-normal text-muted-foreground">{b.hectares} ha</span></ItemTitle>
-              <ItemDescription>{t('Green cover {pct}%', { pct: currentCover(b)! })}</ItemDescription>
-              {isChanging(b) && <Badge variant="outline" className="border-amber-400 text-amber-900">{t('{pts} points since the last image', { pts: coverChange(b)! })}</Badge>}
-            </ItemContent>
-            <ItemActions className="h-14 items-end gap-1" role="img" aria-label={t('Last five images: {list}', { list: b.cover.map(c => `${c}%`).join(', ') })}>
-              {b.cover.map((c, i) => <span key={i} className={`w-4 rounded-t ${i === b.cover.length - 1 ? 'bg-emerald-700' : 'bg-emerald-300'}`} style={{ height: `${c}%` }} />)}
-            </ItemActions>
-          </Item>
-        ))}
+        {blocks.map(b => {
+          const flagged = isChanging(b);
+          const given = state.tasks.some(task => task.id === walkId(b.id));
+          return (
+            <Item key={b.id} variant="outline" className={`cursor-pointer ${flagged ? 'border-amber-300 bg-amber-50' : ''} ${focus === b.id ? 'ring-2 ring-emerald-700' : ''}`} onClick={() => setFocus(b.id)}>
+              <ItemContent>
+                <ItemTitle className="text-base">{t(b.name)} <span className="font-normal text-muted-foreground">{b.hectares} ha</span></ItemTitle>
+                <ItemDescription>{t('Green cover {pct}%', { pct: currentCover(b)! })}</ItemDescription>
+                {flagged && <Badge variant="outline" className="border-amber-400 text-amber-900">{t('{pts} points since the last image', { pts: coverChange(b)! })}</Badge>}
+                {flagged && (
+                  <Button size="sm" className="mt-2 w-fit" disabled={given} onClick={e => { e.stopPropagation(); giveWalk(b.id, b.name); }}>
+                    <Footprints /> {given ? t('Walk given to {name}', { name: t(worker.name) }) : t('Give a walk to {name}', { name: t(worker.name) })}
+                  </Button>
+                )}
+              </ItemContent>
+              <ItemActions className="flex-col items-end gap-1" role="img" aria-label={t('Last five images: {list}', { list: b.cover.map((c, i) => `${formatDay(state.snapshotDates[i], locale)} ${c}%`).join(', ') })}>
+                <div className="flex h-14 items-end gap-1">
+                  {b.cover.map((c, i) => <span key={i} title={`${formatDay(state.snapshotDates[i], locale)}: ${c}%`} className={`w-5 rounded-t ${i === b.cover.length - 1 ? (flagged ? 'bg-amber-500' : 'bg-emerald-700') : 'bg-emerald-300'}`} style={{ height: `${c}%` }} />)}
+                </div>
+                <div className="flex gap-1 text-[10px] tabular-nums text-muted-foreground">
+                  {state.snapshotDates.map(d => <span key={d} className="w-5 text-center leading-tight">{Number(d.slice(8))}</span>)}
+                </div>
+              </ItemActions>
+            </Item>
+          );
+        })}
       </div>
-      <p className="text-sm text-muted-foreground">{t('A block is marked only when it moves {pts} points or more, because smaller moves are within the error of the method. The mark says where the cover changed, not why.', { pts: CHANGE_THRESHOLD })}</p>
+      <p className="text-xs text-muted-foreground">{t('Bars: the last five cloud-free images, day of the month below each. Tap a block to find it on the map.')}</p>
     </Page>
   );
 }

@@ -4,23 +4,26 @@ import { translate, useLang } from '@/i18n';
 import { useStore } from '@/storeContext';
 import { coverColour, currentCover } from '@/lib/analysis';
 
-// Leaflet (BSD-2-Clause) used directly. Blocks are drawn as plain polygons.
-export default function BlockMap() {
+// Leaflet (BSD-2-Clause) used directly. Blocks are drawn as plain polygons, each named on the map.
+export default function BlockMap({ focus = null }: { focus?: string | null }) {
   const { t, lang } = useLang();
   const { state } = useStore();
   const mapEl = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
     const el = mapEl.current;
     if (!el) return undefined;
     const map = L.map(el, { scrollWheelZoom: true });
+    mapRef.current = map;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     for (const b of state.blocks) {
       const cover = currentCover(b);
+      const name = translate(lang, b.name);
       L.polygon(b.polygon, { color: coverColour(cover), fillOpacity: 0.55 })
-        .bindPopup(`${translate(lang, b.name)}<br />${translate(lang, 'Cover: {cover}', { cover: cover === null ? translate(lang, 'no snapshot') : `${cover}%` })}`)
+        .bindTooltip(`${name} · ${cover === null ? translate(lang, 'no snapshot') : `${cover}%`}`, { permanent: true, direction: 'center' })
         .addTo(map);
     }
     // The page is laid out after this effect runs, so show all blocks once the box has its size.
@@ -29,8 +32,14 @@ export default function BlockMap() {
     return () => {
       sizeWatch.disconnect();
       map.remove();
+      mapRef.current = null;
     };
   }, [state.blocks, lang]);
+
+  useEffect(() => {
+    const block = state.blocks.find(b => b.id === focus);
+    if (block && mapRef.current) mapRef.current.flyToBounds(L.latLngBounds(block.polygon), { padding: [40, 40], duration: 0.6 });
+  }, [focus, state.blocks]);
 
   return (
     <div>

@@ -95,7 +95,7 @@ export default function Layout() {
         </SidebarContent>
         <SidebarFooter>
           <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
-            <RotateCcw /> {t('Start the demo again')}
+            <RotateCcw /> {t('Reset the example data')}
           </Button>
           <div className="flex items-center gap-2 px-2 py-1">
             <Avatar className="size-8 shrink-0">

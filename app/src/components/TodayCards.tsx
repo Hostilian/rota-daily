@@ -18,6 +18,7 @@ import { coverChange, currentCover, isChanging } from '@/lib/analysis';
 import { KIND_LABEL } from '@/lib/spokenKinds';
 import type { CheckItem } from '@/lib/checkFirst';
 import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
+import { leftFromEarlier } from '@/lib/days';
 import { demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { isSprayed } from '@/lib/spray';
 import { gapKey, lastWeek } from '@/lib/water';
@@ -125,9 +126,11 @@ export function SprayTodayCard() {
 }
 
 export function MyTasksCard() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const { state, dispatch } = useStore();
-  const mine = state.tasks.filter(task => task.ownerId === state.me && task.date === isoToday());
+  const today = isoToday();
+  const earlier = leftFromEarlier(state.tasks, state.me, today);
+  const mine = state.tasks.filter(task => task.ownerId === state.me && task.date === today);
   const done = mine.filter(task => task.done).length;
   const attach = async (taskId: string, file: File | undefined) => {
     if (!file) return;
@@ -142,7 +145,22 @@ export function MyTasksCard() {
         <CardDescription>{t('{done} of {total} done', { done, total: mine.length })}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-1">
-        <Progress value={mine.length ? (done / mine.length) * 100 : 0} className="mb-2 h-2" />
+        {earlier.length > 0 && (
+          <div className="mb-3 flex flex-col gap-1 rounded-lg border border-amber-300 bg-amber-50 p-3">
+            <p className="text-sm font-medium text-amber-950">{t('Left from earlier days: {count}', { count: earlier.length })}</p>
+            {earlier.map(task => (
+              <label key={task.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg py-1">
+                <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6 bg-background" />
+                <span className="flex flex-col">
+                  <span className="font-medium">{lineText(taskLine(task), t)}</span>
+                  <span className="text-xs text-amber-900">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')} · {t('given for {date}', { date: formatDay(task.date, locale) })}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
+        {mine.length === 0 && <p className="py-2 text-sm text-muted-foreground">{t('Nothing on your list for today.')}</p>}
+        {mine.length > 0 && <Progress value={(done / mine.length) * 100} className="mb-2 h-2" />}
         {mine.map(task => (
           <div key={task.id} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -184,6 +202,7 @@ export function TodayLogCard() {
         <CardDescription>{t('Each line appears when somebody on the team taps, speaks or fills up.')}</CardDescription>
       </CardHeader>
       <CardContent>
+        {state.log.length === 0 && <p className="text-sm text-muted-foreground">{t('Nothing recorded yet today.')}</p>}
         <ol className="flex flex-col divide-y">
           {(all ? state.log : state.log.slice(0, LOG_SHOWN)).map((e, i) => (
             <li key={state.log.length - i} className="flex gap-3 py-2.5 text-sm first:pt-0">
@@ -212,11 +231,15 @@ export function TeamCard() {
         {state.people.filter(p => p.role !== 'owner').map(p => {
           const tasks = state.tasks.filter(task => task.ownerId === p.id && task.date === today);
           const done = tasks.filter(task => task.done).length;
+          const late = leftFromEarlier(state.tasks, p.id, today).length;
           return (
             <div key={p.id} className="flex flex-col gap-1.5">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">{t(p.name)}</span>
-                <span className="tabular-nums text-muted-foreground">{t('{done} of {total} done', { done, total: tasks.length })}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {t('{done} of {total} done', { done, total: tasks.length })}
+                  {late > 0 && <span className="ml-2 text-amber-800">{t('+{count} from earlier days', { count: late })}</span>}
+                </span>
               </div>
               <Progress value={tasks.length ? (done / tasks.length) * 100 : 0} className="h-2" />
             </div>
