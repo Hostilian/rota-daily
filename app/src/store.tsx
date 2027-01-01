@@ -8,9 +8,9 @@ import type { State } from './types';
 
 const KEY = 'rota-daily-demo-v11';
 const TEAM_KEY = 'rota-team-v1';
-// Once a minute while the app is in front: about 0.1 Netlify credits per phone per hour open (2 per 10,000 calls,
-// plus a short function run). Changes also go straight away, and the app catches up when it comes back to the front.
-const POLL_MS = 60_000;
+// Every two minutes while the app is in front, and at once when it is opened or a change is made. Ten phones open
+// eight hours a day make about 72,000 calls a month, inside the 125,000 the free Netlify plan allows each site.
+const POLL_MS = 120_000;
 
 // One phone on its own (the default), or one phone of a team that shares every change through the server.
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -87,7 +87,7 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
     }
   }, [setTeam]);
 
-  // Sync when joining, every minute while the app is in front, when it comes back to the front or online,
+  // Sync when joining, every two minutes while the app is in front, when it comes back to the front or online,
   // and soon after a change. A tap still inside its undo window goes once the window has passed.
   const code = team?.code;
   const pendingCount = team?.pending.length ?? 0;

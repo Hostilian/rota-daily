@@ -71,18 +71,20 @@ export async function subscribers(store: BlobStore, code: string): Promise<(Subs
 }
 
 // Sends what the new entries call for. A phone that has gone is forgotten; any other failure is left for next time.
-export async function notify(store: BlobStore, code: string, entries: Stored[], send: Send, keys: Keys): Promise<number> {
+// Returns how many went, and the push service's answer for each that did not (a number only, nothing about the phone).
+export async function notify(store: BlobStore, code: string, entries: Stored[], send: Send, keys: Keys): Promise<{ sent: number; failed: number[] }> {
   const subs = await subscribers(store, code);
-  if (!subs.length) return 0;
+  const failed: number[] = [];
+  if (!subs.length) return { sent: 0, failed };
   let sent = 0;
   for (const e of entries) {
     for (const { to, message } of messagesFor(e, subs)) {
       try {
         const status = await send(to.subscription, message, keys);
         if (status === 404 || status === 410) await store.delete?.((to as Subscriber & { key: string }).key);
-        else if (status < 300) sent++;
-      } catch { /* the push service did not answer: the change itself is stored, so nothing is lost */ }
+        if (status < 300) sent++; else failed.push(status);
+      } catch { failed.push(0); /* the push service did not answer: the change itself is stored, so nothing is lost */ }
     }
   }
-  return sent;
+  return { sent, failed };
 }

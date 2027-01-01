@@ -27,7 +27,21 @@ export function toShared(state: State, a: Action): Action {
 
 // One entry, written as the person who made it, at the time they made it. A change that no longer fits (an item
 // another phone removed) is skipped rather than stopping the whole list.
+// Every person an entry names must be someone this app knows, or the pages that show names would break.
+const PERSON_FIELDS = new Set(['by', 'ownerId', 'authorId', 'personId', 'who', 'askedId']);
+export function namesKnownPeople(state: State, e: Entry): boolean {
+  const known = new Set(state.people.map(p => p.id));
+  const bad = (v: unknown, key = ''): boolean => {
+    if (PERSON_FIELDS.has(key) && typeof v === 'string') return !known.has(v);
+    if (Array.isArray(v)) return v.some(x => bad(x));
+    if (v && typeof v === 'object') return Object.entries(v).some(([k, x]) => bad(x, k));
+    return false;
+  };
+  return !bad(e.by, 'by') && !bad(e.action);
+}
+
 export function apply(state: State, e: Entry): State {
+  if (!namesKnownPeople(state, e)) return state;
   try {
     const as = { ...state, me: e.by };
     const next = reducer(as, e.action);
