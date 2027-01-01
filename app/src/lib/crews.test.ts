@@ -15,7 +15,7 @@ test('tax and social security numbers are checked with their check digit', () =>
 
 test('an empty field is named as missing, never filled in', () => {
   const w = { id: 'x', crewId: 'c', name: 'Ana', address: '', nif: '', niss: '00000000009', phone: '912345678' };
-  assert.deepEqual(gaps(w), ['name', 'address', 'nif']);
+  assert.deepEqual(gaps(w), ['name', 'address']); // the NIF and NISS are not asked for
 });
 
 test('the week runs Monday to Sunday', () => {
@@ -60,5 +60,6 @@ test('the file for the inspector has one line per person and quotes what needs i
   const csv = registerCsv(register(c, week), week, ['Name', 'Address', 'NIF', 'NISS', 'Phone', 'Company', ...week]);
   const lines = csv.trim().split('\r\n');
   assert.equal(lines.length, 11);
-  assert.match(lines[1], /^Ana Exemplo;"Rua A; 2";999999990;00000000009;900 000 000;"Podas Exemplo, Lda\.";X;X;X;;;;$/);
+  assert.match(lines[1], /^Ana Exemplo;"Rua A; 2";;;900 000 000;"Podas Exemplo, Lda\.";X;X;X;;;;$/); // NIF and NISS left for the payroll
+  assert.equal(csv.includes('999999990'), false);
 });

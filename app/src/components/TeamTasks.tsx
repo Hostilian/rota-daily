@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { savePhoto } from '@/photos';
-import { formatDay, isoToday } from '@/lib/dates';
+import { formatDay, isoDayOffset, isoToday } from '@/lib/dates';
 import { lineText, taskLine } from '@/lib/weeklyReport';
 import type { Task } from '@/types';
 
@@ -29,6 +29,8 @@ export default function TeamTasks() {
   const [blockId, setBlockId] = useState(NO_BLOCK);
   const [ownerId, setOwnerId] = useState(workers[0].id);
   const today = isoToday();
+  const [day, setDay] = useState(today);
+  const [given, setGiven] = useState<string | null>(null);
   const shown = state.tasks.filter(task => task.ownerId === viewId && task.date === today);
   const done = shown.filter(task => task.done).length;
 
@@ -38,13 +40,14 @@ export default function TeamTasks() {
       text: text.trim(),
       ownerId,
       blockId: blockId === NO_BLOCK ? null : blockId,
-      date: today,
+      date: day < today ? today : day,
       done: false,
       photoIds: [],
     };
     dispatch({ type: 'task/add', task });
     setViewId(ownerId);
     setText('');
+    setGiven(task.date === today ? null : t('Given for {date}. It is under “Coming up” until then.', { date: formatDay(task.date, locale, true) }));
   };
 
   const attach = async (taskId: string, file: File | undefined) => {
@@ -119,7 +122,16 @@ export default function TeamTasks() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="task-day">{t('Day')}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant={day === today ? 'default' : 'outline'} size="sm" className="h-11" onClick={() => setDay(today)}>{t('Today')}</Button>
+                <Button type="button" variant={day === isoDayOffset(today, 1) ? 'default' : 'outline'} size="sm" className="h-11" onClick={() => setDay(isoDayOffset(today, 1))}>{t('Tomorrow')}</Button>
+                <Input id="task-day" type="date" className="h-11 w-44" min={today} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
+              </div>
+            </div>
             <Button disabled={!text.trim()} onClick={delegate}>{t('Add task')}</Button>
+            {given && <p className="text-sm text-emerald-800">{given}</p>}
           </CardContent>
         </Card>
       )}

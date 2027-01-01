@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Hourglass } from 'lucide-react';
 import Page from '@/components/Page';
 import TeamTasks from '@/components/TeamTasks';
@@ -20,11 +21,12 @@ import { useStore } from '@/storeContext';
 export default function Work() {
   const { t } = useLang();
   const { state } = useStore();
+  const [params] = useSearchParams(); // ?tab=tasks opens the tasks tab, e.g. from Today's "Give a task"
   const open = state.works.filter(isOpen);
   const done = state.works.filter(w => !isOpen(w));
   return (
     <Page title={t('Work')}>
-      <Tabs defaultValue="jobs" className="gap-6">
+      <Tabs defaultValue={params.get('tab') === 'tasks' ? 'tasks' : 'jobs'} className="gap-6">
         <TabsList className="h-11 w-full">
           <TabsTrigger value="jobs" className="flex-1">{t('Long jobs')}</TabsTrigger>
           <TabsTrigger value="tasks" className="flex-1">{t("Today's tasks")}</TabsTrigger>

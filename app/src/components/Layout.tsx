@@ -86,7 +86,7 @@ export default function Layout() {
           <SidebarGroup>
             <SidebarGroupLabel>{t('Farm')}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{farm.map(link)}</SidebarMenu>
+              <SidebarMenu>{farm.filter(s => s.to !== '/crews' || sharing.role !== 'worker').map(link)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarGroup>
@@ -134,7 +134,7 @@ export default function Layout() {
           </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <Outlet />
         <UndoBar />
         <nav aria-label={t('Main screens')} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
