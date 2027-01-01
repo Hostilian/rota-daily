@@ -13,7 +13,7 @@ export const ptDictionary: Record<string, string> = {
   'A team code has 12 letters and numbers.': 'Um código de equipa tem 12 letras e números.',
   'Team {code}': 'Equipa {code}',
   'Share with the team': 'Partilhar com a equipa',
-  'Every phone in the team sees the same tasks, ticks, notes and sprays, a few seconds after they are made. Without signal a phone keeps its changes and sends them later.': 'Todos os telemóveis da equipa veem as mesmas tarefas, confirmações, notas e tratamentos, poucos segundos depois. Sem rede, o telemóvel guarda as alterações e envia-as mais tarde.',
+  'Every phone in the team sees the same tasks, ticks, notes and sprays, within a minute, or at once when the app is opened. Without signal a phone keeps its changes and sends them later.': 'Todos os telemóveis da equipa veem as mesmas tarefas, confirmações, notas e tratamentos, no espaço de um minuto, ou logo que a aplicação é aberta. Sem rede, o telemóvel guarda as alterações e envia-as mais tarde.',
   'Team code': 'Código da equipa',
   'Send this link to the team, or read them the code': 'Envie esta ligação à equipa, ou leia-lhes o código',
   '{count} changes still to send.': '{count} alterações por enviar.',

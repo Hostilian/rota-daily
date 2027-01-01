@@ -53,7 +53,7 @@ export default function TeamShare() {
         <DialogHeader>
           <DialogTitle>{t('Share with the team')}</DialogTitle>
           <DialogDescription>
-            {t('Every phone in the team sees the same tasks, ticks, notes and sprays, a few seconds after they are made. Without signal a phone keeps its changes and sends them later.')}
+            {t('Every phone in the team sees the same tasks, ticks, notes and sprays, within a minute, or at once when the app is opened. Without signal a phone keeps its changes and sends them later.')}
           </DialogDescription>
         </DialogHeader>
         {sharing.code ? (
