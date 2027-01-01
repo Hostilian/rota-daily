@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Briefcase, ClipboardList, Shovel } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -7,35 +6,18 @@ import { Label } from '@/components/ui/label';
 import { setLang, useLang, type Lang } from '@/i18n';
 import { cleanCode } from '@/lib/sync';
 import { useStore } from '@/storeContext';
-import type { Role } from '@/types';
 
-// Asked once, the first time the app opens on a phone that is not in a team: who uses it, so the app shows only that
-// person's view. It is only a view: on a team phone the invite decides who the person is, and this never asks.
+// The first screens: the language (every phone, one tap), then, on a phone that is not in a team, a way in. There is no
+// example farm to look at: a person joins with the invite the owner or coordinator makes (which sets who they are), or the
+// farm's owner starts the team.
 export const CHOSEN_KEY = 'rota-chosen-v1';
-export const hasChosen = () => { try { return !!localStorage.getItem(CHOSEN_KEY); } catch { return true; } };
 const hasLang = () => { try { return !!localStorage.getItem('rota-daily-lang'); } catch { return true; } };
 
-const CHOICES: { role: Role; personId: string; title: string; line: string; icon: typeof Briefcase }[] = [
-  { role: 'owner', personId: 'owner', title: 'Owner', line: 'See the whole farm and approve costs', icon: Briefcase },
-  { role: 'coordinator', personId: 'coord', title: 'Coordinator', line: 'Plan the day and give out tasks', icon: ClipboardList },
-  { role: 'worker', personId: 'wa', title: 'Worker', line: 'See my tasks for today', icon: Shovel },
-];
-
-export default function WhoIsUsing() {
-  const { t } = useLang();
-  const { dispatch, sharing } = useStore();
-  const opening = /[?&]invite=/.test(location.search); // a QR code or invite link is joining a team
-  // First the language (every phone, one tap), then who uses it (phones outside a team, one tap).
-  const [langOpen, setLangOpen] = useState(() => !hasLang());
-  const [open, setOpen] = useState(() => !sharing.code && !opening && !hasChosen());
-  const [ownerCheck, setOwnerCheck] = useState(false);
-  const [invite, setInvite] = useState('');
-  const [problem, setProblem] = useState<string | null>(null);
-  const [joining, setJoining] = useState(false);
-  if (sharing.code && open) setOpen(false);
-  const pick = (l: Lang) => { setLang(l); setLangOpen(false); };
-
-  if (langOpen) return (
+export function LanguageChoice() {
+  const [open, setOpen] = useState(() => !hasLang());
+  const pick = (l: Lang) => { setLang(l); setOpen(false); };
+  if (!open) return null;
+  return (
     <Dialog open>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
@@ -49,63 +31,67 @@ export default function WhoIsUsing() {
       </DialogContent>
     </Dialog>
   );
+}
 
-  const choose = (personId: string) => {
-    dispatch({ type: 'me/set', id: personId });
-    localStorage.setItem(CHOSEN_KEY, personId);
-    setOpen(false);
-  };
+export default function JoinScreen() {
+  const { t } = useLang();
+  const { sharing } = useStore();
+  const opening = /[?&]invite=/.test(location.search); // a QR code or invite link is joining right now
+  const [invite, setInvite] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [ownerCheck, setOwnerCheck] = useState(false);
+
   const join = async () => {
-    setJoining(true); setProblem(null);
+    setBusy(true); setProblem(null);
     const r = await sharing.joinInvite(cleanCode(invite));
-    setJoining(false);
-    if (r === 'ok') { localStorage.setItem(CHOSEN_KEY, 'team'); setOpen(false); }
+    setBusy(false);
+    if (r === 'ok') localStorage.setItem(CHOSEN_KEY, 'team');
     else setProblem(t(r === 'busy' ? 'Too many tries. Wait a minute and try again.' : r === 'offline' ? 'Could not reach the server. Check the signal and try again.' : 'That invite is not known or has run out. Ask for a new one.'));
   };
+  const start = async () => {
+    setBusy(true); setProblem(null);
+    try { await sharing.create({ personId: 'owner', role: 'owner' }); localStorage.setItem(CHOSEN_KEY, 'team'); }
+    catch { setProblem(t('Could not start a team. Check the signal and try again.')); setOwnerCheck(false); }
+    setBusy(false);
+  };
 
-  // A friendly second tap for the owner's view. It is not a lock: on a team, the invite decides who sees what.
-  if (open && ownerCheck) return (
-    <Dialog open>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>{t('Are you really the farm’s owner?')}</DialogTitle>
-          <DialogDescription>{t('The owner’s view shows the costs and approvals.')}</DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-3">
-          <Button className="h-16 text-base" onClick={() => choose('owner')}>{t('Yes, I am')}</Button>
-          <Button className="h-16 text-base" variant="outline" onClick={() => setOwnerCheck(false)}>{t('Back')}</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
   return (
-    <Dialog open={open}>
-      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{t('Who’s using this phone?')}</DialogTitle>
-          <DialogDescription>{t('The app then shows what you need. You can change it later in the menu.')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-2">
-          {CHOICES.map(c => (
-            <Button key={c.role} variant="outline" className="h-auto min-h-14 justify-start gap-3 py-3 text-left" onClick={() => (c.role === 'owner' ? setOwnerCheck(true) : choose(c.personId))}>
-              <c.icon className="size-5 shrink-0" />
-              <span className="flex flex-col">
-                <span className="font-semibold">{t(c.title)}</span>
-                <span className="text-sm font-normal whitespace-normal text-muted-foreground">{t(c.line)}</span>
-              </span>
-            </Button>
-          ))}
-        </div>
-        <div className="flex flex-col gap-2 border-t pt-4">
-          <Label htmlFor="first-invite">{t('Joining your farm’s team? Type the 4-letter invite')}</Label>
-          <div className="flex gap-2">
-            <Input id="first-invite" value={invite} onChange={e => setInvite(e.target.value)} placeholder="ABCD" autoCapitalize="characters" autoComplete="off" className="font-mono text-lg tracking-widest" onKeyDown={e => { if (e.key === 'Enter' && invite.trim()) void join(); }} />
-            <Button variant="outline" onClick={() => void join()} disabled={!invite.trim() || joining}>{joining ? t('Joining…') : t('Join')}</Button>
-          </div>
-          <p className="text-sm text-muted-foreground">{t('Starting a new team is in the menu, under “Share with the team”.')}</p>
-          {problem && <p className="text-sm text-red-700">{problem}</p>}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 p-6">
+      <LanguageChoice />
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Rota Única</h1>
+        <p className="mt-2 text-muted-foreground">{t('The farm’s day, for its own team. Only phones invited by the owner or the coordinator can open it.')}</p>
+      </div>
+      {opening ? <p className="text-lg font-semibold">{t('Joining your team…')}</p> : (
+        <>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">{t('Join your team')}</h2>
+            <p className="text-sm text-muted-foreground">{t('Scan the QR code with this phone’s camera, or type the 4-letter invite.')}</p>
+            <Label htmlFor="first-invite" className="sr-only">{t('Invite')}</Label>
+            <div className="flex gap-2">
+              <Input id="first-invite" value={invite} onChange={e => setInvite(e.target.value)} placeholder="ABCD" autoCapitalize="characters" autoComplete="off" className="h-12 font-mono text-lg tracking-widest" onKeyDown={e => { if (e.key === 'Enter' && invite.trim()) void join(); }} />
+              <Button className="h-12" onClick={() => void join()} disabled={!invite.trim() || busy}>{busy ? t('Joining…') : t('Join')}</Button>
+            </div>
+          </section>
+          <section className="flex flex-col gap-3 border-t pt-6">
+            <h2 className="font-semibold">{t('Starting the app for your farm?')}</h2>
+            {!ownerCheck
+              ? <Button variant="outline" className="h-12 self-start" onClick={() => setOwnerCheck(true)}>{t('Start a team as the owner')}</Button>
+              : (
+                <div className="flex flex-col gap-3 rounded-xl border p-4">
+                  <p className="font-medium">{t('Are you really the farm’s owner?')}</p>
+                  <p className="text-sm text-muted-foreground">{t('The owner loads the farm file and invites everyone else.')}</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button className="h-12" onClick={() => void start()} disabled={busy}>{busy ? t('Starting…') : t('Yes, I am')}</Button>
+                    <Button className="h-12" variant="outline" onClick={() => setOwnerCheck(false)}>{t('Back')}</Button>
+                  </div>
+                </div>
+              )}
+          </section>
+        </>
+      )}
+      {problem && <p className="text-sm text-red-700">{problem}</p>}
+    </main>
   );
 }
