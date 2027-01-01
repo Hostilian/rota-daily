@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Footprints } from 'lucide-react';
+import { Footprints, TreeDeciduous } from 'lucide-react';
+import TestedCard from '@/components/TestedCard';
 import BlockMap from '@/components/BlockMap';
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +68,15 @@ export default function Blocks() {
           );
         })}
       </div>
+      {/* rota-unica-rd research/sharper-walk-list-2027-01-01 and walk-list results (pass, California only). */}
+      <TestedCard
+        icon={TreeDeciduous}
+        title={t('Walk list for new tree gaps')}
+        about={t('The 2% of each block most likely to have lost trees, from the free satellite image')}
+        action={t('Walk these squares first when counting dead or missing trees.')}
+        tested={t('In 1,659 California nut orchards, walking 2% of the ground found 93% and 84% of large new gaps (200 m² or more), against 48% and 31% without satellite. For all new gaps: 69%, against 6%.')}
+        limit={t('California only. The test in Portugal stopped at the aerial photo check, so it is not proven here yet.')}
+      />
       <p className="text-xs text-muted-foreground">{t('Bars: the last five cloud-free images, day of the month below each. Tap a block to find it on the map.')}</p>
     </Page>
   );

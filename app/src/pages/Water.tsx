@@ -1,5 +1,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Zap } from 'lucide-react';
 import Page from '@/components/Page';
+import TestedCard from '@/components/TestedCard';
 import WaterGap from '@/components/WaterGap';
 import WhyCard from '@/components/WhyCard';
 import { Badge } from '@/components/ui/badge';
@@ -85,6 +87,15 @@ export default function Water() {
         })}
       </div>
       <Devices />
+      {/* rota-unica-rd research/pump-with-the-price-2026-12-28 (pass, observation-derived). */}
+      <TestedCard
+        icon={Zap}
+        title={t('Move the pump timer to about 14:00 from April 2027')}
+        about={t('For pumping into a tank or reservoir, with the new summer peak hours')}
+        action={t('Before April, check the power contract and how many hours the pumps run on a hot day.')}
+        tested={t('On Portuguese power prices, April to September, pumps that need 12 hours: the cheapest hours cost 33%, 42% and 48% less than all-day or night pumping (2024 to 2026). With the April 2027 peak hours, a plain timer around 14:00 saves 56%, close to the best 58%.')}
+        limit={t('Only with an hourly-price contract and spare pump hours. Not for watering trees at midday, which loses more water. Taxes and fixed charges left out.')}
+      />
     </Page>
   );
 }

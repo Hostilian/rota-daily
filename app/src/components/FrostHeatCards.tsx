@@ -36,7 +36,7 @@ export default function FrostHeatCards() {
       about: t('From the pressure chamber readings, almonds'),
       action: t('Use it as the farm overall stress level, then walk the valves to find a blocked one.'),
       tested: t('Any 3 of the 7 valves matched the other 4 within 0.78 bar (typical error), r 0.89. Tested on 2021 farm data, 19 days.'),
-      limit: t('Gives overall stress, not which valve is off. 2022 was weaker (r 0.66, five days).'),
+      limit: t('To pick the valve to walk first it was right in 77% of 26 calls, against 43% by chance (2021, a small pass). 2022 was weaker (r 0.66, five days).'),
     },
   ];
   const watches = [
