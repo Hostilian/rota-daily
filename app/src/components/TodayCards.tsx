@@ -443,12 +443,20 @@ export function LatestReportCard() {
   const { t, locale } = useLang();
   const { state } = useStore();
   const latest = state.weeklyReports[0];
+  if (!latest) return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><FileText className="size-4" /> {t('Latest weekly report')}</CardTitle>
+        <CardDescription>{t('No weekly report yet. The coordinator sends one from Report.')}</CardDescription>
+      </CardHeader>
+    </Card>
+  );
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><FileText className="size-4" /> {t('Latest weekly report')}</CardTitle>
         <CardDescription>
-          {t(state.people.find(p => p.id === latest.authorId)!.name)} · {t('Week {from} to {to}', { from: formatDay(latest.from, locale), to: formatDay(latest.to, locale) })}
+          {t(state.people.find(p => p.id === latest.authorId)?.name ?? '')} · {t('Week {from} to {to}', { from: formatDay(latest.from, locale), to: formatDay(latest.to, locale) })}
         </CardDescription>
         <CardAction><Button variant="ghost" size="sm" asChild><Link to="/reports">{t('Open')}</Link></Button></CardAction>
       </CardHeader>

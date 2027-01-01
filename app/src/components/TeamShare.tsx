@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { seedState } from '@/data';
 import { useLang } from '@/i18n';
 import { isLead, mayInvite } from '@/lib/roles';
 import { cleanCode, isCode, showCode } from '@/lib/sync';
@@ -16,6 +17,7 @@ import TeamNotify from './TeamNotify';
 
 const ROLE_NAME: Record<Role, string> = { owner: 'Owner', coordinator: 'Coordinator', worker: 'Worker' };
 const NEW = '__new';
+const EXAMPLE_TASKS = new Set(seedState().tasks.map(x => x.id));
 
 // Sharing between phones. The phone that starts a team is the person chosen on it; the owner or coordinator then adds
 // each person with a QR code or a 4-letter invite, and that phone becomes that person for good.
@@ -144,6 +146,12 @@ export default function TeamShare() {
                     <Button variant="ghost" className="self-start" onClick={() => { setInvite(null); setWho(''); }}>{t('Add someone else')}</Button>
                   </div>
                 )}
+              </div>
+            )}
+            {sharing.role === 'owner' && state.tasks.some(x => EXAMPLE_TASKS.has(x.id)) && (
+              <div className="flex flex-col gap-2 rounded-lg border p-3">
+                <p className="text-sm">{t('The team still has the example tasks, alerts, jobs and reports. Clear them to start with your own. Blocks, products and machines stay until you change them.')}</p>
+                <Button variant="outline" className="self-start" onClick={() => { if (window.confirm(t('Clear the example tasks, alerts, jobs and reports for the whole team?'))) dispatch({ type: 'team/fresh' }); }}>{t('Clear the example lists')}</Button>
               </div>
             )}
             {oldTeam && (

@@ -189,3 +189,11 @@ test('on a member phone, the person is fixed and what is not theirs to do is not
   const refused = received({ ...t0, pending: [entry('iiiiiiii1', 'wa', { type: 'inbox/read', id: 'm' })] }, [], ['iiiiiiii1']);
   assert.equal(refused.pending.length, 0);
 });
+
+test('a new team can clear the example lists, and only its owner may', () => {
+  const s = rebuild('owner', [{ ...entry('jjjjjjjj1', 'owner', { type: 'team/fresh' }), seq: '1' }], []);
+  assert.deepEqual([s.tasks.length, s.alerts.length, s.works.length, s.weeklyReports.length], [0, 0, 0, 0]);
+  assert.equal(s.blocks.length, seedState().blocks.length);
+  const t0: Team = { code: 'ABCDEFGHJKLM', me: 'coord', key: 'K'.repeat(24), person: 'coord', role: 'coordinator', stored: [], pending: [], undoable: [] };
+  assert.equal(teamReduce(t0, { type: 'team/fresh' }).pending.length, 0);
+});
