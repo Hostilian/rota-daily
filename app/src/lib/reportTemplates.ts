@@ -29,7 +29,8 @@ export const demoStageReminders: { stage: BloomStage; text: string }[] = inFarm 
 
 const w = (behind: BloomStage, advanced: BloomStage, dominant: BloomStage, flowerPct: number | null = null): BloomWeek => ({ behind, advanced, dominant, flowerPct });
 
-export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = inFarm ? { weekStarts: [], blocks: [] } : {
+const farmBloom = (globalThis as { __rotaFarm?: { bloom?: { weekStarts: string[]; blocks: BloomBlock[] } | null } }).__rotaFarm?.bloom;
+export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = farmBloom ?? (inFarm ? { weekStarts: [], blocks: [] } : {
   weekStarts: ['2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'],
   blocks: [
     {
@@ -56,7 +57,7 @@ export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = inFarm 
       ],
     },
   ],
-};
+});
 
 const round = (splits: number[]) => ['2027-06-16', '2027-06-23', '2027-06-30'].map((date, i) => ({ date, splitPct: splits[i] }));
 

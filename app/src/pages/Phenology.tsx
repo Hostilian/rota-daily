@@ -6,6 +6,7 @@ import { useLang } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { firstReached, phenologyStages, SPLIT_MOMENT_TEXT, splitMoment, weeksInFlowerTogether, type BloomStage } from '@/lib/bloom';
 import { demoBloom, demoHullSplit, demoStageReminders } from '@/lib/reportTemplates';
+import { farm } from '@/farm';
 
 // One green, light to dark, because the stages are an ordered scale. The letter is always printed.
 const STAGE_TONE: Record<BloomStage, string> = {
@@ -32,8 +33,9 @@ export default function Phenology() {
   const together = weeksInFlowerTogether(block, demoBloom.weekStarts);
 
   return (
-    <Page title={t('Bloom and hull split')}>
-      <HullSplitCard />
+    <Page farmData={Boolean(farm?.bloom)} title={t('Bloom and hull split')}>
+      {farm?.bloom && <p className="text-sm text-muted-foreground">{t('Season {season} from the farm’s bloom record ({file}), the newest season with visits. This season’s visits are not in the app yet.', { season: farm.bloom.season, file: farm.bloom.file })}</p>}
+      {demoHullSplit.length > 0 && <HullSplitCard />}
       <Tabs value={name} onValueChange={setName}>
         <TabsList className="h-11 w-full">
           {demoBloom.blocks.map(b => <TabsTrigger key={b.block} value={b.block} className="flex-1">{t(b.block)}</TabsTrigger>)}

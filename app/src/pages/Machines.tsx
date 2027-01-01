@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Fuel, Wrench } from 'lucide-react';
 import Page from '@/components/Page';
+import FarmMachines from '@/components/FarmMachines';
+import { farm } from '@/farm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +20,8 @@ export default function Machines() {
   const open = state.repairs.filter(isRepairOpen);
   const closed = state.repairs.filter(r => !isRepairOpen(r));
   return (
-    <Page title={t('Machines and repairs')}>
+    <Page farmData={Boolean(farm?.machines?.machines.length)} title={t('Machines and repairs')}>
+      {farm && <FarmMachines farm={farm} />}
       <section className="flex flex-col gap-3">
         <div>
           <h2 className="text-lg font-semibold">{t('Open repairs: {count}', { count: open.length })}</h2>
