@@ -3,7 +3,7 @@ import BlockMap from '@/components/BlockMap';
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useLang } from '@/i18n';
 import { formatDay } from '@/lib/dates';
-import type { Farm } from '@/farm';
+import type { Farm, Orchard } from '@/farm';
 
 // Private build only: the farm's own orchard outlines and block details. No satellite cover is shown until a real
 // image has been processed for these outlines; an empty value says so instead of borrowing an example number.
@@ -32,10 +32,38 @@ export default function FarmOrchards({ farm }: { farm: Farm }) {
                 {line('Irrigation', o.irrigation)}
                 {!o.variety && !o.plantYear && !o.trees && !o.irrigation && <span>{t('No block details recorded yet.')}</span>}
               </ItemDescription>
+              <LabLines orchard={o} />
             </ItemContent>
           </Item>
         ))}
       </div>
+      <p className="text-sm text-muted-foreground">{t('Soil is the average of the lab reports for each orchard. Leaf nitrogen is each leaf report, oldest first. Ranges differ by lab, so none are shown here.')}</p>
     </>
+  );
+}
+
+// The farm's own lab results for one orchard, or a plain line when there are none.
+function LabLines({ orchard: o }: { orchard: Orchard }) {
+  const { t, locale } = useLang();
+  const n = (x: number) => x.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const s = o.soil;
+  const leaf = o.leafN ?? [];
+  if (!s && !leaf.length) return <p className="text-sm text-muted-foreground">{t('No lab results found for this orchard.')}</p>;
+  return (
+    <div className="flex flex-col gap-0.5 border-t pt-2 text-sm">
+      {s && (
+        <p>
+          <span className="text-muted-foreground">{t('Soil')}: </span>
+          {[s.pH !== undefined && `pH ${n(s.pH)}`, s.OM !== undefined && t('organic matter {v}%', { v: n(s.OM) }), s.clay !== undefined && t('clay {v}%', { v: n(s.clay) }), s.sand !== undefined && t('sand {v}%', { v: n(s.sand) })].filter(Boolean).join(' · ')}
+        </p>
+      )}
+      {leaf.length > 0 && (
+        <p>
+          <span className="text-muted-foreground">{t('Leaf nitrogen')}: </span>
+          {leaf.map(l => `${n(l.pct)}%`).join(', ')}
+          <span className="text-muted-foreground"> ({t('{count} reports, last {date}', { count: leaf.length, date: formatDay(leaf[leaf.length - 1].date, locale) })})</span>
+        </p>
+      )}
+    </div>
   );
 }

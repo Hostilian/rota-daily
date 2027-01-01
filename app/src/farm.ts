@@ -2,6 +2,7 @@
 // rotadaily.app never hold farm data. A private build points ROTA_FARM_JSON at a file on the owner's own computer.
 import farmData from '@farm-data';
 import type { LatLng } from './types';
+import type { WaterSystem } from './lib/water';
 
 export type Orchard = {
   id: string;
@@ -12,9 +13,14 @@ export type Orchard = {
   plantYear?: string;
   trees?: string;
   irrigation?: string;
+  soil?: { pH?: number; OM?: number; clay?: number; sand?: number }; // orchard average of the lab reports
+  leafN?: { date: string; pct: number; lab: string }[];
 };
 
-export type Farm = { name: string; source: string; builtOn: string; orchards: Orchard[] };
+export type Farm = { name: string; source: string; builtOn: string; orchards: Orchard[]; soilRows?: number; water?: { report: string; dataUntil: string; systems: WaterSystem[] } };
 
 export const farm: Farm | null = (farmData as Farm | null) ?? null;
 export const isPrivateBuild = farm !== null;
+
+// Modules that also run in the unit tests (no Vite alias there) read the farm from here instead of importing it.
+(globalThis as { __rotaFarm?: Farm | null }).__rotaFarm = farm;

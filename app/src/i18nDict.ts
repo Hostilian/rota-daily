@@ -1,7 +1,15 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
-  'Blocks from above shows your own orchards. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
+  'Blocks from above shows your own orchards and lab results, and Water shows the latest water report. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares e resultados de laboratório, e Água mostra o último relatório de rega. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
+  'Soil is the average of the lab reports for each orchard. Leaf nitrogen is each leaf report, oldest first. Ranges differ by lab, so none are shown here.': 'O solo é a média das análises de cada pomar. O azoto foliar é cada análise foliar, da mais antiga para a mais recente. Os intervalos variam por laboratório, por isso não são mostrados aqui.',
+  'No lab results found for this orchard.': 'Não foram encontradas análises para este pomar.',
+  'organic matter {v}%': 'matéria orgânica {v}%',
+  'clay {v}%': 'argila {v}%',
+  'sand {v}%': 'areia {v}%',
+  'Leaf nitrogen': 'Azoto foliar',
+  '{count} reports, last {date}': '{count} análises, última {date}',
+  'No fertilizer figures in this report.': 'Este relatório não tem valores de fertilização.',
   'Farm data from {source}, built on {date}. No satellite cover yet for these outlines.': 'Dados da exploração de {source}, preparados a {date}. Ainda sem cobertura de satélite para estes contornos.',
   'Farm data, private': 'Dados da exploração, privados',
   'No block details recorded yet.': 'Ainda sem detalhes registados do talhão.',

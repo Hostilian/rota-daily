@@ -1,8 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import App from './App';
+// farm must load before App: it hands a private build's water report to the modules App loads.
 import { isPrivateBuild } from './farm';
+import App from './App';
 
 if (isPrivateBuild) document.title = 'Rota Unica · farm data, private';
 
