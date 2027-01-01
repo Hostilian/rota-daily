@@ -12,6 +12,11 @@ export function reducer(state: State, action: Action): State {
         ...state, tasks: [], alerts: [], goals: [], weeklyReports: [], inbox: [], eveningUpdates: [], works: [], log: [],
         absences: [], repairs: [], gapAnswers: {}, gapAsked: {},
       };
+    case 'person/rename': {
+      const name = action.name.trim().slice(0, 60);
+      if (!name) return state;
+      return { ...state, people: state.people.map(p => (p.id === action.id ? { ...p, name } : p)) };
+    }
     case 'person/add':
       if (state.people.some(p => p.id === action.person.id) || !action.person.name.trim()) return state;
       return { ...state, people: [...state.people, { ...action.person, name: action.person.name.trim() }] };

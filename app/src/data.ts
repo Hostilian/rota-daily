@@ -1,6 +1,6 @@
 // FAKE DEMO DATA ONLY. No real farm, person, boundary, date, photo or lab value.
 // Polygons are invented field shapes in open countryside, away from any real farm of the team.
-import type { Person, State } from './types';
+import type { Block, Person, State } from './types';
 
 import { atTime, isoDayOffset, isoToday } from './lib/dates.ts';
 export const isoDay = (offset: number): string => isoDayOffset(isoToday(), offset);
@@ -15,7 +15,24 @@ export const people: Person[] = [
 // Five satellite snapshots, 5 days apart. Cover values are demo numbers.
 export const snapshotOffsets = [-20, -15, -10, -5, -2];
 
+// A team with the farm's own data starts from that farm, not the example: its orchards are the blocks, and every list
+// (people apart from the phone that started the team, tasks, machines, samples, reports) starts empty until the team
+// adds real records. Nothing here is invented.
+type FarmLike = { orchards: { id: string; name: string; hectares: number; polygon: Block['polygon'] }[] };
+export function farmSeed(farm: FarmLike): State {
+  return {
+    me: 'owner', people: [{ id: 'owner', name: 'Owner', role: 'owner' }], snapshotDates: [], newestCloudFree: '',
+    blocks: farm.orchards.map(o => ({ id: o.id, name: o.name, hectares: o.hectares, cover: [], polygon: o.polygon })),
+    tasks: [], alerts: [], goals: [], weeklyReports: [], inbox: [], eveningUpdates: [], works: [], gapAnswers: {}, gapAsked: {},
+    absences: [], log: [], products: [], sprayUses: [], machines: [], fills: [], repairs: [], samples: [],
+  };
+}
+export const realFarm = (): FarmLike | null => (globalThis as { __rotaFarm?: FarmLike | null }).__rotaFarm ?? null;
+export const isRealFarm = () => realFarm() !== null;
+
 export function seedState(): State {
+  const f = realFarm();
+  if (f) return farmSeed(f);
   const dates = snapshotOffsets.map(isoDay);
   return {
     me: 'owner', // the demo opens on the owner's view: what is happening on the farm today

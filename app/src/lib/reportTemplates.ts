@@ -6,7 +6,10 @@ import type { Device } from './devices';
 import type { Reading } from './samples';
 import type { WaterSystem } from './water';
 
-export const demoDevices: Device[] = [
+// On a phone with the farm's own data every example set below is empty: the farm's records, or nothing, never examples.
+const inFarm = Boolean((globalThis as { __rotaFarm?: unknown }).__rotaFarm);
+
+export const demoDevices: Device[] = inFarm ? [] : [
   { id: 'meter-1', name: 'Flow meter', place: 'Cerro', silentHours: 0, batteryPct: 88 },
   { id: 'meter-2', name: 'Flow meter', place: 'Ribeira', silentHours: 0, batteryPct: 74 },
   { id: 'meter-3', name: 'Flow meter', place: 'Moinho', silentHours: 1, batteryPct: 81 },
@@ -18,7 +21,7 @@ export const demoDevices: Device[] = [
 
 // What the team wants to be reminded of when a block reaches a stage. The stages are an example:
 // the team and its agronomist decide the list.
-export const demoStageReminders: { stage: BloomStage; text: string }[] = [
+export const demoStageReminders: { stage: BloomStage; text: string }[] = inFarm ? [] : [
   { stage: 'C', text: 'Confirm that the beehives are booked' },
   { stage: 'D', text: 'Ask the agronomist about the spray planned for this stage' },
   { stage: 'G', text: 'Walk the rows and look for dry flowers' },
@@ -26,7 +29,8 @@ export const demoStageReminders: { stage: BloomStage; text: string }[] = [
 
 const w = (behind: BloomStage, advanced: BloomStage, dominant: BloomStage, flowerPct: number | null = null): BloomWeek => ({ behind, advanced, dominant, flowerPct });
 
-export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = {
+const farmBloom = (globalThis as { __rotaFarm?: { bloom?: { weekStarts: string[]; blocks: BloomBlock[] } | null } }).__rotaFarm?.bloom;
+export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = farmBloom ?? (inFarm ? { weekStarts: [], blocks: [] } : {
   weekStarts: ['2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'],
   blocks: [
     {
@@ -53,11 +57,11 @@ export const demoBloom: { weekStarts: string[]; blocks: BloomBlock[] } = {
       ],
     },
   ],
-};
+});
 
 const round = (splits: number[]) => ['2027-06-16', '2027-06-23', '2027-06-30'].map((date, i) => ({ date, splitPct: splits[i] }));
 
-export const demoHullSplit: HullSplit[] = [
+export const demoHullSplit: HullSplit[] = inFarm ? [] : [
   { block: 'Cerro', rounds: round([0, 0, 2]) },
   { block: 'Ribeira', rounds: round([0, 0, 0]) },
   { block: 'Moinho', rounds: round([0, 0, 0]) },
@@ -79,7 +83,7 @@ const system = (n: number, applied: number[], seasonApplied: number, nitrogenApp
 // A private build puts the farm's own water report here (see farm.ts); the public build and the tests use the example.
 const farmWater = (globalThis as { __rotaFarm?: { water?: { dataUntil: string; systems: WaterSystem[] } } }).__rotaFarm?.water;
 
-export const demoWater = farmWater ?? {
+export const demoWater = farmWater ?? (inFarm ? { dataUntil: '', systems: [] } : {
   dataUntil: '2027-06-27',
   systems: [
     system(1, [284, 299, 308, 316], 2105, 157),
@@ -87,10 +91,10 @@ export const demoWater = farmWater ?? {
     system(3, [296, 312, 333, 371], 2230, 164),
     system(4, [287, 301, 318, 324], 2128, 158),
   ],
-};
+});
 
 // Invented spray sheets. In real use the agronomist writes them; codes, products and doses here mean nothing.
-export const demoRecipes: Recipe[] = [
+export const demoRecipes: Recipe[] = inFarm ? [] : [
   { code: 'T-06', operation: 'Leaf feed', place: 'Chaparral', date: '2027-06-18', hectares: 18, litresPerHa: 1000, doses: [{ productId: 'pb', per1000: 3 }] },
   { code: 'T-07', operation: 'Leaf feed', place: 'Moinho', date: '2027-06-29', hectares: 20, litresPerHa: 800, doses: [{ productId: 'pb', per1000: 3 }] },
   {

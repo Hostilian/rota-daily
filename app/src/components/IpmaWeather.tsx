@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
-import { formatDay } from '@/lib/dates';
+import { formatDay, isRealClock } from '@/lib/dates';
 import { frostNights, IPMA_PLACE, IPMA_URLS, parseForecast, parseTypes, parseWarnings, WARNING_NAMES, type IpmaWeather as Weather } from '@/lib/ipma';
 
 // The real forecast and official warnings, fetched live from IPMA. The last good answer is kept on the phone, so with no
@@ -58,7 +58,7 @@ export default function IpmaWeather() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><CloudSun className="size-5" /> {t('Weather from IPMA, live')}</CardTitle>
         <CardDescription>
-          {t('{place} district forecast, today in real time, not the example day.', { place: IPMA_PLACE.name })}{' '}
+          {isRealClock() ? t('{place} district forecast, today in real time.', { place: IPMA_PLACE.name }) : t('{place} district forecast, today in real time, not the example day.', { place: IPMA_PLACE.name })}{' '}
           {w?.issued && t('Issued {time}.', { time: time(w.issued) })}
         </CardDescription>
         <CardAction>

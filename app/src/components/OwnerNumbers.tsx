@@ -17,10 +17,10 @@ export default function OwnerNumbers() {
   const stuck = open.filter(w => isStuck(w, isoToday())).length;
   const reporting = demoDevices.filter(d => !isSilent(d)).length;
   const numbers = [
-    { title: t('Water systems off plan'), value: `${off} / ${demoWater.systems.length}`, foot: t('Without a known reason: {count}', { count: unexplained }) },
+    demoWater.systems.length > 0 && { title: t('Water systems off plan'), value: `${off} / ${demoWater.systems.length}`, foot: t('Without a known reason: {count}', { count: unexplained }) },
     { title: t('Long jobs stuck'), value: `${stuck} / ${open.length}`, foot: t('No progress for two weeks or more') },
-    { title: t('Meters and probes reporting'), value: `${reporting} / ${demoDevices.length}`, foot: t('A silent meter makes the report wrong') },
-  ];
+    demoDevices.length > 0 && { title: t('Meters and probes reporting'), value: `${reporting} / ${demoDevices.length}`, foot: t('A silent meter makes the report wrong') },
+  ].filter(n => n !== false);
   return (
     <div className="grid gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs sm:grid-cols-3">
       {numbers.map(n => (

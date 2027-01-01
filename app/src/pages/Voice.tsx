@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { demoNow, formatDay, isoToday } from '@/lib/dates';
 import { logLine } from '@/lib/log';
 import { demoWater } from '@/lib/reportTemplates';
+import { farm } from '@/farm';
 import { SPEECH_ERRORS, SPEECH_FAILED, speechInput } from '@/lib/speech';
 import { joinSpeech, linesFromTranscript, missing, taskDone, TEXT_KINDS, type SpokenLine, type TextKind } from '@/lib/voice';
 import { isRequest, lineAction, saveActions, type When } from '@/lib/voiceSave';
@@ -114,7 +115,7 @@ export default function Voice() {
           {!Recognition && <p className="text-sm">{t('Voice input is not available in this browser. Type or paste the note instead.')}</p>}
           <Textarea aria-label={t('What was said')} placeholder={t('What you say appears here. You can also type.')} rows={3} value={text} onChange={e => setText(e.target.value)} />
           <div className="flex flex-wrap justify-center gap-2">
-            {!text.trim() && <Button variant="outline" className="h-11" disabled={listening} onClick={() => { const example = t(EXAMPLE[me.role].text); setText(example); sort(example); }}>{t('Try an example')}</Button>}
+            {!text.trim() && !farm && <Button variant="outline" className="h-11" disabled={listening} onClick={() => { const example = t(EXAMPLE[me.role].text); setText(example); sort(example); }}>{t('Try an example')}</Button>}
             {text.trim() && <Button variant="outline" className="h-11" disabled={listening} onClick={() => sort(text)}>{t('Sort it into lines')}</Button>}
           </div>
         </CardContent>

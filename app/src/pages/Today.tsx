@@ -68,7 +68,7 @@ export default function Today() {
   };
 
   const readAloud = () => {
-    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), t('Example data')].join('. ');
+    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), ...(farm ? [] : [t('Example data')])].join('. ');
     const u = new SpeechSynthesisUtterance(spoken);
     u.lang = locale;
     u.onend = () => setSpeaking(false);
@@ -95,7 +95,7 @@ export default function Today() {
 
       <section className="flex flex-col gap-4 rounded-2xl bg-emerald-800 p-5 text-white md:flex-row md:items-end md:justify-between md:p-7">
         <div>
-          <p className="text-sm text-emerald-100">Quinta do Exemplo · 92 ha</p>
+          <p className="text-sm text-emerald-100">{farm ? `${farm.name} · ${Math.round(farm.orchards.reduce((sum, o) => sum + o.hectares, 0))} ha` : 'Quinta do Exemplo · 92 ha'}</p>
           <p className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{headline}</p>
           <p className="mt-2 text-sm text-emerald-50">{detail}</p>
         </div>
@@ -110,7 +110,6 @@ export default function Today() {
         </div>
       </section>
 
-      {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
       {me.role === 'worker' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
@@ -151,7 +150,7 @@ export default function Today() {
       <WeekView />
 
       {/* The tested alarms and field checks are research the app is built on, not today's forecast: one tap away. */}
-      <details className="group rounded-xl border bg-card">
+      {!farm && <details className="group rounded-xl border bg-card">
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-3 font-medium">
           <span>{t('Alarms the app is built on, and how they were tested')}</span>
           <span className="text-sm font-normal text-muted-foreground group-open:hidden">{t('Show')}</span>
@@ -161,7 +160,7 @@ export default function Today() {
           <FrostHeatCards />
           <FieldFlags />
         </div>
-      </details>
+      </details>}
 
       <Dialog open={me.role === 'coordinator' && popup !== undefined}>
         <DialogContent showCloseButton={false}>

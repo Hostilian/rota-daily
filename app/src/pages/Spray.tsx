@@ -25,8 +25,7 @@ export default function Spray() {
     <Page title={t('Spray sheet and store')}>
       <p className="text-sm text-muted-foreground">{t('The agronomist writes the dose once. Every tank amount is calculated from it, so there is no table to retype and no old copy to pick up by mistake.')}</p>
       {farm && <FarmSprays farm={farm} />}
-      {farm && <h2 className="font-semibold">{t('How a sheet works in the app, with example data')}</h2>}
-      {planned.length === 0 && <p className="text-lg font-semibold">{t('No spray is waiting.')}</p>}
+      {planned.length === 0 && !farm && <p className="text-lg font-semibold">{t('No spray is waiting.')}</p>}
       {planned.map(r => <Sheet key={r.code} recipe={r} />)}
       <Store />
       <section className="flex flex-col gap-3">

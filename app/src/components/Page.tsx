@@ -30,7 +30,7 @@ export default function Page({ title, subtitle, back, farmData, children }: { ti
         </div>
         {farmData && isPrivateBuild
           ? <Badge variant="outline" className="ml-auto shrink-0 border-emerald-600/50 text-emerald-800">{t('Farm data, private')}</Badge>
-          : <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>}
+          : !isPrivateBuild && <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>}
       </header>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 pb-28 md:p-6">{children}</div>
     </>

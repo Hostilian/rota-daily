@@ -5,6 +5,7 @@ import farmData from '@farm-data';
 import { cachedFarm } from './lib/farmSync';
 import type { LatLng } from './types';
 import type { WaterSystem } from './lib/water';
+import type { BloomBlock } from './lib/bloom';
 
 export type Orchard = {
   id: string;
@@ -25,11 +26,16 @@ export type SpraySheet = {
 };
 export type StockCount = { store: string; file: string; countedOn: string | null; items: { name: string; unit: string; qty: number }[] };
 
+// The service table as the farm keeps it: each machine's reading at its last check, and the reading its next service is due at.
+export type FarmMachine = { group: string; name: string; code: string; reading: number; readOn: string | null; nextAt: number; unit: 'h' | 'km'; lastServiceOn: string | null };
+
 export type Farm = {
   name: string; source: string; builtOn: string; orchards: Orchard[]; soilRows?: number;
   water?: { report: string; dataUntil: string; systems: WaterSystem[] };
   spraySheets?: SpraySheet[];
   stock?: StockCount[];
+  bloom?: { season: string; file: string; weekStarts: string[]; blocks: BloomBlock[] } | null; // the newest season with visits
+  machines?: { file: string; machines: FarmMachine[] };
 };
 
 export const farm: Farm | null = (farmData as Farm | null) ?? cachedFarm<Farm>();
