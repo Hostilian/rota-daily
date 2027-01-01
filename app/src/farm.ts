@@ -1,6 +1,8 @@
-// Real farm data for a private build only. The public build gets farm.none.json (null), so this repository and
-// rotadaily.app never hold farm data. A private build points ROTA_FARM_JSON at a file on the owner's own computer.
+// Real farm data never sits in this repository or the public build (farm.none.json is null). It reaches a phone in
+// one of two ways: a private build pointing ROTA_FARM_JSON at a file on the owner's own computer, or the team's server,
+// which hands it only to the team's own phones (lib/farmSync.ts keeps the phone's copy).
 import farmData from '@farm-data';
+import { cachedFarm } from './lib/farmSync';
 import type { LatLng } from './types';
 import type { WaterSystem } from './lib/water';
 
@@ -30,7 +32,7 @@ export type Farm = {
   stock?: StockCount[];
 };
 
-export const farm: Farm | null = (farmData as Farm | null) ?? null;
+export const farm: Farm | null = (farmData as Farm | null) ?? cachedFarm<Farm>();
 export const isPrivateBuild = farm !== null;
 
 // Modules that also run in the unit tests (no Vite alias there) read the farm from here instead of importing it.

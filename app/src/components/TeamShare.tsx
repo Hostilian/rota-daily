@@ -14,6 +14,7 @@ import { INVITE_LENGTH } from '@/lib/teamCode';
 import { useStore } from '@/storeContext';
 import type { Role } from '@/types';
 import TeamNotify from './TeamNotify';
+import TeamFarm from './TeamFarm';
 
 const ROLE_NAME: Record<Role, string> = { owner: 'Owner', coordinator: 'Coordinator', worker: 'Worker' };
 const NEW = '__new';
@@ -148,6 +149,7 @@ export default function TeamShare() {
                 )}
               </div>
             )}
+            {sharing.role && isLead(sharing.role) && <TeamFarm />}
             {sharing.role === 'owner' && state.tasks.some(x => EXAMPLE_TASKS.has(x.id)) && (
               <div className="flex flex-col gap-2 rounded-lg border p-3">
                 <p className="text-sm">{t('The team still has the example tasks, alerts, jobs and reports. Clear them to start with your own. Blocks, products and machines stay until you change them.')}</p>

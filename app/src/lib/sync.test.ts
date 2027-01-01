@@ -205,3 +205,45 @@ test('a crew marks rows done on its job', () => {
   ], []);
   assert.equal(s.tasks.find(x => x.id === 't1')!.rows, 2);
 });
+
+test('farm data: only the team phones read it, each role its part, and a removed phone is shut out', async () => {
+  const store = memoryStore();
+  const owner = await (await handle(post('/api/team/new', { personId: 'owner', role: 'owner' }), store)).json() as { code: string; key: string };
+  const join = async (personId: string, role: string) => {
+    const inv = await (await handle(post(`/api/team/${owner.code}/invite`, { personId, role }, owner.key), store)).json() as { invite: string };
+    return (await (await handle(post(`/api/invite/${inv.invite}`), store)).json() as { key: string }).key;
+  };
+  const coord = await join('coord', 'coordinator');
+  const worker = await join('wa', 'worker');
+  const farmFile = { name: 'F', orchards: [{ id: 'o1', name: 'A', polygon: [], soil: { pH: 7 }, leafN: [{ date: 'd', pct: 2, lab: 'L' }] }], stock: [{ store: 's' }] };
+  const farm = (key?: string, body: unknown = {}) => handle(post(`/api/team/${owner.code}/farm`, body, key), store);
+  assert.equal((await farm(owner.key)).status, 404, 'nothing loaded yet');
+  assert.equal((await farm(coord, { farm: farmFile })).status, 403, 'only the owner loads it');
+  assert.equal((await farm(owner.key, { farm: { nope: 1 } })).status, 400);
+  assert.equal((await farm(owner.key, { farm: farmFile })).status, 200);
+  assert.equal((await farm()).status, 401, 'no key');
+  assert.equal((await farm('Q'.repeat(24))).status, 401, 'a made-up key');
+  const asCoord = (await (await farm(coord)).json() as { farm: typeof farmFile }).farm;
+  assert.deepEqual(asCoord.orchards[0].soil, { pH: 7 });
+  const asWorker = (await (await farm(worker)).json() as { farm: Record<string, unknown> & { orchards: Record<string, unknown>[] } }).farm;
+  assert.equal(asWorker.stock, undefined);
+  assert.equal(asWorker.orchards[0].soil, undefined);
+  assert.equal(asWorker.orchards[0].leafN, undefined);
+  // The owner lists the phones and takes the worker's out; that phone can no longer read or sync.
+  assert.equal((await handle(post(`/api/team/${owner.code}/members`, {}, worker), store)).status, 403);
+  const phones = (await (await handle(post(`/api/team/${owner.code}/members`, {}, owner.key), store)).json() as { phones: { phone: string; personId: string; thisPhone: boolean }[] }).phones;
+  assert.equal(phones.length, 3);
+  const w = phones.find(x => x.personId === 'wa')!;
+  const me = phones.find(x => x.thisPhone)!;
+  assert.equal((await handle(post(`/api/team/${owner.code}/remove`, { phone: w.phone }, coord), store)).status, 403, 'only the owner');
+  assert.equal((await handle(post(`/api/team/${owner.code}/remove`, { phone: me.phone }, owner.key), store)).status, 400, 'not your own');
+  assert.equal((await handle(post(`/api/team/${owner.code}/remove`, { phone: w.phone }, owner.key), store)).status, 200);
+  assert.equal((await farm(worker)).status, 401);
+  assert.equal((await handle(post(`/api/team/${owner.code}/sync`, {}, worker), store)).status, 401);
+  // A team from before member keys never holds farm data.
+  const old = await oldTeam(store, 'ZZZZZZZZZZZZ');
+  assert.equal((await handle(post(`/api/team/${old.code}/farm`, { farm: farmFile }), store)).status, 403);
+  // Another team's phone cannot read it.
+  const other = await (await handle(post('/api/team/new', { personId: 'owner', role: 'owner' }), store)).json() as { key: string };
+  assert.equal((await farm(other.key)).status, 401);
+});

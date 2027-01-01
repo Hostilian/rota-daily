@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 // farm must load before App: it hands a private build's water report to the modules App loads.
 import { isPrivateBuild } from './farm';
 import App from './App';
+import { refreshFarm } from './lib/farmSync';
 
 if (isPrivateBuild) document.title = 'Rota Unica · farm data, private';
 
@@ -18,6 +19,9 @@ registerSW({
     setInterval(check, 60 * 60 * 1000);
   },
 });
+
+// A team phone checks for the farm's own data in the background; it reloads only when that changed.
+void refreshFarm();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
