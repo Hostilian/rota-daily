@@ -144,7 +144,7 @@ export default function Today() {
         </div>
       )}
       {me.role !== 'worker' && farm && <FarmFigures farm={farm} />}
-      {me.role === 'owner' && <OwnerNumbers />}
+      {me.role === 'owner' && !farm && <OwnerNumbers />}
       {me.role === 'owner' && <TodayLogCard />}
 
       <IpmaWeather />

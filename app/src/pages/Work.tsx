@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { Hourglass } from 'lucide-react';
 import Page from '@/components/Page';
 import TeamTasks from '@/components/TeamTasks';
+import ChamberRound from '@/components/ChamberRound';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +50,7 @@ export default function Work() {
         </TabsContent>
         <TabsContent value="tasks" className="flex flex-col gap-4"><TeamTasks /></TabsContent>
       </Tabs>
+      <ChamberRound />
     </Page>
   );
 }
