@@ -2,7 +2,7 @@
 import type { Action, State } from '../types.ts';
 import { withLog } from './log.ts';
 
-const ONE_TAP: Action['type'][] = [
+export const ONE_TAP: Action['type'][] = [
   'alert/ack', 'work/progress', 'work/goOn', 'work/decide', 'gap/ask', 'gap/answer', 'report/send', 'stock/delivery',
   'spray/finish', 'machine/fill', 'machine/serviced', 'repair/next', 'sample/next', 'sample/decide',
 ];

@@ -1,0 +1,85 @@
+// The server half of sharing between phones. It only stores a team's entries in order and hands back the ones a phone
+// has not seen; it never reads or changes what is in them. Runs as a Netlify Function (netlify/functions/team.mts)
+// on Netlify Blobs, and in the tests on a memory store.
+import type { Entry, Stored } from './teamCode.ts';
+import { isCode, newCode } from './teamCode.ts';
+
+export type BlobStore = {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  list(prefix: string): Promise<string[]>;
+};
+
+export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_000, reply: 500 };
+const ID = /^[A-Za-z0-9_-]{8,64}$/;
+const LOCAL_ONLY = ['me/set', 'demo/reset'];
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+export function validEntry(e: unknown): e is Entry {
+  const x = e as Entry;
+  return !!x && typeof x === 'object' && typeof x.id === 'string' && ID.test(x.id) && typeof x.at === 'string' && x.at.length <= 40
+    && typeof x.by === 'string' && x.by.length > 0 && x.by.length <= 40 && !!x.action && typeof x.action.type === 'string'
+    && !LOCAL_ONLY.includes(x.action.type) && JSON.stringify(x).length <= LIMITS.entryBytes;
+}
+
+const seqOf = (now: number, id: string) => `${String(now).padStart(15, '0')}-${id}`;
+
+export async function handle(req: Request, store: BlobStore, now: () => number = Date.now): Promise<Response> {
+  const path = new URL(req.url).pathname.replace(/\/+$/, '');
+  if (req.method !== 'POST') return json(405, { error: 'POST only' });
+
+  if (path === '/api/team/new') {
+    for (let i = 0; i < 3; i++) {
+      const code = newCode();
+      if (await store.get(`t/${code}/meta`)) continue;
+      await store.set(`t/${code}/meta`, JSON.stringify({ created: new Date(now()).toISOString() }));
+      return json(201, { code });
+    }
+    return json(500, { error: 'could not make a code' });
+  }
+
+  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/sync$/);
+  if (!m) return json(404, { error: 'not found' });
+  const code = m[1];
+  if (!isCode(code) || !(await store.get(`t/${code}/meta`))) return json(404, { error: 'no such team' });
+
+  const text = await req.text();
+  if (text.length > LIMITS.bodyBytes) return json(413, { error: 'too large' });
+  let body: { after?: unknown; entries?: unknown };
+  try { body = JSON.parse(text || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+  const entries = Array.isArray(body.entries) ? body.entries : [];
+  if (entries.length > LIMITS.entriesPerCall) return json(413, { error: 'too many entries' });
+  if (!entries.every(validEntry)) return json(400, { error: 'bad entry' });
+  const after = typeof body.after === 'string' ? body.after : '';
+
+  // Store each new entry once. A retry of the same entry finds its marker and is not stored again.
+  for (const e of entries) {
+    if (await store.get(`t/${code}/id/${e.id}`)) continue;
+    const seq = seqOf(now(), e.id);
+    const stored: Stored = { id: e.id, at: e.at, by: e.by, action: e.action, seq };
+    await store.set(`t/${code}/e/${seq}`, JSON.stringify(stored));
+    await store.set(`t/${code}/id/${e.id}`, seq);
+  }
+
+  const prefix = `t/${code}/e/`;
+  const keys = (await store.list(prefix)).map(k => k.slice(prefix.length)).filter(s => s > after).sort();
+  const page = keys.slice(0, LIMITS.reply);
+  const out: Stored[] = [];
+  for (const seq of page) {
+    const raw = await store.get(prefix + seq);
+    if (raw) out.push(JSON.parse(raw) as Stored);
+  }
+  return json(200, { entries: out, more: keys.length > page.length });
+}
+
+export function memoryStore(): BlobStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    get: async k => data.get(k) ?? null,
+    set: async (k, v) => { data.set(k, v); },
+    list: async p => [...data.keys()].filter(k => k.startsWith(p)),
+  };
+}

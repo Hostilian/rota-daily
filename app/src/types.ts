@@ -93,13 +93,13 @@ export type Action =
   | { type: 'demo/reset' }
   | { type: 'me/set'; id: string }
   | { type: 'task/add'; task: Task }
-  | { type: 'task/toggle'; id: string }
+  | { type: 'task/toggle'; id: string; done?: boolean } // done: set to this; missing: flip (shared phones always send it)
   | { type: 'task/drop'; id: string; reason: string; date: string; by: string }
   | { type: 'task/photo'; id: string; photoId: string }
   | { type: 'alert/add'; alert: Alert }
   | { type: 'alert/ack'; id: string; task: Task | null }
   | { type: 'goal/add'; goal: Goal }
-  | { type: 'goal/toggle'; id: string }
+  | { type: 'goal/toggle'; id: string; done?: boolean }
   | { type: 'work/add'; work: Work }
   | { type: 'work/progress'; id: string; pct: number; date: string }
   | { type: 'work/goOn'; id: string; date: string }

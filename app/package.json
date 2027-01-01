@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.15",
     "@tailwindcss/vite": "^4.3.5",
     "chrono-node": "^2.10.3",
     "class-variance-authority": "^0.7.1",
