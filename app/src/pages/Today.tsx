@@ -41,7 +41,11 @@ export default function Today() {
   const askedMe = demoWater.systems.filter(s => isUnexplained(s, state.gapAnswers) && state.gapAsked[gapKey(s, lastWeek(s))] === me.id);
   const decisions = state.works.filter(w => isOpen(w) && w.ownerDecides).length;
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
-  const popup = openUrgent.find(a => a.authorId !== me.id); // nobody needs a pop-up for their own alert
+  // A window for each new urgent alert, once on this phone; nobody needs one for their own alert. It stays listed
+  // under Urgent alerts until someone answers it.
+  const [seen, setSeen] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('rota-alerts-seen') ?? '[]') as string[]; } catch { return []; } });
+  const popup = openUrgent.find(a => a.authorId !== me.id && !seen.includes(a.id));
+  const later = (id: string) => { const next = [...seen, id].slice(-200); setSeen(next); localStorage.setItem('rota-alerts-seen', JSON.stringify(next)); };
   const todays = state.tasks.filter(task => task.date === today);
   const mineOpen = todays.filter(task => task.ownerId === me.id && !task.done).length + leftFromEarlier(state.tasks, me.id, today).length;
   const teamDone = todays.filter(task => task.done).length;
@@ -166,6 +170,7 @@ export default function Today() {
             <DialogDescription>{popup && t(popup.text)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
+            <Button variant="ghost" className="h-11" onClick={() => later(popup!.id)}>{t('Later')}</Button>
             <Button variant="outline" className="h-11" onClick={() => answerAlert(popup!, null)}>{t('Acknowledge')}</Button>
             {state.people.filter(p => p.role === 'worker').map(p => <Button key={p.id} className="h-11" onClick={() => answerAlert(popup!, p.id)}>{t('Give to {name}', { name: t(p.name) })}</Button>)}
           </DialogFooter>

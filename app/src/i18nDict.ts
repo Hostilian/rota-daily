@@ -198,6 +198,8 @@ export const ptDictionary: Record<string, string> = {
   'joined {date}': 'entrou a {date}',
   'Take this phone out of the team? It can no longer open the team or the farm data.': 'Tirar este telemóvel da equipa? Deixa de poder abrir a equipa e os dados da quinta.',
   'Take out': 'Tirar',
+  'What the satellite shows, and how it was tested': 'O que o satélite mostra, e como foi testado',
+  'Later': 'Mais tarde',
   'Stop sharing on this phone': 'Deixar de partilhar neste telemóvel',
   'Starting…': 'A criar…',
   'Start a team': 'Criar uma equipa',
@@ -292,7 +294,6 @@ export const ptDictionary: Record<string, string> = {
   'Farm': 'Exploração',
   'Today': 'Hoje',
   // Satellite and soil
-  'Research': 'Investigação',
   'Satellite and soil': 'Satélite e solo',
   'Field by field': 'Campo a campo',
   'How green is each field?': 'Quão verde está cada campo?',

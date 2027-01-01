@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Footprints, TreeDeciduous } from 'lucide-react';
 import TestedCard from '@/components/TestedCard';
 import BlockMap from '@/components/BlockMap';
@@ -90,6 +91,10 @@ function ExampleBlocks() {
         limit={t('California only. Not proven in Portugal: 53 of 55 “cleared” calls from the 2025 aerial photos were wrong, mostly leafless trees in winter, and a fresh test found no clearings to check against.')}
       />
       <p className="text-xs text-muted-foreground">{t('Bars: the last five cloud-free images, day of the month below each. Tap a block to find it on the map.')}</p>
+      <Link to="/satellite" className="flex min-h-11 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 font-medium">
+        <span>{t('What the satellite shows, and how it was tested')}</span>
+        <span aria-hidden>→</span>
+      </Link>
     </Page>
   );
 }

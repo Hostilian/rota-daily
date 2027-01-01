@@ -38,6 +38,7 @@ export default function Satellite() {
   ];
   return (
     <Page title={t('Satellite and soil')}>
+      <Link to="/blocks" className="mb-4 inline-flex min-h-11 items-center gap-2 font-medium text-emerald-800 underline underline-offset-4">← {t('Blocks from above')}</Link>
       <section className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white md:p-10">
         <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance md:text-5xl">{t('What to go and check, from the satellite')}</h2>
         <p className="mt-3 max-w-xl text-base text-emerald-100 md:text-lg">{t('The free satellite images show which blocks changed or look weaker. Walk those first; what you see there tells you why.')}</p>
