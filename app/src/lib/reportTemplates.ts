@@ -7,7 +7,7 @@ import type { Reading } from './samples';
 import type { WaterSystem } from './water';
 
 // On a phone with the farm's own data every example set below is empty: the farm's records, or nothing, never examples.
-const inFarm = Boolean((globalThis as { __rotaFarm?: unknown }).__rotaFarm);
+const inFarm = Boolean((globalThis as { __rotaFarm?: unknown; __rotaLive?: boolean }).__rotaFarm || (globalThis as { __rotaLive?: boolean }).__rotaLive);
 
 export const demoDevices: Device[] = inFarm ? [] : [
   { id: 'meter-1', name: 'Flow meter', place: 'Cerro', silentHours: 0, batteryPct: 88 },

@@ -103,7 +103,7 @@ export function registerCsv(rows: Row[], week: string[], head: string[]): string
 
 // The public demo's crew: made-up people only. A phone with the farm's own data starts with no crew instead.
 export function demoCrews(day: string): Crews {
-  if ((globalThis as { __rotaFarm?: unknown }).__rotaFarm) return { crews: [], workers: [], presence: {}, ownStaff: 0 };
+  if ((globalThis as { __rotaFarm?: unknown; __rotaLive?: boolean }).__rotaFarm || (globalThis as { __rotaLive?: boolean }).__rotaLive) return { crews: [], workers: [], presence: {}, ownStaff: 0 };
   const crews: Crew[] = [
     { id: 'c1', company: 'Podas Exemplo, Lda.', kind: 'contractor', work: 'Pruning' },
     { id: 'c2', company: 'Trabalho Temporário Exemplo', kind: 'agency', work: 'Pruning' },

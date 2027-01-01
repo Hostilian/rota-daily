@@ -28,11 +28,12 @@ export function farmSeed(farm: FarmLike): State {
   };
 }
 export const realFarm = (): FarmLike | null => (globalThis as { __rotaFarm?: FarmLike | null }).__rotaFarm ?? null;
+const live = () => Boolean((globalThis as { __rotaLive?: boolean }).__rotaLive);
 export const isRealFarm = () => realFarm() !== null;
 
 export function seedState(): State {
   const f = realFarm();
-  if (f) return farmSeed(f);
+  if (f || live()) return farmSeed(f ?? { orchards: [] });
   const dates = snapshotOffsets.map(isoDay);
   return {
     me: 'owner', // the demo opens on the owner's view: what is happening on the farm today

@@ -18,7 +18,7 @@ export default function BlockMap({ focus = null, shapes }: { focus?: string | nu
 
   useEffect(() => {
     const el = mapEl.current;
-    if (!el) return undefined;
+    if (!el || !blocks.length) return undefined;
     const map = L.map(el, { scrollWheelZoom: true });
     mapRef.current = map;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -49,6 +49,7 @@ export default function BlockMap({ focus = null, shapes }: { focus?: string | nu
     if (block && mapRef.current) mapRef.current.flyToBounds(L.latLngBounds(block.polygon), { padding: [40, 40], duration: 0.6 });
   }, [focus, blocks]);
 
+  if (!blocks.length) return <p className="text-sm text-muted-foreground">{t('No orchards on the map yet. The owner loads the farm file.')}</p>;
   return (
     <div>
       <div ref={mapEl} className="isolate h-72 w-full overflow-hidden rounded-xl border md:h-96" />

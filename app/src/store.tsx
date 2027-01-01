@@ -133,9 +133,9 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
   }, [setTeam, localMe]);
 
   // The phone that starts a team is the person chosen on it at that moment.
-  const create = useCallback(async () => {
-    const role = seedState().people.find(p => p.id === localMe)?.role ?? 'owner';
-    const r = await fetch('/api/team/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personId: localMe, role }) });
+  const create = useCallback(async (as?: { personId: string; role: Role }) => {
+    const role = as?.role ?? seedState().people.find(p => p.id === localMe)?.role ?? 'owner';
+    const r = await fetch('/api/team/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personId: as?.personId ?? localMe, role }) });
     if (!r.ok) throw new Error(`team ${r.status}`);
     const m = (await r.json()) as { code: string; key?: string; personId?: string; role?: Role };
     member(m);

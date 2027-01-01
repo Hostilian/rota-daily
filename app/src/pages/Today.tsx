@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { hasChosen } from '@/components/WhoIsUsing';
 import { isRealClock } from '@/lib/dates';
 import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
@@ -10,6 +9,7 @@ import {
 import FieldFlags from '@/components/FieldFlags';
 import FrostHeatCards from '@/components/FrostHeatCards';
 import OwnerNumbers from '@/components/OwnerNumbers';
+import FarmFigures from '@/components/FarmFigures';
 import WhyCard from '@/components/WhyCard';
 import { useLang } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -31,9 +31,9 @@ import type { Alert } from '@/types';
 // One day, three views: a worker sees tasks, the coordinator sees the team, the owner sees the week.
 export default function Today() {
   const { t, locale } = useLang();
-  const { state, dispatch, sharing } = useStore();
+  const { state, dispatch } = useStore();
   // Once the phone has said who uses it (or joined a team), Today shows that person's day only; the menu can change it.
-  const showTabs = !sharing.code && !hasChosen();
+  const showTabs = false;
   const [speaking, setSpeaking] = useState(false);
   const me = state.people.find(p => p.id === state.me)!;
   const today = isoToday();
@@ -68,7 +68,7 @@ export default function Today() {
   };
 
   const readAloud = () => {
-    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), ...(farm ? [] : [t('Example data')])].join('. ');
+    const spoken = [headline, ...items.map(i => `${t(i.place)}: ${lineText({ key: i.reason, vars: i.vars }, t)}`), ].join('. ');
     const u = new SpeechSynthesisUtterance(spoken);
     u.lang = locale;
     u.onend = () => setSpeaking(false);
@@ -95,7 +95,7 @@ export default function Today() {
 
       <section className="flex flex-col gap-4 rounded-2xl bg-emerald-800 p-5 text-white md:flex-row md:items-end md:justify-between md:p-7">
         <div>
-          <p className="text-sm text-emerald-100">{farm ? `${farm.name} · ${Math.round(farm.orchards.reduce((sum, o) => sum + o.hectares, 0))} ha` : 'Quinta do Exemplo · 92 ha'}</p>
+          <p className="text-sm text-emerald-100">{farm ? `${farm.name} · ${Math.round(farm.orchards.reduce((sum, o) => sum + o.hectares, 0))} ha` : t('No farm file loaded yet')}</p>
           <p className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{headline}</p>
           <p className="mt-2 text-sm text-emerald-50">{detail}</p>
         </div>
@@ -143,6 +143,7 @@ export default function Today() {
           <CoverCard />
         </div>
       )}
+      {me.role !== 'worker' && farm && <FarmFigures farm={farm} />}
       {me.role === 'owner' && <OwnerNumbers />}
       {me.role === 'owner' && <TodayLogCard />}
 
@@ -150,7 +151,7 @@ export default function Today() {
       <WeekView />
 
       {/* The tested alarms and field checks are research the app is built on, not today's forecast: one tap away. */}
-      {!farm && <details className="group rounded-xl border bg-card">
+      {false && <details className="group rounded-xl border bg-card">
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-3 font-medium">
           <span>{t('Alarms the app is built on, and how they were tested')}</span>
           <span className="text-sm font-normal text-muted-foreground group-open:hidden">{t('Show')}</span>

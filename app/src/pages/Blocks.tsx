@@ -41,15 +41,15 @@ function ExampleBlocks() {
   });
 
   return (
-    <Page title={t('Blocks from above')} subtitle={t('Newest cloud-free image: {date}', { date: formatDay(state.newestCloudFree, locale) })}>
-      <section className={`rounded-xl border p-4 ${changed.length ? 'border-amber-300 bg-amber-50' : 'bg-muted/40'}`}>
+    <Page title={t('Blocks from above')} subtitle={state.newestCloudFree ? t('Newest cloud-free image: {date}', { date: formatDay(state.newestCloudFree, locale) }) : undefined}>
+      {state.snapshotDates.length > 0 && <section className={`rounded-xl border p-4 ${changed.length ? 'border-amber-300 bg-amber-50' : 'bg-muted/40'}`}>
         <p className="font-semibold">
           {changed.length === 0
             ? t('No block changed since the last image.')
             : t('Changed since the last image: {list}', { list: changed.map(b => t(b.name)).join(', ') })}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">{t('A block is marked only when it moves {pts} points or more, because smaller moves are within the error of the method. The mark says where the cover changed, not why.', { pts: CHANGE_THRESHOLD })}</p>
-      </section>
+      </section>}
 
       <BlockMap focus={focus} />
 
@@ -61,7 +61,7 @@ function ExampleBlocks() {
             <Item key={b.id} variant="outline" className={`cursor-pointer ${flagged ? 'border-amber-300 bg-amber-50' : ''} ${focus === b.id ? 'ring-2 ring-emerald-700' : ''}`} onClick={() => setFocus(b.id)}>
               <ItemContent>
                 <ItemTitle className="text-base">{t(b.name)} <span className="font-normal text-muted-foreground">{b.hectares} ha</span></ItemTitle>
-                <ItemDescription>{t('Green cover {pct}%', { pct: currentCover(b)! })}</ItemDescription>
+                <ItemDescription>{currentCover(b) == null ? t('no snapshot') : t('Green cover {pct}%', { pct: currentCover(b)! })}</ItemDescription>
                 {flagged && <Badge variant="outline" className="border-amber-400 text-amber-900">{t('{pts} points since the last image', { pts: coverChange(b)! })}</Badge>}
                 {flagged && (
                   <Button size="sm" className="mt-2 w-fit" disabled={given} onClick={e => { e.stopPropagation(); giveWalk(b.id, b.name); }}>

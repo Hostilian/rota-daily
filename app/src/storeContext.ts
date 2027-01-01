@@ -16,7 +16,7 @@ export type Sharing = {
   join(code: string): boolean;
   joinInvite(invite: string): Promise<'ok' | 'unknown' | 'busy' | 'offline'>;
   invite(who: { personId: string; role: Role }): Promise<{ code: string; expires: string }>;
-  create(): Promise<string>;
+  create(as?: { personId: string; role: Role }): Promise<string>;
   leave(): void;
   syncNow(): Promise<void>;
 };

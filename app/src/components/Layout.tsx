@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, SprayCan, Sprout, Warehouse, Wrench, Scissors } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, SprayCan, Sprout, Warehouse, Wrench, Scissors } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -15,9 +15,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import TeamShare from '@/components/TeamShare';
-import WhoIsUsing from './WhoIsUsing';
+import JoinScreen, { LanguageChoice } from './WhoIsUsing';
 import UndoBar from '@/components/UndoBar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -68,6 +67,9 @@ export default function Layout() {
     </SidebarMenuItem>
   );
 
+  // Outside a team there is nothing to show: the way in.
+  if (!sharing.code) return <JoinScreen />;
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
@@ -98,11 +100,6 @@ export default function Layout() {
         </SidebarContent>
         <SidebarFooter>
           <TeamShare />
-          {!sharing.code && !farmData && (
-            <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
-              <RotateCcw /> {t('Reset the example data')}
-            </Button>
-          )}
           <div className="flex items-center gap-2 px-2 py-1">
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
@@ -134,7 +131,7 @@ export default function Layout() {
           </div>
         </SidebarFooter>
       </Sidebar>
-      <WhoIsUsing />
+      <LanguageChoice />
       <SidebarInset className="min-w-0">
         <Outlet />
         <UndoBar />
