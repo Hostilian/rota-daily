@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import TeamShare from '@/components/TeamShare';
+import WhoIsUsing from './WhoIsUsing';
 import UndoBar from '@/components/UndoBar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -122,7 +123,7 @@ export default function Layout() {
               <p className="truncate px-2 text-sm group-data-[collapsible=icon]:hidden">{t(state.people.find(p => p.id === sharing.person)?.name ?? '')}</p>
             ) : (
               <Select value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
-                <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Signed in as')}>
+                <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Who’s using this phone')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -134,6 +135,7 @@ export default function Layout() {
           </div>
         </SidebarFooter>
       </Sidebar>
+      <WhoIsUsing />
       <SidebarInset className="min-w-0">
         <Outlet />
         <UndoBar />
