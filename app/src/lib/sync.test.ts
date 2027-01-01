@@ -6,7 +6,11 @@ import { handle, memoryStore, validEntry } from './syncServer.ts';
 import { received, sendable, teamReduce, teamState, UNDO_MS, type Team } from './teamSession.ts';
 
 const entry = (id: string, by: string, action: Entry['action']): Entry => ({ id, at: '2027-06-30T15:00:00.000Z', by, action });
-const post = (path: string, body?: unknown) => new Request(`http://x${path}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+const post = (path: string, body?: unknown, key?: string) => new Request(`http://x${path}`, { method: 'POST', headers: key ? { 'x-member-key': key } : {}, body: body === undefined ? undefined : JSON.stringify(body) });
+
+// A team started before member keys: anyone with the code may send anything. The storage tests use one, so they can
+// send as several people; the member tests below start real teams.
+const oldTeam = async (store: { set(k: string, v: string): Promise<void> }, code = 'ABCDEFGHJKLM') => { await store.set(`t/${code}/meta`, '{}'); return { code }; };
 
 test('two phones that tick the same task end up with it ticked, not unticked', () => {
   const seed = seedState();
@@ -61,9 +65,8 @@ test('server: a team is made, entries are stored once and come back in order', a
   const store = memoryStore();
   let clock = 1000;
   const now = () => clock++;
-  const made = await handle(post('/api/team/new'), store, now);
-  assert.equal(made.status, 201);
-  const { code } = await made.json() as { code: string };
+  assert.equal((await handle(post('/api/team/new'), store, now)).status, 201);
+  const { code } = await oldTeam(store, 'BCDEFGHJKLMN');
   const e1 = entry('ffffffff1', 'wa', { type: 'inbox/read', id: 'm1' });
   const e2 = entry('ffffffff2', 'wb', { type: 'inbox/read', id: 'm2' });
   const r1 = await (await handle(post(`/api/team/${code}/sync`, { after: '', entries: [e1] }), store, now)).json() as { entries: Stored[] };
@@ -77,7 +80,7 @@ test('server: a team is made, entries are stored once and come back in order', a
 test('server: unknown teams, bad entries and wrong methods are refused', async () => {
   const store = memoryStore();
   assert.equal((await handle(post('/api/team/ABCDEFGHJKLM/sync', {}), store)).status, 404);
-  const { code } = await (await handle(post('/api/team/new'), store)).json() as { code: string };
+  const { code } = await oldTeam(store);
   assert.equal((await handle(post(`/api/team/${code}/sync`, { entries: [{ id: 'x' }] }), store)).status, 400);
   assert.equal((await handle(new Request(`http://x/api/team/${code}/sync`, { method: 'PUT', body: '{}' }), store)).status, 405);
   const many = Array.from({ length: 51 }, (_, i) => entry(`gggggggg${i}`, 'wa', { type: 'inbox/read', id: 'm' }));
@@ -126,7 +129,7 @@ test('a 4-letter invite works once, runs out after 10 minutes, and guessing is c
   let clock = Date.UTC(2027, 0, 1, 12);
   const now = () => clock;
   const post = (path: string) => handle(new Request(`http://x${path}`, { method: 'POST' }), store, now);
-  const { code } = await (await post('/api/team/new')).json() as { code: string };
+  const { code } = await oldTeam(store);
   const { invite } = await (await post(`/api/team/${code}/invite`)).json() as { invite: string };
   assert.equal(invite.length, 4);
   assert.deepEqual(await (await post(`/api/invite/${invite.toLowerCase()}`)).json(), { code });
@@ -142,4 +145,47 @@ test('a 4-letter invite works once, runs out after 10 minutes, and guessing is c
   assert.equal(statuses.at(-1), 429);
   clock += 60_000;
   assert.equal((await post('/api/invite/QQQQ')).status, 404); // a new minute
+});
+
+test('a new team ties each phone to its person: no key, no access; nobody acts as someone else or beyond their role', async () => {
+  const store = memoryStore();
+  const call = async (path: string, body: unknown, key?: string) => handle(post(path, body, key), store);
+  const made = await (await call('/api/team/new', { personId: 'owner', role: 'owner' })).json() as { code: string; key: string; role: string };
+  assert.equal(made.role, 'owner');
+  const { code, key: owner } = made;
+  assert.equal((await call(`/api/team/${code}/sync`, {})).status, 401); // the code alone is not enough
+  assert.equal((await call(`/api/team/${code}/sync`, {}, 'A'.repeat(24))).status, 401);
+  // The owner invites Afonso as a worker; his phone gets its own key.
+  const { invite } = await (await call(`/api/team/${code}/invite`, { personId: 'wa', role: 'worker' }, owner)).json() as { invite: string };
+  const wa = await (await call(`/api/invite/${invite}`, {})).json() as { code: string; key: string; personId: string; role: string };
+  assert.deepEqual([wa.code, wa.personId, wa.role], [code, 'wa', 'worker']);
+  assert.notEqual(wa.key, owner);
+  const open = seedState().tasks.find(t => !t.done)!;
+  const mine = entry('hhhhhhhh1', 'wa', { type: 'task/toggle', id: open.id, done: true });
+  const asOwner = entry('hhhhhhhh2', 'owner', { type: 'inbox/read', id: 'm' });
+  const decide = entry('hhhhhhhh3', 'wa', { type: 'work/decide', id: 'w', waitingFor: null, date: '2027-06-30', message: {} as never });
+  const other = entry('hhhhhhhh4', 'wa', { type: 'task/add', task: { ...open, id: 'n', ownerId: 'wb' } });
+  const self = entry('hhhhhhhh5', 'wa', { type: 'task/add', task: { ...open, id: 'n2', ownerId: 'wa' } });
+  const r = await (await call(`/api/team/${code}/sync`, { entries: [mine, asOwner, decide, other, self] }, wa.key)).json() as { entries: Stored[]; refused: string[]; me: { personId: string } };
+  assert.deepEqual(r.entries.map(e => e.id), ['hhhhhhhh1', 'hhhhhhhh5']);
+  assert.deepEqual(r.refused, ['hhhhhhhh2', 'hhhhhhhh3', 'hhhhhhhh4']);
+  assert.equal(r.me.personId, 'wa');
+  // A worker cannot invite; a coordinator cannot make an owner.
+  assert.equal((await call(`/api/team/${code}/invite`, { personId: 'wb', role: 'worker' }, wa.key)).status, 403);
+  const co = await (await call(`/api/invite/${(await (await call(`/api/team/${code}/invite`, { personId: 'coord', role: 'coordinator' }, owner)).json() as { invite: string }).invite}`, {})).json() as { key: string };
+  assert.equal((await call(`/api/team/${code}/invite`, { personId: 'x', role: 'owner' }, co.key)).status, 403);
+  assert.equal((await call(`/api/team/${code}/invite`, { personId: 'wb', role: 'worker' }, co.key)).status, 201);
+  // Only hashes of the keys are kept.
+  assert.equal([...store.data.entries()].some(([k, v]) => k.includes(owner) || v.includes(owner) || v.includes(wa.key)), false);
+});
+
+test('on a member phone, the person is fixed and what is not theirs to do is not even queued', () => {
+  const t0: Team = { code: 'ABCDEFGHJKLM', me: 'wa', key: 'K'.repeat(24), person: 'wa', role: 'worker', stored: [], pending: [], undoable: [] };
+  const looking = teamReduce(t0, { type: 'me/set', id: 'owner' }); // the screen may show the owner's day
+  assert.equal(teamReduce(looking, { type: 'inbox/read', id: 'm' }).pending[0].by, 'wa'); // but changes go as Afonso
+  assert.equal(teamReduce(looking, { type: 'work/decide', id: 'w', waitingFor: null, date: '2027-06-30', message: {} as never }).pending.length, 0);
+  assert.equal(teamReduce(t0, { type: 'work/decide', id: 'w', waitingFor: null, date: '2027-06-30', message: {} as never }).pending.length, 0);
+  assert.equal(teamReduce(t0, { type: 'inbox/read', id: 'm' }).pending.length, 1);
+  const refused = received({ ...t0, pending: [entry('iiiiiiii1', 'wa', { type: 'inbox/read', id: 'm' })] }, [], ['iiiiiiii1']);
+  assert.equal(refused.pending.length, 0);
 });

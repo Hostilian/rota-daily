@@ -4,7 +4,7 @@ import { cleanCode, isCode } from './lib/sync';
 import { cursor, received, sendable, teamReduce, teamState, UNDO_MS, type Team } from './lib/teamSession';
 import { session, type SessionAction } from './lib/undo';
 import { StoreContext, type Sharing } from './storeContext';
-import type { State } from './types';
+import type { Role, State } from './types';
 
 const KEY = 'rota-daily-demo-v11';
 const TEAM_KEY = 'rota-team-v1';
@@ -46,10 +46,12 @@ function loadTeam(): Team | null {
 }
 
 type Status = Sharing['status'];
+const keyHeader = (t: Team): Record<string, string> => (t.key ? { 'x-member-key': t.key } : {});
 
 function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null) => void, localMe: string): Sharing {
   const [status, setStatus] = useState<Status>(team ? 'syncing' : 'off');
   const [lastOk, setLastOk] = useState<string | null>(null);
+  const [refused, setRefused] = useState(0);
   const busy = useRef(false);
   const latest = useRef(team);
   latest.current = team;
@@ -69,11 +71,12 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
       let sent = sendable(t);
       let after = cursor(t);
       while (more) {
-        const r = await fetch(`/api/team/${t.code}/sync`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ after, entries: sent }) });
-        if (r.status === 404) { setStatus('gone'); return; }
+        const r = await fetch(`/api/team/${t.code}/sync`, { method: 'POST', headers: { 'content-type': 'application/json', ...keyHeader(t) }, body: JSON.stringify({ after, entries: sent }) });
+        if (r.status === 404 || r.status === 401) { setStatus('gone'); return; }
         if (!r.ok) throw new Error(`sync ${r.status}`);
-        const body = (await r.json()) as { entries: Team['stored']; more: boolean };
-        setTeam(x => (x && x.code === t.code ? received(x, body.entries) : x));
+        const body = (await r.json()) as { entries: Team['stored']; more: boolean; refused?: string[] };
+        if (body.refused?.length) setRefused(n => n + body.refused!.length);
+        setTeam(x => (x && x.code === t.code ? received(x, body.entries, body.refused) : x));
         after = body.entries.length ? body.entries[body.entries.length - 1].seq : after;
         more = body.more;
         sent = [];
@@ -107,6 +110,7 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
     return () => { clearTimeout(soon); clearTimeout(later); };
   }, [code, pendingCount, syncNow]);
 
+  // An old team's long code, for teams started before member keys.
   const join = useCallback((raw: string) => {
     const c = cleanCode(raw);
     if (!isCode(c)) return false;
@@ -114,25 +118,57 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
     return true;
   }, [setTeam, localMe]);
 
+  const member = useCallback((m: { code: string; key?: string; personId?: string; role?: Role }) => {
+    setRefused(0);
+    setTeam(() => ({ code: m.code, me: m.personId ?? localMe, ...(m.key ? { key: m.key, person: m.personId, role: m.role } : {}), stored: [], pending: [], undoable: [] }));
+  }, [setTeam, localMe]);
+
+  // The phone that starts a team is the person chosen on it at that moment.
   const create = useCallback(async () => {
-    const r = await fetch('/api/team/new', { method: 'POST' });
+    const role = seedState().people.find(p => p.id === localMe)?.role ?? 'owner';
+    const r = await fetch('/api/team/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ personId: localMe, role }) });
     if (!r.ok) throw new Error(`team ${r.status}`);
-    const { code: c } = (await r.json()) as { code: string };
-    join(c);
-    return c;
-  }, [join]);
+    const m = (await r.json()) as { code: string; key?: string; personId?: string; role?: Role };
+    member(m);
+    return m.code;
+  }, [member, localMe]);
+
+  const joinInvite = useCallback(async (invite: string): Promise<'ok' | 'unknown' | 'busy' | 'offline'> => {
+    try {
+      const r = await fetch(`/api/invite/${cleanCode(invite)}`, { method: 'POST' });
+      if (r.status === 429) return 'busy';
+      if (!r.ok) return 'unknown';
+      member((await r.json()) as { code: string; key?: string; personId?: string; role?: Role });
+      return 'ok';
+    } catch { return 'offline'; }
+  }, [member]);
+
+  const invite = useCallback(async (who: { personId: string; role: Role }) => {
+    const t = latest.current;
+    if (!t) throw new Error('no team');
+    const r = await fetch(`/api/team/${t.code}/invite`, { method: 'POST', headers: { 'content-type': 'application/json', ...keyHeader(t) }, body: JSON.stringify(who) });
+    if (!r.ok) throw new Error(`invite ${r.status}`);
+    const j = (await r.json()) as { invite: string; expires: string };
+    return { code: j.invite, expires: j.expires };
+  }, []);
 
   const leave = useCallback(() => setTeam(() => null), [setTeam]);
 
-  // A link with ?team=CODE joins that team once, then the code leaves the address bar.
+  // A link with ?invite=ABCD (from the QR code) joins once; an old ?team=CODE link too. Then it leaves the address bar.
   useEffect(() => {
     const url = new URL(location.href);
+    const inv = url.searchParams.get('invite');
     const c = url.searchParams.get('team');
-    if (!c) return;
+    if (!inv && !c) return;
+    url.searchParams.delete('invite');
     url.searchParams.delete('team');
     history.replaceState(null, '', url.toString());
-    if (isCode(cleanCode(c)) && latest.current?.code !== cleanCode(c)) join(c);
-  }, [join]);
+    if (inv) void joinInvite(inv);
+    else if (c && isCode(cleanCode(c)) && latest.current?.code !== cleanCode(c)) join(c);
+  }, [join, joinInvite]);
 
-  return { code: team?.code ?? null, status, lastOk, pending: pendingCount, join, create, leave, syncNow };
+  return {
+    code: team?.code ?? null, status, lastOk, pending: pendingCount, role: team?.key ? team.role ?? null : null, person: team?.key ? team.person ?? null : null, refused,
+    headers: team ? keyHeader(team) : {}, join, joinInvite, invite, create, leave, syncNow,
+  };
 }

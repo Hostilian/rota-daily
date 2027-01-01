@@ -7,6 +7,10 @@ const sub = (n: string): Subscription => ({ endpoint: `https://push.example/${n}
 const post = (path: string, body?: unknown) => new Request(`http://x${path}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 const at = '2027-06-30T15:00:00.000Z';
 
+// A team started before member keys: anyone with the code may send anything. The storage tests use one, so they can
+// send as several people; the member tests below start real teams.
+const oldTeam = async (store: { set(k: string, v: string): Promise<void> }, code = 'ABCDEFGHJKLM') => { await store.set(`t/${code}/meta`, '{}'); return { code }; };
+
 function fakePush(status = 201) {
   const sent: { to: string; message: Message }[] = [];
   const push: Push = { makeKeys: (): Keys => ({ publicKey: 'PUB', privateKey: 'PRIV' }), send: async (to, message) => { sent.push({ to: to.endpoint, message }); return status; } };
@@ -36,7 +40,7 @@ test('an urgent alert reaches everyone else in their language; a new task only t
 test('server: a phone subscribes, hears about a new task once, and is forgotten when it has gone', async () => {
   const store = memoryStore();
   const { push, sent } = fakePush();
-  const { code } = await (await handle(post('/api/team/new'), store, Date.now, push)).json() as { code: string };
+  const { code } = await oldTeam(store);
   assert.equal((await (await handle(post('/api/push/key'), store, Date.now, push)).json() as { publicKey: string }).publicKey, 'PUB');
   assert.equal((await handle(post(`/api/team/${code}/push`, { subscription: sub('wb'), personId: 'wb', lang: 'en' }), store, Date.now, push)).status, 200);
   const e = { id: 'eeeeeeee1', at, by: 'co', action: { type: 'task/add', task: { id: 'n1', text: 'Clean the filters', ownerId: 'wb', date: '2027-06-30', done: false } } };
@@ -55,7 +59,18 @@ test('server: a phone subscribes, hears about a new task once, and is forgotten 
 test('server: bad subscriptions are refused, and without notifications the key is not offered', async () => {
   const store = memoryStore();
   const { push } = fakePush();
-  const { code } = await (await handle(post('/api/team/new'), store)).json() as { code: string };
+  const { code } = await oldTeam(store);
   assert.equal((await handle(post(`/api/team/${code}/push`, { subscription: { endpoint: 'http://not-https' }, personId: 'wa' }), store, Date.now, push)).status, 400);
   assert.equal((await handle(post('/api/push/key'), store)).status, 501);
+});
+
+test('server: on a new team, notifications go to the person the phone belongs to, whatever it says', async () => {
+  const store = memoryStore();
+  const { push } = fakePush();
+  const { code, key } = await (await handle(post('/api/team/new'), store, Date.now, push)).json() as { code: string; key: string };
+  const r = await handle(new Request(`http://x/api/team/${code}/push`, { method: 'POST', headers: { 'x-member-key': key }, body: JSON.stringify({ subscription: sub('o'), personId: 'wb', lang: 'en' }) }), store, Date.now, push);
+  assert.equal(r.status, 200);
+  const saved = [...store.data.entries()].find(([k]) => k.includes('/push/'))![1];
+  assert.equal(JSON.parse(saved).personId, 'owner');
+  assert.equal((await handle(post(`/api/team/${code}/push`, { subscription: sub('o'), personId: 'wb' }), store, Date.now, push)).status, 401);
 });

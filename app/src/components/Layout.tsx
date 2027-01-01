@@ -117,14 +117,19 @@ export default function Layout() {
                 <SelectItem value="pt">Português</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
-              <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Signed in as')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {state.people.map(p => <SelectItem key={p.id} value={p.id}>{t(p.name)}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            {sharing.role ? (
+              // A phone in a team is its own person for good; the demo lets anyone try every role.
+              <p className="truncate px-2 text-sm group-data-[collapsible=icon]:hidden">{t(state.people.find(p => p.id === sharing.person)?.name ?? '')}</p>
+            ) : (
+              <Select value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
+                <SelectTrigger size="sm" className="w-full group-data-[collapsible=icon]:hidden" aria-label={t('Signed in as')}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {state.people.map(p => <SelectItem key={p.id} value={p.id}>{t(p.name)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
             </div>
           </div>
         </SidebarFooter>

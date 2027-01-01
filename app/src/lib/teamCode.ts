@@ -25,3 +25,10 @@ export function newInvite(random: (n: number) => Uint8Array = n => crypto.getRan
   return [...random(INVITE_LENGTH)].map(b => ALPHABET[b % ALPHABET.length]).join('');
 }
 export const isInvite = (s: string): boolean => new RegExp(`^[${ALPHABET}]{${INVITE_LENGTH}}$`).test(s);
+
+// Each phone in a team gets its own member key when it joins. The server keeps only a hash of it, with the person and
+// role it was given, and checks every change against that (see roles.ts).
+export const KEY_LENGTH = 24;
+export const newKey = (random: (n: number) => Uint8Array = n => crypto.getRandomValues(new Uint8Array(n))): string =>
+  [...random(KEY_LENGTH)].map(b => ALPHABET[b % ALPHABET.length]).join('');
+export const isKey = (s: unknown): s is string => typeof s === 'string' && new RegExp(`^[${ALPHABET}]{${KEY_LENGTH}}$`).test(s);
