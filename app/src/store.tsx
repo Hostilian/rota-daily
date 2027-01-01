@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { seedState } from './data';
 import { cleanCode, isCode } from './lib/sync';
 import { cursor, received, sendable, teamReduce, teamState, UNDO_MS, type Team } from './lib/teamSession';
+import { setRealClock } from './lib/dates';
 import { session, type SessionAction } from './lib/undo';
 import { StoreContext, type Sharing } from './storeContext';
 import type { Role, State } from './types';
@@ -15,6 +16,7 @@ const POLL_MS = 120_000;
 // One phone on its own (the default), or one phone of a team that shares every change through the server.
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [team, setTeam] = useState<Team | null>(loadTeam);
+  setRealClock(!!team?.key); // a member phone is the real farm: real clock, real day (joining or leaving switches it at once)
   const [local, dispatchLocal] = useReducer(session, undefined, () => ({ state: load(), before: [] }));
   useEffect(() => { if (!team) localStorage.setItem(KEY, JSON.stringify(local.state)); }, [local.state, team]);
 
@@ -39,7 +41,9 @@ function load(): State {
 function loadTeam(): Team | null {
   try {
     const t = JSON.parse(localStorage.getItem(TEAM_KEY) ?? 'null') as Team | null;
-    return t && isCode(t.code) ? t : null;
+    const ok = t && isCode(t.code) ? t : null;
+    setRealClock(!!ok?.key); // before the first screen is drawn
+    return ok;
   } catch {
     return null;
   }

@@ -4,7 +4,13 @@
 export const DEMO_DAY = '2027-06-30';
 const OPENED = Date.now();
 
+// A phone in a team (with its own member key) is the real farm: it runs on the real clock and the real day.
+let real = false;
+export const setRealClock = (on: boolean) => { real = on; };
+export const isRealClock = () => real;
+
 export function demoNow(): Date {
+  if (real) return new Date();
   const running = new Date(`${DEMO_DAY}T14:30:00`).getTime() + Date.now() - OPENED;
   return new Date(Math.min(running, new Date(`${DEMO_DAY}T23:59:00`).getTime()));
 }
