@@ -128,6 +128,13 @@ export function SprayTodayCard() {
 export function MyTasksCard() {
   const { t, locale } = useLang();
   const { state, dispatch } = useStore();
+  const [dropping, setDropping] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const drop = (id: string) => {
+    dispatch({ type: 'task/drop', id, reason, date: isoToday(), by: state.me });
+    setDropping(null);
+    setReason('');
+  };
   const today = isoToday();
   const earlier = leftFromEarlier(state.tasks, state.me, today);
   const mine = state.tasks.filter(task => task.ownerId === state.me && task.date === today);
@@ -149,13 +156,25 @@ export function MyTasksCard() {
           <div className="mb-3 flex flex-col gap-1 rounded-lg border border-amber-300 bg-amber-50 p-3">
             <p className="text-sm font-medium text-amber-950">{t('Left from earlier days: {count}', { count: earlier.length })}</p>
             {earlier.map(task => (
-              <label key={task.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg py-1">
-                <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6 bg-background" />
-                <span className="flex flex-col">
-                  <span className="font-medium">{lineText(taskLine(task), t)}</span>
-                  <span className="text-xs text-amber-900">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')} · {t('given for {date}', { date: formatDay(task.date, locale) })}</span>
-                </span>
-              </label>
+              <div key={task.id} className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 rounded-lg py-1">
+                    <Checkbox checked={task.done} onCheckedChange={() => dispatch({ type: 'task/toggle', id: task.id })} className="size-6 bg-background" />
+                    <span className="flex flex-col">
+                      <span className="font-medium">{lineText(taskLine(task), t)}</span>
+                      <span className="text-xs text-amber-900">{task.blockId ? t(state.blocks.find(b => b.id === task.blockId)!.name) : t('Whole farm')} · {t('given for {date}', { date: formatDay(task.date, locale) })}</span>
+                    </span>
+                  </label>
+                  {dropping !== task.id && <Button variant="ghost" size="sm" onClick={() => { setDropping(task.id); setReason(''); }}>{t('Drop')}</Button>}
+                </div>
+                {dropping === task.id && (
+                  <form className="flex gap-2" onSubmit={e => { e.preventDefault(); drop(task.id); }}>
+                    <Input autoFocus value={reason} onChange={e => setReason(e.target.value)} placeholder={t('Why is it not needed any more?')} className="h-11 bg-background" />
+                    <Button type="submit" className="h-11" disabled={!reason.trim()}>{t('Drop it')}</Button>
+                    <Button type="button" variant="ghost" className="h-11" onClick={() => setDropping(null)}>{t('Cancel')}</Button>
+                  </form>
+                )}
+              </div>
             ))}
           </div>
         )}

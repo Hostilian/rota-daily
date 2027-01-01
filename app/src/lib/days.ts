@@ -5,7 +5,7 @@ import { isoDayOffset } from './dates.ts';
 // Open tasks from earlier days, oldest first. personId null means the whole team.
 export function leftFromEarlier(tasks: Task[], personId: string | null, today: string): Task[] {
   return tasks
-    .filter(task => !task.done && task.date < today && (personId === null || task.ownerId === personId))
+    .filter(task => !task.done && !task.dropped && task.date < today && (personId === null || task.ownerId === personId))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

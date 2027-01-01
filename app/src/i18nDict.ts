@@ -1,6 +1,13 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
+  // Dropping a late task
+  'Cancel': 'Cancelar',
+  'Drop': 'Retirar',
+  'Drop it': 'Retirar',
+  'Why is it not needed any more?': 'Porque já não é preciso?',
+  'dropped: {reason}': 'retirada: {reason}',
+  '{name} dropped a task: {task}. Reason: {reason}': '{name} retirou uma tarefa: {task}. Motivo: {reason}',
   // Navigation and page chrome
   'Daily': 'Diário',
   'Farm': 'Exploração',

@@ -28,6 +28,7 @@ export type Task = {
   date: string; // YYYY-MM-DD
   done: boolean;
   photoIds: string[];
+  dropped?: { reason: string; date: string; by: string }; // closed without doing it; a reason is required
 };
 
 export type Alert = {
@@ -93,6 +94,7 @@ export type Action =
   | { type: 'me/set'; id: string }
   | { type: 'task/add'; task: Task }
   | { type: 'task/toggle'; id: string }
+  | { type: 'task/drop'; id: string; reason: string; date: string; by: string }
   | { type: 'task/photo'; id: string; photoId: string }
   | { type: 'alert/add'; alert: Alert }
   | { type: 'alert/ack'; id: string; task: Task | null }

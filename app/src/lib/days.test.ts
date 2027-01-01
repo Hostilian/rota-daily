@@ -41,3 +41,14 @@ test('the example day has one task left from yesterday, so the earlier list is s
   assert.equal(left.length, 1);
   assert.equal(left[0].date, isoDayOffset(DEMO_DAY, -1));
 });
+
+test('a late task can be dropped only with a reason, and then leaves the earlier list', async () => {
+  const { reducer } = await import('../reducer.ts');
+  const s = seedState();
+  const late = leftFromEarlier(s.tasks, 'wa', DEMO_DAY)[0];
+  const noReason = reducer(s, { type: 'task/drop', id: late.id, reason: '  ', date: DEMO_DAY, by: 'coord' });
+  assert.equal(leftFromEarlier(noReason.tasks, 'wa', DEMO_DAY).length, 1);
+  const dropped = reducer(s, { type: 'task/drop', id: late.id, reason: 'Valve replaced last week', date: DEMO_DAY, by: 'coord' });
+  assert.equal(leftFromEarlier(dropped.tasks, 'wa', DEMO_DAY).length, 0);
+  assert.equal(dropped.tasks.find(x => x.id === late.id)!.dropped!.reason, 'Valve replaced last week');
+});

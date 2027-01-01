@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Circle } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Circle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
@@ -67,12 +67,13 @@ export default function WeekView() {
             <ul className="flex flex-col divide-y">
               {tasks.map(task => (
                 <li key={task.id} className="flex items-start gap-3 py-2 text-sm">
-                  {task.done ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-700" /> : <Circle className="mt-0.5 size-4 shrink-0 text-amber-600" />}
+                  {task.done ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-700" /> : task.dropped ? <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> : <Circle className="mt-0.5 size-4 shrink-0 text-amber-600" />}
                   <span className="flex min-w-0 flex-col">
                     <span className={task.done ? 'text-muted-foreground' : 'font-medium'}>{lineText(taskLine(task), t)}</span>
                     <span className="text-xs text-muted-foreground">
                       {name(task.ownerId)} · {block(task.blockId)}
-                      {!task.done && day < today && <span className="text-amber-800"> · {t('not done, still on the list')}</span>}
+                      {task.dropped && <span> · {t('dropped: {reason}', { reason: task.dropped.reason })}</span>}
+                      {!task.done && !task.dropped && day < today && <span className="text-amber-800"> · {t('not done, still on the list')}</span>}
                     </span>
                   </span>
                 </li>
