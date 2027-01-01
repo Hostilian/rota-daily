@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download, PackageCheck, ShieldCheck, TriangleAlert } from 'lucide-react';
+import FarmSprays from '@/components/FarmSprays';
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
 import { intervals, isPlantProtection, recordCsv, recordRows } from '@/lib/sprayRecord';
 import { demoRecipes } from '@/lib/reportTemplates';
 import { inTank, isSprayed, isUseOff, mixLitres, needed, shortages, TANK_SIZES, tanks, useGapPct, usedFromLeft, type Product, type Recipe, type SprayUse } from '@/lib/spray';
+import { farm } from '@/farm';
 import { useStore } from '@/storeContext';
 
 // The spray sheet as the team prints it today, but calculated: pick the tank and read the amounts, last tank included.
@@ -22,6 +24,8 @@ export default function Spray() {
   return (
     <Page title={t('Spray sheet and store')}>
       <p className="text-sm text-muted-foreground">{t('The agronomist writes the dose once. Every tank amount is calculated from it, so there is no table to retype and no old copy to pick up by mistake.')}</p>
+      {farm && <FarmSprays farm={farm} />}
+      {farm && <h2 className="font-semibold">{t('How a sheet works in the app, with example data')}</h2>}
       {planned.length === 0 && <p className="text-lg font-semibold">{t('No spray is waiting.')}</p>}
       {planned.map(r => <Sheet key={r.code} recipe={r} />)}
       <Store />

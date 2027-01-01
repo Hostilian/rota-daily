@@ -17,7 +17,18 @@ export type Orchard = {
   leafN?: { date: string; pct: number; lab: string }[];
 };
 
-export type Farm = { name: string; source: string; builtOn: string; orchards: Orchard[]; soilRows?: number; water?: { report: string; dataUntil: string; systems: WaterSystem[] } };
+export type SpraySheet = {
+  file: string; code: string; operation: string; month: string | null; litresPerHa: number | null; systems: string[];
+  products: { name: string; per1000: number | null; perHa: number | null; note: string | null }[];
+};
+export type StockCount = { store: string; file: string; countedOn: string | null; items: { name: string; unit: string; qty: number }[] };
+
+export type Farm = {
+  name: string; source: string; builtOn: string; orchards: Orchard[]; soilRows?: number;
+  water?: { report: string; dataUntil: string; systems: WaterSystem[] };
+  spraySheets?: SpraySheet[];
+  stock?: StockCount[];
+};
 
 export const farm: Farm | null = (farmData as Farm | null) ?? null;
 export const isPrivateBuild = farm !== null;

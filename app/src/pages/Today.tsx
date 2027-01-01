@@ -99,7 +99,7 @@ export default function Today() {
         </div>
       </section>
 
-      {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, and Water shows the latest water report. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
+      {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
       <WeekView />
 
       {me.role === 'owner' && <OwnerNumbers />}

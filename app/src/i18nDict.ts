@@ -1,7 +1,19 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
-  'Blocks from above shows your own orchards and lab results, and Water shows the latest water report. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares e resultados de laboratório, e Água mostra o último relatório de rega. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
+  'Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares e resultados de laboratório, Água o último relatório de rega, e Pulverização as suas fichas de 2026 e a contagem do armazém. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
+  'Your spray sheets, 2026': 'As suas fichas de tratamento, 2026',
+  '{count} sheets from the treatments folder, newest first, with each product next to the last stock count. The sheets give no hectares, so totals and shortages are not worked out here.': '{count} fichas da pasta de tratamentos, da mais recente para a mais antiga, com cada produto ao lado da última contagem do armazém. As fichas não indicam hectares, por isso os totais e as faltas não são calculados aqui.',
+  'Earlier sheets ({count})': 'Fichas anteriores ({count})',
+  'Store count: {list}': 'Contagem do armazém: {list}',
+  'No operation name on the sheet': 'A ficha não tem nome de operação',
+  'Product, in mixing order': 'Produto, pela ordem da calda',
+  'Per hectare': 'Por hectare',
+  'In 1000 L': 'Em 1000 L',
+  'In store': 'No armazém',
+  'not given': 'não indicado',
+  'not in the count': 'não está na contagem',
+  'How a sheet works in the app, with example data': 'Como uma ficha funciona na aplicação, com dados de exemplo',
   'Soil is the average of the lab reports for each orchard. Leaf nitrogen is each leaf report, oldest first. Ranges differ by lab, so none are shown here.': 'O solo é a média das análises de cada pomar. O azoto foliar é cada análise foliar, da mais antiga para a mais recente. Os intervalos variam por laboratório, por isso não são mostrados aqui.',
   'No lab results found for this orchard.': 'Não foram encontradas análises para este pomar.',
   'organic matter {v}%': 'matéria orgânica {v}%',
