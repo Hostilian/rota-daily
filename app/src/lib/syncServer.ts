@@ -17,7 +17,7 @@ export type BlobStore = {
 // Phone notifications are optional: without them the server only stores and returns entries.
 export type Push = { send: Send; makeKeys: () => Keys };
 
-export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_000, reply: 500 };
+export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_000, reply: 500, farmBytes: 2_000_000 };
 // Wrong invites are counted per minute across all phones; past the limit no invite is accepted until the next minute,
 // so trying all 1,048,576 four-character invites would take far longer than an invite lives.
 export const INVITE_LIMITS = { wrongPerMinute: 30 };
@@ -105,13 +105,61 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     return json(200, { code: found.team });
   }
 
-  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite)$/);
+  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite|farm|members|remove)$/);
   if (!m) return json(404, { error: 'not found' });
   const code = m[1];
   const metaRaw = isCode(code) ? await store.get(`t/${code}/meta`) : null;
   if (!metaRaw) return json(404, { error: 'no such team' });
   const member = await memberOf(req, store, code, JSON.parse(metaRaw) as { members?: boolean });
   if (member === null) return json(401, { error: 'this phone is not a member of the team' });
+
+  // The farm's own data (orchards, water report, spray sheets, lab results, store counts) lives only here, for the
+  // team's phones. It is never in the app's code or its public build. Only teams with member keys have it.
+  if (m[2] === 'farm') {
+    if (!member) return json(403, { error: 'this team was started before phones had keys' });
+    const text = await req.text();
+    if (text.length > LIMITS.farmBytes) return json(413, { error: 'too large' });
+    let b: { farm?: unknown } = {};
+    try { b = JSON.parse(text || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    if ('farm' in b) {
+      if (member.role !== 'owner') return json(403, { error: 'only the owner loads the farm data' });
+      if (b.farm === null) { await store.delete?.(`t/${code}/farm`); return json(200, { farm: null }); }
+      const f = b.farm as { name?: unknown; orchards?: unknown };
+      if (!f || typeof f !== 'object' || typeof f.name !== 'string' || !Array.isArray(f.orchards)) return json(400, { error: 'not a farm file' });
+      await store.set(`t/${code}/farm`, JSON.stringify(b.farm));
+      return json(200, { saved: true });
+    }
+    const raw = await store.get(`t/${code}/farm`);
+    if (!raw) return json(404, { error: 'no farm data yet' });
+    return json(200, { farm: forRole(JSON.parse(raw) as FarmFile, member.role) });
+  }
+
+  // The phones in the team, for the owner and coordinator; the owner can take a phone out (a lost or old phone).
+  if (m[2] === 'members' || m[2] === 'remove') {
+    if (!member) return json(403, { error: 'this team was started before phones had keys' });
+    if (!isLead(member.role)) return json(403, { error: 'not yours to see' });
+    const prefix = `t/${code}/m/`;
+    if (m[2] === 'remove') {
+      if (member.role !== 'owner') return json(403, { error: 'only the owner takes a phone out' });
+      let b: { phone?: unknown } = {};
+      try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+      const mine = await subId(req.headers.get('x-member-key') ?? '');
+      if (typeof b.phone !== 'string' || !/^[A-Za-z0-9_-]{8,100}$/.test(b.phone)) return json(400, { error: 'which phone?' });
+      if (b.phone === mine) return json(400, { error: 'this is your own phone' });
+      if (!(await store.get(prefix + b.phone))) return json(404, { error: 'no such phone' });
+      await store.delete?.(prefix + b.phone);
+      return json(200, { removed: true });
+    }
+    const mine = await subId(req.headers.get('x-member-key') ?? '');
+    const phones = [];
+    for (const k of await store.list(prefix)) {
+      const raw = await store.get(k);
+      if (!raw) continue;
+      const x = JSON.parse(raw) as Member & { joined?: string };
+      phones.push({ phone: k.slice(prefix.length), personId: x.personId, role: x.role, joined: x.joined ?? null, thisPhone: k.slice(prefix.length) === mine });
+    }
+    return json(200, { phones });
+  }
 
   if (m[2] === 'invite') {
     // The owner or coordinator says who the invite is for; the phone that uses it becomes that person.
@@ -174,6 +222,14 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     if (raw) out.push(JSON.parse(raw) as Stored);
   }
   return json(200, { entries: out, more: keys.length > page.length, notified, refused, ...(member ? { me: member } : {}) });
+}
+
+// What each role gets of the farm file: a worker does not need lab values or the store counts.
+type FarmFile = { orchards?: Record<string, unknown>[]; stock?: unknown; [k: string]: unknown };
+export function forRole(f: FarmFile, role: Role): FarmFile {
+  if (role !== 'worker') return f;
+  const { stock: _stock, ...rest } = f;
+  return { ...rest, orchards: (f.orchards ?? []).map(({ soil: _soil, leafN: _leafN, ...o }) => o) };
 }
 
 export function memoryStore(): BlobStore & { data: Map<string, string> } {
