@@ -1,6 +1,32 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
+  // Spray record (EU 2023/564)
+  'Almond': 'Amendoeira',
+  'Area treated': 'Área tratada',
+  'Authorisation number': 'Número de autorização',
+  'authorisation number': 'número de autorização',
+  'start hour': 'hora de início',
+  'BBCH stage': 'estado BBCH',
+  'Crop (EPPO code)': 'Cultura (código EPPO)',
+  'Crop stage (BBCH)': 'Estado da cultura (BBCH)',
+  'Date and start hour': 'Data e hora de início',
+  'Dose': 'Dose',
+  'Download as a spreadsheet (CSV)': 'Descarregar como folha de cálculo (CSV)',
+  'EU rules (Implementing Regulation 2023/564) ask for an electronic, machine-readable record of every plant protection product use. Keep it for at least three years.': 'As regras da UE (Regulamento de Execução 2023/564) pedem um registo eletrónico, legível por máquina, de cada aplicação de produto fitofarmacêutico. Guarde-o pelo menos três anos.',
+  'No entry into {place} until {when}': 'Sem entrada em {place} até {when}',
+  'No harvest in {place} before {date}': 'Sem colheita em {place} antes de {date}',
+  'No plant protection product used yet. Fertilizers do not go in this record.': 'Ainda nenhum produto fitofarmacêutico aplicado. Os adubos não entram neste registo.',
+  'Pre-harvest interval not entered. Ask the agronomist before harvest.': 'Intervalo de segurança não introduzido. Pergunte ao agrónomo antes da colheita.',
+  'Re-entry interval not entered. Ask the agronomist before anyone goes in.': 'Intervalo de reentrada não introduzido. Pergunte ao agrónomo antes de alguém entrar.',
+  'Spray record': 'Registo do tratamento',
+  'Spray record for the inspector': 'Registo de tratamentos para a inspeção',
+  'Start hour': 'Hora de início',
+  'Still missing: {list}': 'Ainda falta: {list}',
+  'The law asks for both in the spray record of a plant protection product.': 'A lei pede ambos no registo de um produto fitofarmacêutico.',
+  'Where': 'Onde',
+  'two digits': 'dois dígitos',
+  '{count} lines in the record': '{count} linhas no registo',
   // Dropping a late task
   'Cancel': 'Cancelar',
   'Drop': 'Retirar',

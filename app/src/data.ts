@@ -87,7 +87,8 @@ export function seedState(): State {
     gapAsked: { 'S2|2027-06-21': 'wa' },
     absences: ['Xavier on leave, 7 to 9 July', 'Safety training on Thursday afternoon'],
     products: [
-      { id: 'pa', name: 'Fungicide', unit: 'L', stock: 64 },
+      // Invented label values. A real authorisation number and intervals come from the product label.
+      { id: 'pa', name: 'Fungicide', unit: 'L', stock: 64, plantProtection: true, authNo: 'EX-0001', reentryHours: 24, preHarvestDays: 30 },
       { id: 'pb', name: 'Potassium leaf feed', unit: 'kg', stock: 110 },
       { id: 'pc', name: 'Water conditioner', unit: 'kg', stock: 12 },
     ],

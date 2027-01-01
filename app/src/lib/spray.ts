@@ -1,9 +1,10 @@
 // One spray sheet: the agronomist writes the dose once, and every tank amount is calculated from it.
 // Nobody retypes a table, so one wrong cell cannot reach the tank. The demo never suggests a dose.
-export type Product = { id: string; name: string; unit: 'L' | 'kg'; stock: number };
+// plantProtection: a plant protection product, so each use needs a legal record. Label values are typed by the agronomist.
+export type Product = { id: string; name: string; unit: 'L' | 'kg'; stock: number; plantProtection?: boolean; authNo?: string | null; reentryHours?: number | null; preHarvestDays?: number | null };
 export type Dose = { productId: string; per1000: number }; // amount in 1000 L of mix, listed in mixing order
 export type Recipe = { code: string; operation: string; place: string; date: string; hectares: number; litresPerHa: number; doses: Dose[] };
-export type SprayUse = { code: string; date: string; used: Record<string, number> };
+export type SprayUse = { code: string; date: string; used: Record<string, number>; startTime?: string; bbch?: string };
 
 export const TANK_SIZES = [1000, 1500, 2000, 3000, 4000];
 export const USE_GAP_PCT = 10;

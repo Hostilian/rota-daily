@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PackageCheck, TriangleAlert } from 'lucide-react';
+import { Download, PackageCheck, ShieldCheck, TriangleAlert } from 'lucide-react';
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLang } from '@/i18n';
-import { formatDay, isoToday } from '@/lib/dates';
+import { demoNow, formatDay, formatTime, isoToday } from '@/lib/dates';
+import { intervals, isPlantProtection, recordCsv, recordRows } from '@/lib/sprayRecord';
 import { demoRecipes } from '@/lib/reportTemplates';
 import { inTank, isSprayed, isUseOff, mixLitres, needed, shortages, TANK_SIZES, tanks, useGapPct, usedFromLeft, type Product, type Recipe, type SprayUse } from '@/lib/spray';
 import { useStore } from '@/storeContext';
@@ -28,6 +29,7 @@ export default function Spray() {
         <h2 className="font-semibold">{t('Finished sprays')}</h2>
         {state.sprayUses.map(u => <Finished key={u.code} use={u} />)}
       </section>
+      <RecordExport />
     </Page>
   );
 }
@@ -105,11 +107,15 @@ function Finish({ recipe }: { recipe: Recipe }) {
   const { state, dispatch } = useStore();
   const amount = useAmount();
   const [left, setLeft] = useState<Record<string, string>>({});
+  const [startTime, setStartTime] = useState(() => formatTime(demoNow().toISOString(), 'en-GB'));
+  const [bbch, setBbch] = useState('');
   const items = recipe.doses.map(d => state.products.find(p => p.id === d.productId)!);
-  const valid = items.every(p => left[p.id] && Number(left[p.id]) >= 0 && Number(left[p.id]) <= p.stock);
+  const needsRecord = items.some(isPlantProtection);
+  const valid = items.every(p => left[p.id] && Number(left[p.id]) >= 0 && Number(left[p.id]) <= p.stock) && (!needsRecord || (/^\d{2}:\d{2}$/.test(startTime) && bbch.trim() !== ''));
   const finish = () => {
     const counted = Object.fromEntries(items.map(p => [p.id, Number(left[p.id])]));
-    dispatch({ type: 'spray/finish', use: { code: recipe.code, date: isoToday(), used: usedFromLeft(recipe, state.products, counted) } });
+    const record = needsRecord ? { startTime, bbch: bbch.trim() } : {};
+    dispatch({ type: 'spray/finish', use: { code: recipe.code, date: isoToday(), used: usedFromLeft(recipe, state.products, counted), ...record } });
   };
   return (
     <section className="flex flex-col gap-3 border-t pt-4">
@@ -126,6 +132,19 @@ function Finish({ recipe }: { recipe: Recipe }) {
           </div>
         ))}
       </div>
+      {needsRecord && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`start-${recipe.code}`}>{t('Start hour')}</Label>
+            <Input id={`start-${recipe.code}`} type="time" className="h-11" value={startTime} onChange={e => setStartTime(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`bbch-${recipe.code}`}>{t('Crop stage (BBCH)')}</Label>
+            <Input id={`bbch-${recipe.code}`} inputMode="numeric" className="h-11" placeholder={t('two digits')} value={bbch} onChange={e => setBbch(e.target.value)} />
+          </div>
+          <p className="self-end text-xs text-muted-foreground">{t('The law asks for both in the spray record of a plant protection product.')}</p>
+        </div>
+      )}
       <Button className="w-fit" disabled={!valid} onClick={finish}>{t('Save and finish the spray')}</Button>
     </section>
   );
@@ -213,6 +232,74 @@ function Finished({ use }: { use: SprayUse }) {
           </tbody>
         </table>
         {off && <p className="text-sm text-muted-foreground">{t('A difference is a question, not a verdict: another area sprayed, a spill, or a wrong count.')}</p>}
+        <LegalRecord use={use} />
+      </CardContent>
+    </Card>
+  );
+}
+
+const locationOf = (place: string, blocks: { id: string; name: string }[]): string => {
+  const block = blocks.find(b => b.name === place);
+  return block ? `${place} (${block.id})` : place;
+};
+
+// The record the law asks for, and the days nobody may walk in or harvest. Shown only for plant protection products.
+function LegalRecord({ use }: { use: SprayUse }) {
+  const { t, locale } = useLang();
+  const { state } = useStore();
+  const recipe = demoRecipes.find(r => r.code === use.code)!;
+  const rows = recordRows(use, recipe, state.products, locationOf(recipe.place, state.blocks));
+  if (rows.length === 0) return null;
+  const gaps = intervals(use, recipe, state.products);
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border p-3">
+      <p className="flex items-center gap-2 font-medium"><ShieldCheck className="size-4 text-emerald-700" /> {t('Spray record')}</p>
+      {rows.map(r => (
+        <dl key={r.product} className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm sm:grid-cols-4">
+          <dt className="text-muted-foreground">{t('Product')}</dt><dd>{t(r.product)}</dd>
+          <dt className="text-muted-foreground">{t('Authorisation number')}</dt><dd>{r.authorisation || '—'}</dd>
+          <dt className="text-muted-foreground">{t('Date and start hour')}</dt><dd>{formatDay(r.date, locale)} {r.startTime || '—'}</dd>
+          <dt className="text-muted-foreground">{t('Dose')}</dt><dd className="tabular-nums">{r.dosePerHa} {r.unit}</dd>
+          <dt className="text-muted-foreground">{t('Where')}</dt><dd>{r.location}</dd>
+          <dt className="text-muted-foreground">{t('Area treated')}</dt><dd className="tabular-nums">{r.hectares} ha</dd>
+          <dt className="text-muted-foreground">{t('Crop (EPPO code)')}</dt><dd>{t('Almond')} ({r.crop})</dd>
+          <dt className="text-muted-foreground">{t('Crop stage (BBCH)')}</dt><dd>{r.bbch || '—'}</dd>
+          {r.missing.length > 0 && <dd className="col-span-full text-amber-900">{t('Still missing: {list}', { list: r.missing.map(m => t(m)).join(', ') })}</dd>}
+        </dl>
+      ))}
+      {gaps.map(g => (
+        <div key={g.product} className="flex flex-col gap-1 rounded-md bg-red-50 p-2 text-sm text-red-950">
+          <p>{g.noEntryUntil ? t('No entry into {place} until {when}', { place: t(recipe.place), when: `${formatDay(g.noEntryUntil.slice(0, 10), locale)} ${formatTime(g.noEntryUntil, locale)}` }) : t('Re-entry interval not entered. Ask the agronomist before anyone goes in.')}</p>
+          <p>{g.noHarvestBefore ? t('No harvest in {place} before {date}', { place: t(recipe.place), date: formatDay(g.noHarvestBefore, locale) }) : t('Pre-harvest interval not entered. Ask the agronomist before harvest.')}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// All records of the year as one machine-readable file.
+function RecordExport() {
+  const { t } = useLang();
+  const { state } = useStore();
+  const rows = state.sprayUses.flatMap(u => {
+    const recipe = demoRecipes.find(r => r.code === u.code)!;
+    return recordRows(u, recipe, state.products, locationOf(recipe.place, state.blocks));
+  });
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([recordCsv(rows)], { type: 'text/csv' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'spray-record.csv' });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><ShieldCheck className="size-4" /> {t('Spray record for the inspector')}</CardTitle>
+        <CardDescription>{t('EU rules (Implementing Regulation 2023/564) ask for an electronic, machine-readable record of every plant protection product use. Keep it for at least three years.')}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="text-sm">{rows.length === 0 ? t('No plant protection product used yet. Fertilizers do not go in this record.') : t('{count} lines in the record', { count: rows.length })}</p>
+        <Button variant="outline" className="w-fit" disabled={rows.length === 0} onClick={download}><Download /> {t('Download as a spreadsheet (CSV)')}</Button>
       </CardContent>
     </Card>
   );
