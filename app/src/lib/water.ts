@@ -6,7 +6,7 @@ export type WaterSystem = {
   weeks: WaterWeek[];
   seasonPlan: number;
   seasonApplied: number;
-  nitrogen: { plan: number; applied: number }; // kg N per hectare, season so far
+  nitrogen: { plan: number; applied: number } | null; // kg N per hectare, season so far; null when the report has none
 };
 
 // Why a week was off plan, told by a person. The meter shows the gap and never the reason.

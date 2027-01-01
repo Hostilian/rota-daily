@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useLang } from '@/i18n';
+import { isPrivateBuild } from '@/farm';
 
 // Every page shows the demo label so no fake value can be mistaken for a live one.
-export default function Page({ title, subtitle, back, children }: { title: string; subtitle?: string; back?: boolean; children: ReactNode }) {
+// In a private build, a page that shows the farm's own data says so; every other page keeps the example label.
+export default function Page({ title, subtitle, back, farmData, children }: { title: string; subtitle?: string; back?: boolean; farmData?: boolean; children: ReactNode }) {
   const { t } = useLang();
   return (
     <>
@@ -26,7 +28,9 @@ export default function Page({ title, subtitle, back, children }: { title: strin
           <h1 className={`text-base font-semibold ${subtitle ? 'truncate' : 'line-clamp-2'}`}>{title}</h1>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>
+        {farmData && isPrivateBuild
+          ? <Badge variant="outline" className="ml-auto shrink-0 border-emerald-600/50 text-emerald-800">{t('Farm data, private')}</Badge>
+          : <Badge variant="outline" className="ml-auto shrink-0 border-amber-500/50 text-amber-700">{t('Example data')}</Badge>}
       </header>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 pb-28 md:p-6">{children}</div>
     </>

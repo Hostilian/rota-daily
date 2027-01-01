@@ -76,7 +76,10 @@ const system = (n: number, applied: number[], seasonApplied: number, nitrogenApp
   nitrogen: { plan: 160, applied: nitrogenApplied },
 });
 
-export const demoWater = {
+// A private build puts the farm's own water report here (see farm.ts); the public build and the tests use the example.
+const farmWater = (globalThis as { __rotaFarm?: { water?: { dataUntil: string; systems: WaterSystem[] } } }).__rotaFarm?.water;
+
+export const demoWater = farmWater ?? {
   dataUntil: '2027-06-27',
   systems: [
     system(1, [284, 299, 308, 316], 2105, 157),

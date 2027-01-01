@@ -20,6 +20,7 @@ import UndoBar from '@/components/UndoBar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLang, useLang, type Lang } from '@/i18n';
+import { farm as farmData } from '@/farm';
 
 type Screen = { to: string; label: string; icon: typeof Home };
 
@@ -69,7 +70,7 @@ export default function Layout() {
             </div>
             <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
               <span className="font-semibold">Rota Unica</span>
-              <span className="text-xs text-muted-foreground">Quinta do Exemplo</span>
+              <span className="text-xs text-muted-foreground">{farmData ? farmData.name : 'Quinta do Exemplo'}</span>
             </div>
           </div>
         </SidebarHeader>
@@ -95,7 +96,7 @@ export default function Layout() {
         </SidebarContent>
         <SidebarFooter>
           <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
-            <RotateCcw /> {t('Start the demo again')}
+            <RotateCcw /> {t('Reset the example data')}
           </Button>
           <div className="flex items-center gap-2 px-2 py-1">
             <Avatar className="size-8 shrink-0">

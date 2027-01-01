@@ -16,6 +16,9 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStore } from '@/storeContext';
 import { checkFirst } from '@/lib/checkFirst';
 import { formatDay, isoToday } from '@/lib/dates';
+import { leftFromEarlier } from '@/lib/days';
+import WeekView from '@/components/WeekView';
+import { farm } from '@/farm';
 import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { gapKey, isUnexplained, lastWeek } from '@/lib/water';
 import { lineText } from '@/lib/weeklyReport';
@@ -35,7 +38,7 @@ export default function Today() {
   const openUrgent = state.alerts.filter(a => a.level === 'urgent' && !a.acknowledged);
   const popup = openUrgent.find(a => a.authorId !== me.id); // nobody needs a pop-up for their own alert
   const todays = state.tasks.filter(task => task.date === today);
-  const mineOpen = todays.filter(task => task.ownerId === me.id && !task.done).length;
+  const mineOpen = todays.filter(task => task.ownerId === me.id && !task.done).length + leftFromEarlier(state.tasks, me.id, today).length;
   const teamDone = todays.filter(task => task.done).length;
 
   const headline = {
@@ -96,8 +99,9 @@ export default function Today() {
         </div>
       </section>
 
-      <FrostHeatCards />
-      <FieldFlags />
+      {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
+      <WeekView />
+
       {me.role === 'owner' && <OwnerNumbers />}
       {me.role === 'owner' && <TodayLogCard />}
       {me.role === 'worker' && (
@@ -133,6 +137,9 @@ export default function Today() {
           <CoverCard />
         </div>
       )}
+
+      <FrostHeatCards />
+      <FieldFlags />
 
       <Dialog open={me.role === 'coordinator' && popup !== undefined}>
         <DialogContent showCloseButton={false}>

@@ -19,6 +19,10 @@ export function logLine(state: State, action: Action): Line | null {
       if (task.done) return null; // an undone tick is a correction, not an event
       return doneLine(state, task);
     }
+    case 'task/drop': {
+      const task = state.tasks.find(x => x.id === action.id)!;
+      return { key: '{name} dropped a task: {task}. Reason: {reason}', vars: { name: person(action.by), task: taskLine(task), reason: action.reason.trim() } };
+    }
     case 'alert/add':
       return { key: 'Urgent: {text}', vars: { text: action.alert.text } };
     case 'alert/ack':

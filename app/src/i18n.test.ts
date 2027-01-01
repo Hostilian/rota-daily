@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ptDictionary } from './i18nDict.ts';
 import { seedState } from './data.ts';
 import { SPLIT_MOMENT_TEXT } from './lib/bloom.ts';
@@ -14,7 +15,7 @@ import { weeklySections } from './lib/weeklyReport.ts';
 import { TERMS } from './lib/works.ts';
 
 // Every English text shown on screen needs a Portuguese entry. This test fails when one is missing.
-const SOURCE = new URL('.', import.meta.url).pathname;
+const SOURCE = fileURLToPath(new URL('.', import.meta.url));
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {

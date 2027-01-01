@@ -17,7 +17,7 @@ export default function FieldFlags() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg"><ScanSearch className="size-5 text-sky-700" /> {t('New weak spots this summer')}</CardTitle>
-          <CardDescription>{t('Example from demo block 3, from the free satellite image')}</CardDescription>
+          <CardDescription>{t('Chaparral, from the free satellite image')}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="font-medium">{t('Walk the flagged squares first. Look for the cause on foot.')}</p>
@@ -31,7 +31,7 @@ export default function FieldFlags() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg"><Sprout className="size-5 text-emerald-700" /> {t('Soil flags from satellite and climate')}</CardTitle>
-          <CardDescription>{t('Example flags for demo block 3, not a soil test')}</CardDescription>
+          <CardDescription>{t('Chaparral, from satellite and climate. Not a soil test.')}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <ul className="flex flex-col divide-y">

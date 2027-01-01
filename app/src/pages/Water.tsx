@@ -1,5 +1,10 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Zap } from 'lucide-react';
 import Page from '@/components/Page';
+import { farm } from '@/farm';
+
+const farmWater = Boolean(farm?.water);
+import TestedCard from '@/components/TestedCard';
 import WaterGap from '@/components/WaterGap';
 import WhyCard from '@/components/WhyCard';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +26,7 @@ export default function Water() {
   const off = demoWater.systems.filter(isOffPlan);
 
   return (
-    <Page title={t('Water and fertilizer')} subtitle={t('Flow meters, data until {date}', { date: formatDay(demoWater.dataUntil, locale) })}>
+    <Page farmData={farmWater} title={t('Water and fertilizer')} subtitle={t('Flow meters, data until {date}', { date: formatDay(demoWater.dataUntil, locale) })}>
       <div>
         <p className="text-2xl font-semibold tracking-tight">{t('{off} of {total} systems were off plan last week', { off: off.length, total: demoWater.systems.length })}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t('Off plan means {pct}% or more away from the planned water. All figures are m³ per hectare.', { pct: WATER_GAP_PCT })}</p>
@@ -55,7 +60,7 @@ export default function Water() {
                   <span className="text-muted-foreground">{t('Season so far: {applied} of {plan} m³/ha', { applied: s.seasonApplied, plan: s.seasonPlan })}</span>
                   <span className="shrink-0 font-medium tabular-nums">{left >= 0 ? t('{left} left', { left }) : t('{over} over', { over: -left })}</span>
                 </div>
-                <p className="text-sm text-muted-foreground">{t('Nitrogen so far: {applied} of {plan} kg/ha', s.nitrogen)}</p>
+                <p className="text-sm text-muted-foreground">{s.nitrogen ? t('Nitrogen so far: {applied} of {plan} kg/ha', s.nitrogen) : t('No fertilizer figures in this report.')}</p>
                 <details className="text-sm">
                   <summary className="cursor-pointer text-muted-foreground">{t('Show the numbers')}</summary>
                   <table className="mt-2 w-full tabular-nums">
@@ -85,6 +90,15 @@ export default function Water() {
         })}
       </div>
       <Devices />
+      {/* rota-unica-rd research/pump-with-the-price-2026-12-28 (pass, observation-derived). */}
+      <TestedCard
+        icon={Zap}
+        title={t('Move the pump timer to about 14:00 from April 2027')}
+        about={t('For pumping into a tank or reservoir, with the new summer peak hours')}
+        action={t('Before April, check the power contract and how many hours the pumps run on a hot day.')}
+        tested={t('On Portuguese power prices, April to September, pumps that need 12 hours: the cheapest hours cost 33%, 42% and 48% less than all-day or night pumping (2024 to 2026). With the April 2027 peak hours, a plain timer around 14:00 saves 56%, close to the best 58%.')}
+        limit={t('Only with an hourly-price contract and spare pump hours. Not for watering trees at midday, which loses more water. Taxes and fixed charges left out.')}
+      />
     </Page>
   );
 }
@@ -119,7 +133,7 @@ function Devices() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('Meters and probes')}</CardTitle>
+        <CardTitle className="flex items-center gap-2">{t('Meters and probes')}{farmWater && <Badge variant="outline" className="border-amber-500/50 text-amber-700">{t('Example data')}</Badge>}</CardTitle>
         <CardDescription>{t('A meter that stops sends no alarm of its own, and the report looks fine without it.')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-x-8 sm:grid-cols-2">

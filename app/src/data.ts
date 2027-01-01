@@ -39,6 +39,7 @@ export function seedState(): State {
       { id: 't3', text: 'Record spray log', ownerId: 'coord', blockId: null, date: isoDay(0), done: true, photoIds: [] },
       { id: 't7', text: 'Clean the filters', ownerId: 'wa', blockId: 'B-01', date: isoDay(-1), done: true, photoIds: [] },
       { id: 't8', text: 'Mow between the rows', ownerId: 'wb', blockId: 'B-03', date: isoDay(-1), done: true, photoIds: [] },
+      { id: 't11', text: 'Check the valve at the end of the line', ownerId: 'wa', blockId: 'B-03', date: isoDay(-1), done: false, photoIds: [] },
     ],
     alerts: [
       { id: 'a1', level: 'urgent', text: 'Broken pipe near Ribeira, water is running', authorId: 'wb', createdAt: atTime('13:50'), acknowledged: false },
@@ -86,7 +87,8 @@ export function seedState(): State {
     gapAsked: { 'S2|2027-06-21': 'wa' },
     absences: ['Xavier on leave, 7 to 9 July', 'Safety training on Thursday afternoon'],
     products: [
-      { id: 'pa', name: 'Fungicide', unit: 'L', stock: 64 },
+      // Invented label values. A real authorisation number and intervals come from the product label.
+      { id: 'pa', name: 'Fungicide', unit: 'L', stock: 64, plantProtection: true, authNo: 'EX-0001', reentryHours: 24, preHarvestDays: 30 },
       { id: 'pb', name: 'Potassium leaf feed', unit: 'kg', stock: 110 },
       { id: 'pc', name: 'Water conditioner', unit: 'kg', stock: 12 },
     ],

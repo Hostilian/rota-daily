@@ -6,8 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // Installable PWA. App state lives in localStorage and photos in IndexedDB,
 // so once the shell is cached the app works without a signal.
+// A private build reads real farm data from a file outside the repository: ROTA_FARM_JSON=C:/.../farm.json.
+// Without it the app is the public demo and '@farm-data' is null.
+const farmJson = process.env.ROTA_FARM_JSON ? resolve(process.env.ROTA_FARM_JSON) : resolve(import.meta.dirname, './src/farm.none.json')
+
 export default defineConfig({
-  resolve: { alias: { '@': resolve(import.meta.dirname, './src') } },
+  resolve: { alias: { '@farm-data': farmJson, '@': resolve(import.meta.dirname, './src') } },
+  server: { fs: { allow: [import.meta.dirname, farmJson] } },
   plugins: [
     react(),
     tailwindcss(),
