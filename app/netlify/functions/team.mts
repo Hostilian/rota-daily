@@ -3,7 +3,7 @@
 // this file only connects it to the site's Netlify Blobs store and to web-push (MPL-2.0, used unchanged).
 import { getStore } from '@netlify/blobs';
 // @ts-expect-error web-push ships no types; only generateVAPIDKeys and sendNotification are used.
-import webpush from 'web-push';
+import { generateVAPIDKeys, sendNotification } from 'web-push';
 import { handle, type BlobStore, type Push } from '../../src/lib/syncServer.ts';
 
 function blobs(): BlobStore {
@@ -21,10 +21,10 @@ function blobs(): BlobStore {
 }
 
 const push: Push = {
-  makeKeys: () => webpush.generateVAPIDKeys(),
+  makeKeys: () => generateVAPIDKeys(),
   send: async (to, message, keys) => {
     try {
-      const r = await webpush.sendNotification(to, JSON.stringify(message), {
+      const r = await sendNotification(to, JSON.stringify(message), {
         TTL: 6 * 3600,
         vapidDetails: { subject: 'https://rotadaily.app', publicKey: keys.publicKey, privateKey: keys.privateKey },
       });
