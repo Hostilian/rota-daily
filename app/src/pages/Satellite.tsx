@@ -39,8 +39,8 @@ export default function Satellite() {
   return (
     <Page title={t('Satellite and soil')}>
       <section className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-white md:p-10">
-        <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance md:text-5xl">{t('Your whole farm, seen from space')}</h2>
-        <p className="mt-3 max-w-xl text-base text-emerald-100 md:text-lg">{t('Rota Unica turns satellite images into a clear answer for every field, so you know where to walk first.')}</p>
+        <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance md:text-5xl">{t('What to go and check, from the satellite')}</h2>
+        <p className="mt-3 max-w-xl text-base text-emerald-100 md:text-lg">{t('The free satellite images show which blocks changed or look weaker. Walk those first; what you see there tells you why.')}</p>
         <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
           {proof.map(p => (
             <div key={p.text} className="flex flex-col-reverse justify-end border-t border-white/25 pt-3">

@@ -4,7 +4,7 @@
 import type { Action, Role } from '../types.ts';
 
 // Decisions that spend money or settle a lab result: the owner's.
-const OWNER: Action['type'][] = ['work/decide', 'sample/decide'];
+const OWNER: Action['type'][] = ['work/decide', 'sample/decide', 'team/fresh'];
 // Running the farm: giving work, planning, stock, machines and reports. The owner and the coordinator.
 const LEAD: Action['type'][] = [
   'goal/add', 'goal/toggle', 'work/add', 'work/goOn', 'gap/ask', 'report/send', 'stock/delivery',
