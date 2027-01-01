@@ -37,4 +37,4 @@ const push: Push = {
 
 export default (req: Request) => handle(req, blobs(), Date.now, push);
 
-export const config = { path: ['/api/team/new', '/api/team/*', '/api/push/key', '/api/invite/*'] };
+export const config = { path: ['/api/team/new', '/api/team/*', '/api/push/key', '/api/invite/*', '/api/link/*'] };
