@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench, Scissors } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, SprayCan, Sprout, Warehouse, Wrench, Scissors } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -43,8 +43,9 @@ const farm: Screen[] = [
   { to: '/phenology', label: 'Bloom and hull split', icon: Sprout },
   { to: '/blocks', label: 'Blocks from above', icon: MapIcon },
 ];
-// Research, kept apart from the daily work.
-const research: Screen[] = [{ to: '/satellite', label: 'Satellite and soil', icon: Satellite }];
+// A worker's phone shows the screens for their own work; the water report, reports, crews register and lab samples
+// are for the owner and the coordinator. The Satellite page is reached from Blocks from above.
+const LEADS_ONLY = ['/water', '/reports', '/crews', '/samples'];
 
 // shadcn/ui sidebar: a side bar on desktop. Phones get a tab bar, and the full menu as a sheet opened from the header.
 export default function Layout() {
@@ -52,6 +53,9 @@ export default function Layout() {
   const me = state.people.find(p => p.id === state.me)!;
   const { lang, t } = useLang();
   const initials = me.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const worker = (sharing.role ?? me.role) === 'worker';
+  const shown = (list: Screen[]) => (worker ? list.filter(s => !LEADS_ONLY.includes(s.to)) : list);
+  const dailyShown = shown(daily);
 
   const link = (item: Screen) => (
     <SidebarMenuItem key={item.to}>
@@ -82,19 +86,13 @@ export default function Layout() {
           <SidebarGroup>
             <SidebarGroupLabel>{t('Daily')}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{daily.map(link)}</SidebarMenu>
+              <SidebarMenu>{dailyShown.map(link)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarGroup>
             <SidebarGroupLabel>{t('Farm')}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{farm.filter(s => s.to !== '/crews' || sharing.role !== 'worker').map(link)}</SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>{t('Research')}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>{research.map(link)}</SidebarMenu>
+              <SidebarMenu>{shown(farm).map(link)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -141,7 +139,7 @@ export default function Layout() {
         <Outlet />
         <UndoBar />
         <nav aria-label={t('Main screens')} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
-          {daily.map(({ to, label, icon: Icon }) => (
+          {dailyShown.filter(s => worker || s.to !== '/crew-day').map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-1 text-xs ${isActive ? 'font-semibold text-emerald-800' : 'text-muted-foreground'}`}>
               <Icon className="size-5" />
               {t(label)}

@@ -224,11 +224,12 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
   return json(200, { entries: out, more: keys.length > page.length, notified, refused, ...(member ? { me: member } : {}) });
 }
 
-// What each role gets of the farm file: a worker does not need lab values or the store counts.
+// What each role gets of the farm file: lab values, store counts and the water report are for the owner and the
+// coordinator, not a worker's phone.
 type FarmFile = { orchards?: Record<string, unknown>[]; stock?: unknown; [k: string]: unknown };
 export function forRole(f: FarmFile, role: Role): FarmFile {
   if (role !== 'worker') return f;
-  const { stock: _stock, ...rest } = f;
+  const { stock: _stock, water: _water, ...rest } = f;
   return { ...rest, orchards: (f.orchards ?? []).map(({ soil: _soil, leafN: _leafN, ...o }) => o) };
 }
 

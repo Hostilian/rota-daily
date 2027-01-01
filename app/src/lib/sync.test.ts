@@ -215,7 +215,7 @@ test('farm data: only the team phones read it, each role its part, and a removed
   };
   const coord = await join('coord', 'coordinator');
   const worker = await join('wa', 'worker');
-  const farmFile = { name: 'F', orchards: [{ id: 'o1', name: 'A', polygon: [], soil: { pH: 7 }, leafN: [{ date: 'd', pct: 2, lab: 'L' }] }], stock: [{ store: 's' }] };
+  const farmFile = { name: 'F', water: { report: 'r', dataUntil: 'd', systems: [] }, orchards: [{ id: 'o1', name: 'A', polygon: [], soil: { pH: 7 }, leafN: [{ date: 'd', pct: 2, lab: 'L' }] }], stock: [{ store: 's' }] };
   const farm = (key?: string, body: unknown = {}) => handle(post(`/api/team/${owner.code}/farm`, body, key), store);
   assert.equal((await farm(owner.key)).status, 404, 'nothing loaded yet');
   assert.equal((await farm(coord, { farm: farmFile })).status, 403, 'only the owner loads it');
@@ -227,6 +227,7 @@ test('farm data: only the team phones read it, each role its part, and a removed
   assert.deepEqual(asCoord.orchards[0].soil, { pH: 7 });
   const asWorker = (await (await farm(worker)).json() as { farm: Record<string, unknown> & { orchards: Record<string, unknown>[] } }).farm;
   assert.equal(asWorker.stock, undefined);
+  assert.equal(asWorker.water, undefined);
   assert.equal(asWorker.orchards[0].soil, undefined);
   assert.equal(asWorker.orchards[0].leafN, undefined);
   // The owner lists the phones and takes the worker's out; that phone can no longer read or sync.
