@@ -111,3 +111,35 @@ test('what the server stored leaves the phone\'s queue', () => {
   assert.equal(t2.pending.length, 0);
   assert.equal(t2.stored.length, 1);
 });
+
+test('an entry naming someone the app does not know is skipped, so no page breaks', () => {
+  const seed = seedState();
+  const alert = { id: 'zz', level: 'urgent' as const, text: 'x', authorId: 'nobody', createdAt: '2027-06-30T10:00:00.000Z', acknowledged: false };
+  const s = rebuild(seed.me, [{ id: 'e1', seq: '1', at: '2027-06-30T10:00:00.000Z', by: seed.people[0].id, action: { type: 'alert/add', alert } as never }], []);
+  assert.equal(s.alerts.some(a => a.id === 'zz'), false);
+  const s2 = rebuild(seed.me, [{ id: 'e2', seq: '2', at: '2027-06-30T10:00:00.000Z', by: 'nobody', action: { type: 'inbox/read', id: 'm' } as never }], []);
+  assert.deepEqual(s2.log, seed.log);
+});
+
+test('a 4-letter invite works once, runs out after 10 minutes, and guessing is cut short', async () => {
+  const store = memoryStore();
+  let clock = Date.UTC(2027, 0, 1, 12);
+  const now = () => clock;
+  const post = (path: string) => handle(new Request(`http://x${path}`, { method: 'POST' }), store, now);
+  const { code } = await (await post('/api/team/new')).json() as { code: string };
+  const { invite } = await (await post(`/api/team/${code}/invite`)).json() as { invite: string };
+  assert.equal(invite.length, 4);
+  assert.deepEqual(await (await post(`/api/invite/${invite.toLowerCase()}`)).json(), { code });
+  assert.equal((await post(`/api/invite/${invite}`)).status, 404); // used
+  const { invite: late } = await (await post(`/api/team/${code}/invite`)).json() as { invite: string };
+  clock += 11 * 60_000;
+  assert.equal((await post(`/api/invite/${late}`)).status, 404); // run out
+  assert.equal((await post('/api/team/ZZZZZZZZZZZZ/invite')).status, 404); // no such team
+  clock += 60_000; // a fresh minute, so the wrong tries above do not count
+  const statuses: number[] = [];
+  for (let i = 0; i < 35; i++) statuses.push((await post('/api/invite/QQQQ')).status);
+  assert.equal(statuses.filter(x => x === 404).length, 30);
+  assert.equal(statuses.at(-1), 429);
+  clock += 60_000;
+  assert.equal((await post('/api/invite/QQQQ')).status, 404); // a new minute
+});

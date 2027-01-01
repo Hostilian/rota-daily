@@ -2,7 +2,7 @@
 // has not seen; it never reads or changes what is in them. Runs as a Netlify Function (netlify/functions/team.mts)
 // on Netlify Blobs, and in the tests on a memory store.
 import type { Entry, Stored } from './teamCode.ts';
-import { isCode, newCode } from './teamCode.ts';
+import { INVITE_MINUTES, isCode, isInvite, newCode, newInvite } from './teamCode.ts';
 import { notify, pushKeys, subId, validSubscription, type Keys, type Send } from './pushServer.ts';
 
 export type BlobStore = {
@@ -16,6 +16,9 @@ export type BlobStore = {
 export type Push = { send: Send; makeKeys: () => Keys };
 
 export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_000, reply: 500 };
+// Wrong invites are counted per minute across all phones; past the limit no invite is accepted until the next minute,
+// so trying all 1,048,576 four-character invites would take far longer than an invite lives.
+export const INVITE_LIMITS = { wrongPerMinute: 30 };
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 const LOCAL_ONLY = ['me/set', 'demo/reset'];
 
@@ -50,10 +53,39 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     return json(200, { publicKey: (await pushKeys(store, push.makeKeys)).publicKey });
   }
 
-  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push)$/);
+  const inv = path.match(/^\/api\/invite\/([A-Za-z0-9]+)$/);
+  if (inv) {
+    const minute = Math.floor(now() / 60000);
+    const wrongKey = `invite-wrong/${minute}`;
+    const wrong = Number((await store.get(wrongKey)) ?? 0);
+    if (wrong >= INVITE_LIMITS.wrongPerMinute) return json(429, { error: 'too many tries, wait a minute' });
+    const code = inv[1].toUpperCase();
+    const raw = isInvite(code) ? await store.get(`invite/${code}`) : null;
+    const found = raw ? JSON.parse(raw) as { team: string; expires: number } : null;
+    if (!found || found.expires < now()) {
+      await store.set(wrongKey, String(wrong + 1));
+      if (found) await store.delete?.(`invite/${code}`);
+      return json(404, { error: 'no such invite' });
+    }
+    await store.delete?.(`invite/${code}`); // one phone per invite
+    return json(200, { code: found.team });
+  }
+
+  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite)$/);
   if (!m) return json(404, { error: 'not found' });
   const code = m[1];
   if (!isCode(code) || !(await store.get(`t/${code}/meta`))) return json(404, { error: 'no such team' });
+
+  if (m[2] === 'invite') {
+    for (let i = 0; i < 5; i++) {
+      const invite = newInvite();
+      if (await store.get(`invite/${invite}`)) continue;
+      const expires = now() + INVITE_MINUTES * 60000;
+      await store.set(`invite/${invite}`, JSON.stringify({ team: code, expires }));
+      return json(201, { invite, expires: new Date(expires).toISOString() });
+    }
+    return json(500, { error: 'could not make an invite' });
+  }
 
   if (m[2] === 'push') {
     let b: { subscription?: unknown; personId?: unknown; lang?: unknown; off?: unknown };
@@ -84,7 +116,7 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     await store.set(`t/${code}/id/${e.id}`, seq);
     fresh.push(stored);
   }
-  if (push && fresh.length) await notify(store, code, fresh, push.send, await pushKeys(store, push.makeKeys));
+  const notified = push && fresh.length ? await notify(store, code, fresh, push.send, await pushKeys(store, push.makeKeys)) : { sent: 0, failed: [] };
 
   const prefix = `t/${code}/e/`;
   const keys = (await store.list(prefix)).map(k => k.slice(prefix.length)).filter(s => s > after).sort();
@@ -94,7 +126,7 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     const raw = await store.get(prefix + seq);
     if (raw) out.push(JSON.parse(raw) as Stored);
   }
-  return json(200, { entries: out, more: keys.length > page.length });
+  return json(200, { entries: out, more: keys.length > page.length, notified });
 }
 
 export function memoryStore(): BlobStore & { data: Map<string, string> } {

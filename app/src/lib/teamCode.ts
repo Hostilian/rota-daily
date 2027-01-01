@@ -15,3 +15,13 @@ export function newCode(random: (n: number) => Uint8Array = n => crypto.getRando
 export const cleanCode = (s: string): string => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const isCode = (s: string): boolean => new RegExp(`^[${ALPHABET}]{${CODE_LENGTH}}$`).test(s);
 export const showCode = (c: string): string => c.replace(/(.{4})(?=.)/g, '$1-');
+
+// A short invite to read out or type: 4 characters, good for 10 minutes and for one phone. It is swapped on the
+// server for the long team code, which then stays on the phone. Guessing one is cut short by the server (see
+// INVITE_LIMITS in syncServer.ts).
+export const INVITE_LENGTH = 4;
+export const INVITE_MINUTES = 10;
+export function newInvite(random: (n: number) => Uint8Array = n => crypto.getRandomValues(new Uint8Array(n))): string {
+  return [...random(INVITE_LENGTH)].map(b => ALPHABET[b % ALPHABET.length]).join('');
+}
+export const isInvite = (s: string): boolean => new RegExp(`^[${ALPHABET}]{${INVITE_LENGTH}}$`).test(s);
