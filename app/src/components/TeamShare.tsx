@@ -5,27 +5,41 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLang } from '@/i18n';
+import { isLead, mayInvite } from '@/lib/roles';
 import { cleanCode, isCode, showCode } from '@/lib/sync';
 import { INVITE_LENGTH } from '@/lib/teamCode';
 import { useStore } from '@/storeContext';
+import type { Role } from '@/types';
 import TeamNotify from './TeamNotify';
 
-// Sharing between phones: start a team, join one with its code or link, see how the last sync went, or leave.
+const ROLE_NAME: Record<Role, string> = { owner: 'Owner', coordinator: 'Coordinator', worker: 'Worker' };
+const NEW = '__new';
+
+// Sharing between phones. The phone that starts a team is the person chosen on it; the owner or coordinator then adds
+// each person with a QR code or a 4-letter invite, and that phone becomes that person for good.
 export default function TeamShare() {
   const { t, locale } = useLang();
-  const { sharing } = useStore();
+  const { state, dispatch, sharing } = useStore();
   const [typed, setTyped] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [invite, setInvite] = useState<{ code: string; expires: string } | null>(null);
+  const [invite, setInvite] = useState<{ code: string; expires: string; name: string } | null>(null);
   const [inviting, setInviting] = useState(false);
   const [joining, setJoining] = useState(false);
-  const link = sharing.code ? `${location.origin}${location.pathname}?team=${sharing.code}` : '';
-  // The QR code holds the link with the long team code, so scanning it joins without typing anything.
-  const qr = useMemo(() => (link ? renderSVG(link, { border: 1, pixelSize: 4 }) : ''), [link]);
+  const [who, setWho] = useState<string>('');
+  const [newName, setNewName] = useState('');
+  const [newRole, setNewRole] = useState<Role>('worker');
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const me = state.people.find(p => p.id === (sharing.person ?? state.me));
+  const oldTeam = !!sharing.code && !sharing.role; // started before phones had their own key
+  const link = invite ? `${location.origin}${location.pathname}?invite=${invite.code}`
+    : oldTeam ? `${location.origin}${location.pathname}?team=${sharing.code}` : '';
+  // The QR code holds a link with the invite, so scanning it joins without typing anything.
+  const qr = useMemo(() => (link ? renderSVG(link, { border: 1, pixelSize: 4 }) : ''), [link]);
+  const invitable = sharing.role ? state.people.filter(p => p.id !== sharing.person && mayInvite(sharing.role!, p.role)) : [];
 
   const status = {
     off: '',
@@ -33,7 +47,7 @@ export default function TeamShare() {
     ok: sharing.lastOk ? t('Up to date at {time}', { time: time(sharing.lastOk) }) : t('Up to date'),
     offline: t('No signal. Changes stay on this phone and go when it is back.'),
     failed: t('The server did not answer. Changes stay on this phone and the app tries again.'),
-    gone: t('The server does not know this team code. Check the code or start a new team.'),
+    gone: t('The server does not know this phone in this team. Ask the owner or coordinator for a new invite.'),
   }[sharing.status];
 
   const start = async () => {
@@ -42,29 +56,33 @@ export default function TeamShare() {
     try { await sharing.create(); } catch { setProblem(t('Could not start a team. Check the signal and try again.')); }
     setStarting(false);
   };
-  // A short invite is swapped on the server for the team code; the long code or the link also work.
   const join = async () => {
     setProblem(null);
-    const c = cleanCode(typed.includes('team=') ? typed.split('team=')[1] : typed);
+    const c = cleanCode(typed.includes('team=') ? typed.split('team=')[1] : typed.includes('invite=') ? typed.split('invite=')[1] : typed);
     if (isCode(c)) { sharing.join(c); return; }
     if (c.length !== INVITE_LENGTH) { setProblem(t('Type the 4-letter invite from a phone already in the team.')); return; }
     setJoining(true);
-    try {
-      const r = await fetch(`/api/invite/${c}`, { method: 'POST' });
-      if (r.status === 429) setProblem(t('Too many tries. Wait a minute and try again.'));
-      else if (!r.ok) setProblem(t('That invite is not known or has run out. Ask for a new one.'));
-      else sharing.join((await r.json() as { code: string }).code);
-    } catch { setProblem(t('Could not reach the server. Check the signal and try again.')); }
+    const r = await sharing.joinInvite(c);
+    if (r === 'busy') setProblem(t('Too many tries. Wait a minute and try again.'));
+    else if (r === 'unknown') setProblem(t('That invite is not known or has run out. Ask for a new one.'));
+    else if (r === 'offline') setProblem(t('Could not reach the server. Check the signal and try again.'));
     setJoining(false);
   };
+  // Someone new is added to the team's people first, then invited as that person.
   const makeInvite = async () => {
-    if (!sharing.code) return;
-    setInviting(true); setProblem(null);
+    setProblem(null);
+    let person = state.people.find(p => p.id === who);
+    if (who === NEW) {
+      if (!newName.trim()) { setProblem(t('Write the new person’s name.')); return; }
+      person = { id: `p-${crypto.randomUUID().slice(0, 8)}`, name: newName.trim(), role: newRole };
+      dispatch({ type: 'person/add', person });
+    }
+    if (!person) { setProblem(t('Choose who the invite is for.')); return; }
+    setInviting(true);
     try {
-      const r = await fetch(`/api/team/${sharing.code}/invite`, { method: 'POST' });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json() as { invite: string; expires: string };
-      setInvite({ code: j.invite, expires: j.expires });
+      const j = await sharing.invite({ personId: person.id, role: person.role });
+      setInvite({ ...j, name: person.name });
+      setNewName('');
     } catch { setProblem(t('Could not make an invite. Check the signal and try again.')); }
     setInviting(false);
   };
@@ -80,7 +98,7 @@ export default function TeamShare() {
           {sharing.code && sharing.pending > 0 && <span className="ml-auto rounded bg-amber-100 px-1.5 text-xs text-amber-900">{sharing.pending}</span>}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('Share with the team')}</DialogTitle>
           <DialogDescription>
@@ -89,26 +107,55 @@ export default function TeamShare() {
         </DialogHeader>
         {sharing.code ? (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">{t('Add someone: they scan this with their phone camera')}</p>
-              <div className="self-start rounded-md border bg-white p-2 [&_svg]:size-44" aria-label={t('QR code to join the team')} dangerouslySetInnerHTML={{ __html: qr }} />
-              {invite ? (
-                <p className="text-sm">{t('Or they type this invite in “Join”:')} <span className="ml-1 font-mono text-2xl font-semibold tracking-widest">{invite.code}</span> <span className="text-muted-foreground">{t('(works once, until {time})', { time: time(invite.expires) })}</span></p>
-              ) : (
-                <Button variant="outline" className="self-start" onClick={makeInvite} disabled={inviting}><UserPlus /> {t('Make a 4-letter invite instead')}</Button>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="team-link">{t('Or send them this link')}</Label>
-              <div className="flex gap-2">
-                <Input id="team-link" readOnly value={link} onFocus={e => e.currentTarget.select()} />
-                <Button variant="outline" onClick={copy}><Copy /> {copied ? t('Copied') : t('Copy')}</Button>
+            {sharing.role && me && (
+              <p className="text-sm">{t('This phone is {name} ({role}).', { name: t(me.name), role: t(ROLE_NAME[sharing.role]) })}</p>
+            )}
+            {sharing.role && isLead(sharing.role) && (
+              <div className="flex flex-col gap-2 rounded-lg border p-3">
+                <p className="text-sm font-medium">{t('Add someone to the team')}</p>
+                <Select value={who} onValueChange={v => { setWho(v); setInvite(null); }}>
+                  <SelectTrigger className="w-full" aria-label={t('Who is the invite for?')}><SelectValue placeholder={t('Who is the invite for?')} /></SelectTrigger>
+                  <SelectContent>
+                    {invitable.map(p => <SelectItem key={p.id} value={p.id}>{t(p.name)} · {t(ROLE_NAME[p.role])}</SelectItem>)}
+                    <SelectItem value={NEW}>{t('Someone new…')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {who === NEW && (
+                  <div className="flex gap-2">
+                    <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder={t('Name')} aria-label={t('Name')} maxLength={60} />
+                    <Select value={newRole} onValueChange={v => setNewRole(v as Role)}>
+                      <SelectTrigger className="w-40" aria-label={t('Role')}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {(['worker', 'coordinator', 'owner'] as Role[]).filter(r => mayInvite(sharing.role!, r)).map(r => <SelectItem key={r} value={r}>{t(ROLE_NAME[r])}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                {!invite && <Button className="self-start" onClick={() => void makeInvite()} disabled={inviting || !who}><UserPlus /> {inviting ? t('Making…') : t('Make an invite')}</Button>}
+                {invite && (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm">{t('For {name}: scan this with the phone camera, or type the invite in “Join”.', { name: t(invite.name) })}</p>
+                    <div className="self-start rounded-md border bg-white p-2 [&_svg]:size-44" aria-label={t('QR code to join the team')} dangerouslySetInnerHTML={{ __html: qr }} />
+                    <p><span className="font-mono text-3xl font-semibold tracking-widest">{invite.code}</span> <span className="text-sm text-muted-foreground">{t('(works once, until {time})', { time: time(invite.expires) })}</span></p>
+                    <div className="flex gap-2">
+                      <Input readOnly value={link} onFocus={e => e.currentTarget.select()} aria-label={t('Or send them this link')} />
+                      <Button variant="outline" onClick={copy}><Copy /> {copied ? t('Copied') : t('Copy')}</Button>
+                    </div>
+                    <Button variant="ghost" className="self-start" onClick={() => { setInvite(null); setWho(''); }}>{t('Add someone else')}</Button>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
+            {oldTeam && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm">{t('This team was started before each phone had its own key, so anyone with its link can act as anyone. Start a new team to tie each phone to its person.')}</p>
+                <div className="self-start rounded-md border bg-white p-2 [&_svg]:size-44" aria-label={t('QR code to join the team')} dangerouslySetInnerHTML={{ __html: qr }} />
+              </div>
+            )}
             <p className={`text-sm ${sharing.status === 'failed' || sharing.status === 'gone' ? 'text-red-700' : sharing.status === 'offline' ? 'text-amber-800' : ''}`}>
               {status}{sharing.pending > 0 && ` ${t('{count} changes still to send.', { count: sharing.pending })}`}
             </p>
-            <p className="text-sm text-muted-foreground">{t('Anyone with the link or QR code can see and change the team’s lists, so keep them within the team. Team code: {code}', { code: showCode(sharing.code) })}</p>
+            {sharing.refused > 0 && <p className="text-sm text-amber-800">{t('Changes this phone’s person may not make were not kept: {count}.', { count: sharing.refused })}</p>}
             <TeamNotify code={sharing.code} />
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => void sharing.syncNow()} disabled={sharing.status === 'syncing'}><RefreshCw /> {t('Sync now')}</Button>
@@ -117,6 +164,7 @@ export default function TeamShare() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
+            <p className="text-sm">{t('Starting a team makes this phone {name} ({role}). Choose who you are first, under “Signed in as”.', { name: me ? t(me.name) : '', role: me ? t(ROLE_NAME[me.role]) : '' })}</p>
             <Button onClick={start} disabled={starting}>{starting ? t('Starting…') : t('Start a team')}</Button>
             <div className="flex flex-col gap-2">
               <Label htmlFor="team-code">{t('Or join with the 4-letter invite from a phone in the team')}</Label>
@@ -125,7 +173,7 @@ export default function TeamShare() {
                 <Button variant="outline" onClick={() => void join()} disabled={!typed.trim() || joining}>{joining ? t('Joining…') : t('Join')}</Button>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">{t('A new team starts from the example data. The team’s changes are kept on the app’s server, and anyone with the code can see them.')}</p>
+            <p className="text-sm text-muted-foreground">{t('A new team starts from the example data. The team’s changes are kept on the app’s server, and only phones with an invite can read them.')}</p>
           </div>
         )}
         {problem && <p className="text-sm text-red-700">{problem}</p>}

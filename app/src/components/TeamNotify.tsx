@@ -20,9 +20,14 @@ function toKey(base64url: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+// The phone's member key, kept with the team (see store.tsx), so the server knows whose phone this is.
+function memberHeader(): Record<string, string> {
+  try { const k = (JSON.parse(localStorage.getItem('rota-team-v1') ?? 'null') as { key?: string } | null)?.key; return k ? { 'x-member-key': k } : {}; } catch { return {}; }
+}
+
 async function tellServer(code: string, subscription: PushSubscription, personId: string, lang: string, off = false) {
   const r = await fetch(`/api/team/${code}/push`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', headers: { 'content-type': 'application/json', ...memberHeader() },
     body: JSON.stringify({ subscription: subscription.toJSON(), personId, lang, off }),
   });
   if (!r.ok) throw new Error(String(r.status));

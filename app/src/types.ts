@@ -92,6 +92,7 @@ export type WeeklyReport = { id: string; authorId: string; from: string; to: str
 export type Action =
   | { type: 'demo/reset' }
   | { type: 'me/set'; id: string }
+  | { type: 'person/add'; person: Person }
   | { type: 'task/add'; task: Task }
   | { type: 'task/toggle'; id: string; done?: boolean } // done: set to this; missing: flip (shared phones always send it)
   | { type: 'task/drop'; id: string; reason: string; date: string; by: string }

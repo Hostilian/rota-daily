@@ -2,7 +2,9 @@
 // has not seen; it never reads or changes what is in them. Runs as a Netlify Function (netlify/functions/team.mts)
 // on Netlify Blobs, and in the tests on a memory store.
 import type { Entry, Stored } from './teamCode.ts';
-import { INVITE_MINUTES, isCode, isInvite, newCode, newInvite } from './teamCode.ts';
+import { INVITE_MINUTES, isCode, isInvite, isKey, newCode, newInvite, newKey } from './teamCode.ts';
+import { allowed, isLead, mayInvite } from './roles.ts';
+import type { Role } from '../types.ts';
 import { notify, pushKeys, subId, validSubscription, type Keys, type Send } from './pushServer.ts';
 
 export type BlobStore = {
@@ -34,16 +36,44 @@ export function validEntry(e: unknown): e is Entry {
 
 const seqOf = (now: number, id: string) => `${String(now).padStart(15, '0')}-${id}`;
 
+// A member is one phone: the person it belongs to and that person's role. Teams started before member keys existed
+// have none and work as before (anyone with the team code); every team started since checks each phone.
+type Member = { personId: string; role: Role };
+const ROLES: Role[] = ['owner', 'coordinator', 'worker'];
+const PERSON = /^[A-Za-z0-9_-]{1,40}$/;
+const validMember = (b: { personId?: unknown; role?: unknown }): b is Member =>
+  typeof b.personId === 'string' && PERSON.test(b.personId) && ROLES.includes(b.role as Role);
+
+async function addMember(store: BlobStore, code: string, m: Member & { name?: string }): Promise<string> {
+  const key = newKey();
+  await store.set(`t/${code}/m/${await subId(key)}`, JSON.stringify({ personId: m.personId, role: m.role, joined: new Date().toISOString() }));
+  return key;
+}
+
+// undefined: an old team without member keys. null: a new team and this phone has no valid key.
+async function memberOf(req: Request, store: BlobStore, code: string, meta: { members?: boolean }): Promise<Member | null | undefined> {
+  if (!meta.members) return undefined;
+  const key = req.headers.get('x-member-key');
+  if (!isKey(key)) return null;
+  const raw = await store.get(`t/${code}/m/${await subId(key)}`);
+  return raw ? JSON.parse(raw) as Member : null;
+}
+
 export async function handle(req: Request, store: BlobStore, now: () => number = Date.now, push?: Push): Promise<Response> {
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
 
   if (path === '/api/team/new') {
+    // The phone that starts the team says who it is; it becomes that person, with that role, in its own team.
+    let b: { personId?: unknown; role?: unknown } = {};
+    try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    const first: Member = validMember(b) ? { personId: b.personId, role: b.role } : { personId: 'owner', role: 'owner' };
     for (let i = 0; i < 3; i++) {
       const code = newCode();
       if (await store.get(`t/${code}/meta`)) continue;
-      await store.set(`t/${code}/meta`, JSON.stringify({ created: new Date(now()).toISOString() }));
-      return json(201, { code });
+      await store.set(`t/${code}/meta`, JSON.stringify({ created: new Date(now()).toISOString(), members: true }));
+      const key = await addMember(store, code, first);
+      return json(201, { code, key, ...first });
     }
     return json(500, { error: 'could not make a code' });
   }
@@ -61,27 +91,39 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     if (wrong >= INVITE_LIMITS.wrongPerMinute) return json(429, { error: 'too many tries, wait a minute' });
     const code = inv[1].toUpperCase();
     const raw = isInvite(code) ? await store.get(`invite/${code}`) : null;
-    const found = raw ? JSON.parse(raw) as { team: string; expires: number } : null;
+    const found = raw ? JSON.parse(raw) as { team: string; expires: number; personId?: string; role?: Role } : null;
     if (!found || found.expires < now()) {
       await store.set(wrongKey, String(wrong + 1));
       if (found) await store.delete?.(`invite/${code}`);
       return json(404, { error: 'no such invite' });
     }
     await store.delete?.(`invite/${code}`); // one phone per invite
+    if (found.personId && found.role) {
+      const m: Member = { personId: found.personId, role: found.role };
+      return json(200, { code: found.team, key: await addMember(store, found.team, m), ...m });
+    }
     return json(200, { code: found.team });
   }
 
   const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite)$/);
   if (!m) return json(404, { error: 'not found' });
   const code = m[1];
-  if (!isCode(code) || !(await store.get(`t/${code}/meta`))) return json(404, { error: 'no such team' });
+  const metaRaw = isCode(code) ? await store.get(`t/${code}/meta`) : null;
+  if (!metaRaw) return json(404, { error: 'no such team' });
+  const member = await memberOf(req, store, code, JSON.parse(metaRaw) as { members?: boolean });
+  if (member === null) return json(401, { error: 'this phone is not a member of the team' });
 
   if (m[2] === 'invite') {
+    // The owner or coordinator says who the invite is for; the phone that uses it becomes that person.
+    let b: { personId?: unknown; role?: unknown; name?: unknown } = {};
+    try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    const who = validMember(b) ? { personId: b.personId, role: b.role } : null;
+    if (member && (!who || !isLead(member.role) || !mayInvite(member.role, who.role))) return json(403, { error: 'not yours to invite' });
     for (let i = 0; i < 5; i++) {
       const invite = newInvite();
       if (await store.get(`invite/${invite}`)) continue;
       const expires = now() + INVITE_MINUTES * 60000;
-      await store.set(`invite/${invite}`, JSON.stringify({ team: code, expires }));
+      await store.set(`invite/${invite}`, JSON.stringify({ team: code, expires, ...(who ?? {}) }));
       return json(201, { invite, expires: new Date(expires).toISOString() });
     }
     return json(500, { error: 'could not make an invite' });
@@ -90,6 +132,7 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
   if (m[2] === 'push') {
     let b: { subscription?: unknown; personId?: unknown; lang?: unknown; off?: unknown };
     try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    if (member) b.personId = member.personId; // notifications go to the person this phone belongs to
     if (!validSubscription(b.subscription) || typeof b.personId !== 'string' || b.personId.length > 40) return json(400, { error: 'bad subscription' });
     const key = `t/${code}/push/${await subId(b.subscription.endpoint)}`;
     if (b.off) { await store.delete?.(key); return json(200, { on: false }); }
@@ -107,8 +150,12 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
   const after = typeof body.after === 'string' ? body.after : '';
 
   // Store each new entry once. A retry of the same entry finds its marker and is not stored again.
+  // A change made as someone else, or one that is not this person's to make, is refused and not stored; the phone
+  // drops it and says so.
   const fresh: Stored[] = [];
+  const refused: string[] = [];
   for (const e of entries) {
+    if (member && (e.by !== member.personId || !allowed(member.role, member.personId, e.action))) { refused.push(e.id); continue; }
     if (await store.get(`t/${code}/id/${e.id}`)) continue;
     const seq = seqOf(now(), e.id);
     const stored: Stored = { id: e.id, at: e.at, by: e.by, action: e.action, seq };
@@ -126,7 +173,7 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     const raw = await store.get(prefix + seq);
     if (raw) out.push(JSON.parse(raw) as Stored);
   }
-  return json(200, { entries: out, more: keys.length > page.length, notified });
+  return json(200, { entries: out, more: keys.length > page.length, notified, refused, ...(member ? { me: member } : {}) });
 }
 
 export function memoryStore(): BlobStore & { data: Map<string, string> } {

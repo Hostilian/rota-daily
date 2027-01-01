@@ -7,6 +7,9 @@ export function reducer(state: State, action: Action): State {
       return seedState();
     case 'me/set':
       return { ...state, me: action.id };
+    case 'person/add':
+      if (state.people.some(p => p.id === action.person.id) || !action.person.name.trim()) return state;
+      return { ...state, people: [...state.people, { ...action.person, name: action.person.name.trim() }] };
     case 'task/add':
       return { ...state, tasks: [...state.tasks, action.task] };
     case 'task/toggle':
