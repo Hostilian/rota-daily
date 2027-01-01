@@ -3,6 +3,7 @@ import { seedState } from './data';
 import { cleanCode, isCode } from './lib/sync';
 import { cursor, received, sendable, teamReduce, teamState, UNDO_MS, type Team } from './lib/teamSession';
 import { setRealClock } from './lib/dates';
+import { refreshFarm } from './lib/farmSync';
 import { session, type SessionAction } from './lib/undo';
 import { StoreContext, type Sharing } from './storeContext';
 import type { Role, State } from './types';
@@ -64,6 +65,10 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
     if (team) localStorage.setItem(TEAM_KEY, JSON.stringify(team));
     else localStorage.removeItem(TEAM_KEY);
   }, [team]);
+  // Joining with an invite (or starting a team) gives this phone a key: fetch the farm's own data now, not only at the
+  // next start. It reloads the page only when the data changed.
+  const teamKey = team?.key;
+  useEffect(() => { if (teamKey) void refreshFarm(); }, [teamKey]);
 
   const syncNow = useCallback(async () => {
     const t = latest.current;
