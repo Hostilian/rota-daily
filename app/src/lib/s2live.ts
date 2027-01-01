@@ -32,7 +32,7 @@ export function parseScenes(json: unknown): Scene[] {
     const band = red['raster:bands']?.[0];
     // Images from processing baseline 04.00 on carry a -0.1 offset. Where Earth Search says it has already applied it
     // to the pixels (earthsearch:boa_offset_applied), the pixels are reflectance x 10000 and the listed offset must not
-    // be applied again (Element 84 earth-search issues 66 and 71; raw red values over the farm are 140 to 790).
+    // be applied again (Element 84 earth-search issues 66 and 71; raw red values over the demo blocks are 140 to 790).
     const baseline = Number(p['s2:processing_baseline'] ?? 0);
     const offset = p['earthsearch:boa_offset_applied'] === true ? 0 : band?.offset ?? (baseline >= 4 ? -0.1 : 0);
     out.push({ id: it.id, date: p.datetime.slice(0, 10), cloud: typeof p['eo:cloud_cover'] === 'number' ? p['eo:cloud_cover'] : null, epsg, red: red.href, nir: nir.href, scl: scl.href, scale: band?.scale ?? 0.0001, offset });

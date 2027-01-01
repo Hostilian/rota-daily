@@ -110,7 +110,7 @@ export function demoCrews(day: string): Crews {
   ];
   const names = ['Ana Exemplo', 'Bruno Exemplo', 'Carla Exemplo', 'Diogo Exemplo', 'Elsa Exemplo', 'Filipe Exemplo', 'Gil Exemplo', 'Helena Exemplo', 'Igor Exemplo', 'Joana Exemplo'];
   const workers: Worker[] = names.map((name, i) => ({
-    id: `w${i + 1}`, crewId: i < 7 ? 'c1' : 'c2', name, address: i === 4 ? '' : `Rua Exemplo ${i + 1}, Aljustrel`,
+    id: `w${i + 1}`, crewId: i < 7 ? 'c1' : 'c2', name, address: i === 4 ? '' : `Rua Exemplo ${i + 1}, Vila Exemplo`,
     nif: '999999990', niss: '00000000009', phone: i === 8 ? '' : '900 000 000',
   }));
   const week = weekOf(day).filter(d => d <= day);
