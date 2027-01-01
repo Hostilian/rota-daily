@@ -152,6 +152,16 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
     } catch { return 'offline'; }
   }, [member]);
 
+  const joinLink = useCallback(async (code: string, secret: string, role: Role): Promise<'ok' | 'unknown' | 'busy' | 'offline'> => {
+    try {
+      const r = await fetch(`/api/link/${code}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret, role }) });
+      if (r.status === 429) return 'busy';
+      if (!r.ok) return 'unknown';
+      member((await r.json()) as { code: string; key?: string; personId?: string; role?: Role });
+      return 'ok';
+    } catch { return 'offline'; }
+  }, [member]);
+
   const invite = useCallback(async (who: { personId: string; role: Role }) => {
     const t = latest.current;
     if (!t) throw new Error('no team');
@@ -178,6 +188,6 @@ function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null
 
   return {
     code: team?.code ?? null, status, lastOk, pending: pendingCount, role: team?.key ? team.role ?? null : null, person: team?.key ? team.person ?? null : null, refused,
-    headers: team ? keyHeader(team) : {}, join, joinInvite, invite, create, leave, syncNow,
+    headers: team ? keyHeader(team) : {}, join, joinInvite, joinLink, invite, create, leave, syncNow,
   };
 }

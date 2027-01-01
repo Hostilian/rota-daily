@@ -16,7 +16,7 @@ export const UNDO_MS = 10_000;
 
 export const teamState = (t: Team): State => {
   const s = rebuild(t.me, t.stored, t.pending);
-  return s.people.some(p => p.id === s.me) ? s : { ...s, people: [...s.people, { id: s.me, name: '', role: t.role ?? 'worker' }] };
+  return s.people.some(p => p.id === s.me) ? s : { ...s, people: [...s.people, { id: s.me, name: { owner: 'Owner', coordinator: 'Coordinator', worker: 'Worker' }[t.role ?? 'worker'], role: t.role ?? 'worker' }] };
 };
 
 const entryId = () => {

@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label';
 import { setLang, useLang, type Lang } from '@/i18n';
 import { cleanCode } from '@/lib/sync';
 import { useStore } from '@/storeContext';
+import { clearPendingLink, pendingLink } from '@/lib/teamLink';
+import type { Role } from '@/types';
 
 // The first screens: the language (every phone, one tap), then, on a phone that is not in a team, a way in. There is no
 // example farm to look at: a person joins with the invite the owner or coordinator makes (which sets who they are), or the
@@ -41,6 +43,8 @@ export default function JoinScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [ownerCheck, setOwnerCheck] = useState(false);
+  const [link] = useState(pendingLink);
+  const [step, setStep] = useState<'owner' | 'sure' | 'who'>('owner');
 
   const join = async () => {
     setBusy(true); setProblem(null);
@@ -55,6 +59,40 @@ export default function JoinScreen() {
     catch { setProblem(t('Could not start a team. Check the signal and try again.')); setOwnerCheck(false); }
     setBusy(false);
   };
+
+  const viaLink = async (role: Role) => {
+    if (!link) return;
+    setBusy(true); setProblem(null);
+    const r = await sharing.joinLink(link.code, link.secret, role);
+    setBusy(false);
+    if (r === 'ok') { clearPendingLink(); localStorage.setItem(CHOSEN_KEY, 'team'); return; }
+    if (r === 'unknown') clearPendingLink();
+    setProblem(t(r === 'busy' ? 'Too many tries. Wait a minute and try again.' : r === 'offline' ? 'Could not reach the server. Check the signal and try again.' : 'This link has been replaced or turned off. Ask the owner for the new one.'));
+  };
+
+  // The team link: two taps to come in as the owner, or say who else you are.
+  if (link && !problem) return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+      <LanguageChoice />
+      <h1 className="text-3xl font-semibold tracking-tight">Rota Única</h1>
+      {step === 'who' ? (
+        <section className="flex flex-col gap-3">
+          <p className="text-xl font-semibold">{t('Then who are you?')}</p>
+          <Button className="h-14 text-lg" variant="outline" disabled={busy} onClick={() => void viaLink('coordinator')}>{t('Coordinator')}</Button>
+          <Button className="h-14 text-lg" variant="outline" disabled={busy} onClick={() => void viaLink('worker')}>{t('Worker')}</Button>
+          <Button variant="ghost" className="self-start" onClick={() => setStep('owner')}>{t('Back')}</Button>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <p className="text-xl font-semibold">{step === 'owner' ? t('Are you the farm’s owner?') : t('Are you sure you’re the owner?')}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button className="h-16 text-lg" disabled={busy} onClick={() => (step === 'owner' ? setStep('sure') : void viaLink('owner'))}>{busy ? t('Joining…') : t('Yes')}</Button>
+            <Button className="h-16 text-lg" variant="outline" disabled={busy} onClick={() => setStep('who')}>{t('No')}</Button>
+          </div>
+        </section>
+      )}
+    </main>
+  );
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 p-6">

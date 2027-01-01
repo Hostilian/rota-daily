@@ -15,6 +15,7 @@ export type Sharing = {
   headers: Record<string, string>;
   join(code: string): boolean;
   joinInvite(invite: string): Promise<'ok' | 'unknown' | 'busy' | 'offline'>;
+  joinLink(code: string, secret: string, role: Role): Promise<'ok' | 'unknown' | 'busy' | 'offline'>;
   invite(who: { personId: string; role: Role }): Promise<{ code: string; expires: string }>;
   create(as?: { personId: string; role: Role }): Promise<string>;
   leave(): void;
