@@ -8,8 +8,8 @@ export default function FrostHeatCards() {
   const alerts = [
     {
       icon: Snowflake,
-      title: t('Frost likely in 3 days'),
-      about: t('For Thursday night, from the nearest weather station'),
+      title: t('Example alarm: frost in 3 days'),
+      about: t('How the alarm looks, not today’s forecast. The live forecast is above.'),
       action: t('Check the frost fans and the water pumps before dark.'),
       tested: t('Caught 93% of damaging frosts (-2 °C or colder) three days ahead. Tested on 37 airports, 9,941 nights. 67% of alarms were at 0 °C or colder.'),
       limit: t('Airports, not orchards. Whole-degree readings.'),
@@ -24,8 +24,8 @@ export default function FrostHeatCards() {
     },
     {
       icon: Sun,
-      title: t('Hot day (35 °C) in 3 days'),
-      about: t('For Sunday, from the nearest weather station'),
+      title: t('Example alarm: hot day (35 °C) in 3 days'),
+      about: t('How the alarm looks, not today’s forecast. The live forecast is above.'),
       action: t('Plan the irrigation for the afternoon.'),
       tested: t('Caught 89% of hot days three days ahead, using two free forecasts. Tested on 23 airports, 8,248 days. 79% of calls were right.'),
       limit: t('Proven for Iberia only so far. It did not hold in France, Italy and Greece.'),

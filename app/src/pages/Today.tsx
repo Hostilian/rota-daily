@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { hasChosen } from '@/components/WhoIsUsing';
+import { isRealClock } from '@/lib/dates';
 import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
 import Page from '@/components/Page';
@@ -79,7 +80,7 @@ export default function Today() {
   ];
 
   return (
-    <Page title={t('Today')} subtitle={t('Example day: {date}', { date: formatDay(today, locale, true) })}>
+    <Page title={t('Today')} subtitle={isRealClock() ? formatDay(today, locale, true) : t('Example day: {date}', { date: formatDay(today, locale, true) })}>
       {showTabs && (
         <Tabs value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
           <TabsList className="h-11 w-full" aria-label={t('See the day as')}>
