@@ -1,20 +1,138 @@
-import { useEffect, useReducer, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { seedState } from './data';
-import { session } from './lib/undo';
-import { StoreContext } from './storeContext';
+import { cleanCode, isCode } from './lib/sync';
+import { cursor, received, sendable, teamReduce, teamState, UNDO_MS, type Team } from './lib/teamSession';
+import { session, type SessionAction } from './lib/undo';
+import { StoreContext, type Sharing } from './storeContext';
 import type { State } from './types';
 
 const KEY = 'rota-daily-demo-v11';
+const TEAM_KEY = 'rota-team-v1';
+// Once a minute while the app is in front: about 0.1 Netlify credits per phone per hour open (2 per 10,000 calls,
+// plus a short function run). Changes also go straight away, and the app catches up when it comes back to the front.
+const POLL_MS = 60_000;
 
+// One phone on its own (the default), or one phone of a team that shares every change through the server.
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [{ state, before }, dispatch] = useReducer(session, undefined, () => ({ state: load(), before: [] }));
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  }, [state]);
-  return <StoreContext.Provider value={{ state, canUndo: before.length > 0, dispatch }}>{children}</StoreContext.Provider>;
+  const [team, setTeam] = useState<Team | null>(loadTeam);
+  const [local, dispatchLocal] = useReducer(session, undefined, () => ({ state: load(), before: [] }));
+  useEffect(() => { if (!team) localStorage.setItem(KEY, JSON.stringify(local.state)); }, [local.state, team]);
+
+  const teamView = useMemo(() => (team ? teamState(team) : null), [team]);
+  const state = teamView ?? local.state;
+
+  const dispatch = useCallback((action: SessionAction) => {
+    if (team) setTeam(t => (t ? teamReduce(t, action) : t));
+    else dispatchLocal(action);
+  }, [team]);
+
+  const sharing = useSync(team, setTeam, local.state.me);
+  const canUndo = team ? team.undoable.length > 0 : local.before.length > 0;
+  return <StoreContext.Provider value={{ state, canUndo, dispatch, sharing }}>{children}</StoreContext.Provider>;
 }
 
 function load(): State {
   const saved = localStorage.getItem(KEY);
   return saved ? { ...seedState(), ...(JSON.parse(saved) as Partial<State>) } : seedState();
+}
+
+function loadTeam(): Team | null {
+  try {
+    const t = JSON.parse(localStorage.getItem(TEAM_KEY) ?? 'null') as Team | null;
+    return t && isCode(t.code) ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+type Status = Sharing['status'];
+
+function useSync(team: Team | null, setTeam: (f: (t: Team | null) => Team | null) => void, localMe: string): Sharing {
+  const [status, setStatus] = useState<Status>(team ? 'syncing' : 'off');
+  const [lastOk, setLastOk] = useState<string | null>(null);
+  const busy = useRef(false);
+  const latest = useRef(team);
+  latest.current = team;
+
+  useEffect(() => {
+    if (team) localStorage.setItem(TEAM_KEY, JSON.stringify(team));
+    else localStorage.removeItem(TEAM_KEY);
+  }, [team]);
+
+  const syncNow = useCallback(async () => {
+    const t = latest.current;
+    if (!t || busy.current) return;
+    busy.current = true;
+    setStatus('syncing');
+    try {
+      let more = true;
+      let sent = sendable(t);
+      let after = cursor(t);
+      while (more) {
+        const r = await fetch(`/api/team/${t.code}/sync`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ after, entries: sent }) });
+        if (r.status === 404) { setStatus('gone'); return; }
+        if (!r.ok) throw new Error(`sync ${r.status}`);
+        const body = (await r.json()) as { entries: Team['stored']; more: boolean };
+        setTeam(x => (x && x.code === t.code ? received(x, body.entries) : x));
+        after = body.entries.length ? body.entries[body.entries.length - 1].seq : after;
+        more = body.more;
+        sent = [];
+      }
+      setLastOk(new Date().toISOString());
+      setStatus('ok');
+    } catch {
+      setStatus(navigator.onLine ? 'failed' : 'offline');
+    } finally {
+      busy.current = false;
+    }
+  }, [setTeam]);
+
+  // Sync when joining, every minute while the app is in front, when it comes back to the front or online,
+  // and soon after a change. A tap still inside its undo window goes once the window has passed.
+  const code = team?.code;
+  const pendingCount = team?.pending.length ?? 0;
+  useEffect(() => {
+    if (!code) { setStatus('off'); return; }
+    void syncNow();
+    const tick = () => { if (document.visibilityState === 'visible') void syncNow(); };
+    const timer = setInterval(tick, POLL_MS);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('online', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); window.removeEventListener('online', tick); };
+  }, [code, syncNow]);
+  useEffect(() => {
+    if (!code || !pendingCount) return;
+    const soon = setTimeout(() => void syncNow(), 1_000);
+    const later = setTimeout(() => void syncNow(), UNDO_MS + 500);
+    return () => { clearTimeout(soon); clearTimeout(later); };
+  }, [code, pendingCount, syncNow]);
+
+  const join = useCallback((raw: string) => {
+    const c = cleanCode(raw);
+    if (!isCode(c)) return false;
+    setTeam(() => ({ code: c, me: localMe, stored: [], pending: [], undoable: [] }));
+    return true;
+  }, [setTeam, localMe]);
+
+  const create = useCallback(async () => {
+    const r = await fetch('/api/team/new', { method: 'POST' });
+    if (!r.ok) throw new Error(`team ${r.status}`);
+    const { code: c } = (await r.json()) as { code: string };
+    join(c);
+    return c;
+  }, [join]);
+
+  const leave = useCallback(() => setTeam(() => null), [setTeam]);
+
+  // A link with ?team=CODE joins that team once, then the code leaves the address bar.
+  useEffect(() => {
+    const url = new URL(location.href);
+    const c = url.searchParams.get('team');
+    if (!c) return;
+    url.searchParams.delete('team');
+    history.replaceState(null, '', url.toString());
+    if (isCode(cleanCode(c)) && latest.current?.code !== cleanCode(c)) join(c);
+  }, [join]);
+
+  return { code: team?.code ?? null, status, lastOk, pending: pendingCount, join, create, leave, syncNow };
 }

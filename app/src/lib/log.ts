@@ -15,8 +15,10 @@ export function logLine(state: State, action: Action): Line | null {
       if (action.task.done) return doneLine(state, action.task);
       return { key: 'New task for {name}: {task}', vars: { name: person(action.task.ownerId), task: taskLine(action.task) } };
     case 'task/toggle': {
-      const task = state.tasks.find(x => x.id === action.id)!;
-      if (task.done) return null; // an undone tick is a correction, not an event
+      const task = state.tasks.find(x => x.id === action.id);
+      if (!task) return null;
+      const willBe = action.done ?? !task.done;
+      if (!willBe || task.done) return null; // an undone tick is a correction, not an event; a repeat tick is nothing
       return doneLine(state, task);
     }
     case 'task/drop': {

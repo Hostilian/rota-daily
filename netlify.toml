@@ -7,3 +7,8 @@
 [build.environment]
   NODE_VERSION = "22"
   NPM_FLAGS = "--legacy-peer-deps"
+
+# Sharing between phones (app/netlify/functions/team.mts), stored in the site's Netlify Blobs.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

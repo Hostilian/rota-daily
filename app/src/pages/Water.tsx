@@ -5,6 +5,7 @@ import { farm } from '@/farm';
 
 const farmWater = Boolean(farm?.water);
 import TestedCard from '@/components/TestedCard';
+import VeggaMeters from '@/components/VeggaMeters';
 import WaterGap from '@/components/WaterGap';
 import WhyCard from '@/components/WhyCard';
 import { Badge } from '@/components/ui/badge';
@@ -90,6 +91,7 @@ export default function Water() {
         })}
       </div>
       <Devices />
+      <VeggaMeters exampleDay={demoWater.dataUntil} />
       {/* rota-unica-rd research/pump-with-the-price-2026-12-28 (pass, observation-derived). */}
       <TestedCard
         icon={Zap}

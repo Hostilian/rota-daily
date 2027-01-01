@@ -10,7 +10,7 @@ export function reducer(state: State, action: Action): State {
     case 'task/add':
       return { ...state, tasks: [...state.tasks, action.task] };
     case 'task/toggle':
-      return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, done: !t.done } : t)) };
+      return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, done: action.done ?? !t.done } : t)) };
     case 'task/drop':
       if (!action.reason.trim()) return state; // no reason, no drop
       return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, dropped: { reason: action.reason.trim(), date: action.date, by: action.by } } : t)) };
@@ -23,7 +23,7 @@ export function reducer(state: State, action: Action): State {
     case 'goal/add':
       return { ...state, goals: [...state.goals, action.goal] };
     case 'goal/toggle':
-      return { ...state, goals: state.goals.map(g => (g.id === action.id ? { ...g, done: !g.done } : g)) };
+      return { ...state, goals: state.goals.map(g => (g.id === action.id ? { ...g, done: action.done ?? !g.done } : g)) };
     case 'work/add':
       return { ...state, works: [...state.works, action.work] };
     case 'work/progress':

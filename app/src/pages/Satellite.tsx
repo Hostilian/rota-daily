@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, BadgeCheck, Equal, Info, TreeDeciduous } from 'lucide-react';
 import { Link } from 'react-router';
+import LiveSatellite from '@/components/LiveSatellite';
 import Page from '@/components/Page';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
@@ -50,6 +51,8 @@ export default function Satellite() {
         </dl>
         <p className="mt-6 text-sm text-emerald-200">{t('In development. The test results are real, the field values below are examples.')}</p>
       </section>
+
+      <LiveSatellite />
 
       <Group title={t('Field by field')}>
         <Topic

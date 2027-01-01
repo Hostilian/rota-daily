@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Droplets, FileText, FlaskConical, Hammer, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -16,6 +16,7 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import TeamShare from '@/components/TeamShare';
 import UndoBar from '@/components/UndoBar';
 import { useStore } from '@/storeContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,6 +36,7 @@ const daily: Screen[] = [
 const farm: Screen[] = [
   { to: '/spray', label: 'Spray sheet and store', icon: SprayCan },
   { to: '/machines', label: 'Machines and repairs', icon: Wrench },
+  { to: '/crews', label: 'Crews and weekly register', icon: HardHat },
   { to: '/samples', label: 'Soil and leaf samples', icon: FlaskConical },
   { to: '/phenology', label: 'Bloom and hull split', icon: Sprout },
   { to: '/blocks', label: 'Blocks from above', icon: MapIcon },
@@ -44,7 +46,7 @@ const research: Screen[] = [{ to: '/satellite', label: 'Satellite and soil', ico
 
 // shadcn/ui sidebar: a side bar on desktop. Phones get a tab bar, and the full menu as a sheet opened from the header.
 export default function Layout() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, sharing } = useStore();
   const me = state.people.find(p => p.id === state.me)!;
   const { lang, t } = useLang();
   const initials = me.name.split(' ').map(w => w[0]).join('').slice(0, 2);
@@ -95,9 +97,12 @@ export default function Layout() {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
-            <RotateCcw /> {t('Reset the example data')}
-          </Button>
+          <TeamShare />
+          {!sharing.code && (
+            <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
+              <RotateCcw /> {t('Reset the example data')}
+            </Button>
+          )}
           <div className="flex items-center gap-2 px-2 py-1">
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
