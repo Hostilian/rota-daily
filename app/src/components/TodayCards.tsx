@@ -244,7 +244,7 @@ export function TeamCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Users className="size-4" /> {t('Team today')}</CardTitle>
-        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/work">{t('Give a task')}</Link></Button></CardAction>
+        <CardAction><Button variant="ghost" size="sm" asChild><Link to="/work?tab=tasks">{t('Give a task')}</Link></Button></CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {state.people.filter(p => p.role !== 'owner').map(p => {

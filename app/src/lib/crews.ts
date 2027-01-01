@@ -3,6 +3,8 @@
 // of the workers supplied by a temporary-work agency or a contracted service company, with each one's full
 // identification and address, tax number (NIF), social security number (NISS) and phone, and shows it at once when
 // the labour inspectorate (ACT) asks. This file only does the sums and checks; the people stay on the phone.
+// The app does not take the NIF or NISS (Eren, 1 January 2027: they are private). The register keeps their columns
+// empty, to be filled in from the payroll or the contractor's list when it is printed or handed over.
 import { isoDayOffset } from './dates.ts';
 
 export type CrewKind = 'agency' | 'contractor';
@@ -43,8 +45,6 @@ export function gaps(w: Worker): Gap[] {
   const out: Gap[] = [];
   if (w.name.trim().split(/\s+/).length < 2) out.push('name');
   if (!w.address.trim()) out.push('address');
-  if (!validNif(w.nif)) out.push('nif');
-  if (!validNiss(w.niss)) out.push('niss');
   if (!validPhone(w.phone)) out.push('phone');
   return out;
 }
@@ -95,14 +95,13 @@ const csvCell = (s: string) => /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` 
 // For the inspector or the accountant: one line per person, with the days on site.
 export function registerCsv(rows: Row[], week: string[], head: string[]): string {
   const lines = [head, ...rows.map(r => [
-    r.worker.name, r.worker.address, onlyDigits(r.worker.nif), onlyDigits(r.worker.niss), r.worker.phone, r.crew?.company ?? '',
+    r.worker.name, r.worker.address, '', '', r.worker.phone, r.crew?.company ?? '',
     ...week.map(d => (r.days.includes(d) ? 'X' : '')),
   ])];
   return lines.map(l => l.map(csvCell).join(';')).join('\r\n') + '\r\n';
 }
 
-// The public demo's crew: made-up people only. 999999990 is the tax number Portugal keeps for "final consumer", and
-// the NISS values are all zeros with the check digit, so none of them can belong to a real person.
+// The public demo's crew: made-up people only.
 export function demoCrews(day: string): Crews {
   const crews: Crew[] = [
     { id: 'c1', company: 'Podas Exemplo, Lda.', kind: 'contractor', work: 'Pruning' },
@@ -111,7 +110,7 @@ export function demoCrews(day: string): Crews {
   const names = ['Ana Exemplo', 'Bruno Exemplo', 'Carla Exemplo', 'Diogo Exemplo', 'Elsa Exemplo', 'Filipe Exemplo', 'Gil Exemplo', 'Helena Exemplo', 'Igor Exemplo', 'Joana Exemplo'];
   const workers: Worker[] = names.map((name, i) => ({
     id: `w${i + 1}`, crewId: i < 7 ? 'c1' : 'c2', name, address: i === 4 ? '' : `Rua Exemplo ${i + 1}, Vila Exemplo`,
-    nif: '999999990', niss: '00000000009', phone: i === 8 ? '' : '900 000 000',
+    nif: '', niss: '', phone: i === 8 ? '' : '900 000 000',
   }));
   const week = weekOf(day).filter(d => d <= day);
   const presence: Record<string, string[]> = {};
