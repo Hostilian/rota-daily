@@ -8,6 +8,7 @@ import TestedCard from '@/components/TestedCard';
 import VeggaMeters from '@/components/VeggaMeters';
 import WaterGap from '@/components/WaterGap';
 import WhyCard from '@/components/WhyCard';
+import RainRoomCard from '@/components/RainRoomCard';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -29,6 +30,7 @@ export default function Water() {
   if (!demoWater.systems.length) return (
     <Page title={t('Water and fertilizer')}>
       <p className="text-lg font-semibold">{t('No water report on this phone.')}</p>
+      {state.people.find(p => p.id === state.me)?.role !== 'worker' && <RainRoomCard />}
       <Devices />
       <VeggaMeters exampleDay="" />
     </Page>
@@ -40,6 +42,7 @@ export default function Water() {
         <p className="text-2xl font-semibold tracking-tight">{t('{off} of {total} systems were off plan last week', { off: off.length, total: demoWater.systems.length })}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t('Off plan means {pct}% or more away from the planned water. All figures are m³ per hectare.', { pct: WATER_GAP_PCT })}</p>
       </div>
+      <RainRoomCard />
       <div className="grid gap-6 lg:grid-cols-2">
         {demoWater.systems.map(s => {
           const week = lastWeek(s);
