@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, BadgeCheck, Equal, Info, TreeDeciduous } 
 import { Link } from 'react-router';
 import LiveSatellite from '@/components/LiveSatellite';
 import Page from '@/components/Page';
+import { farm } from '@/farm';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLang } from '@/i18n';
 import { currentCover } from '@/lib/analysis';
@@ -50,7 +51,7 @@ export default function Satellite() {
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-sm text-emerald-200">{t('In development. The test results are real, the field values below are examples.')}</p>
+        <p className="mt-6 text-sm text-emerald-200">{farm ? t('The test results are real. Values for your own orchards appear here once they are worked out.') : t('In development. The test results are real, the field values below are examples.')}</p>
       </section>
 
       <LiveSatellite />
@@ -64,6 +65,7 @@ export default function Satellite() {
           note={t('Grass between the rows counts as green. When two pale bars overlap, treat the fields as equal.')}
           details={t('Compared with an aerial survey on 20 fields of one farm, each field left out while the method learned: agreement 0.95 (1 is perfect, range 0.89 to 0.98), typical error 8 points. The pale bar is 17 points either way, tested as a 90% range. Next come a second farm and another season.')}
         >
+          {farm ? <p className="text-muted-foreground">{t('Not worked out for your orchards yet.')}</p> : <>
           <ul className="grid gap-x-10 gap-y-5 md:grid-cols-2">
             {state.blocks.map(b => {
               const pct = currentCover(b)!;
@@ -80,6 +82,7 @@ export default function Satellite() {
               );
             })}
           </ul>
+          </>}
         </Topic>
 
         <Topic
@@ -89,6 +92,7 @@ export default function Satellite() {
           note={t('It shows where to look, and your visit tells you why. For clear changes, in fields of 3 hectares or more.')}
           details={t('Two satellite systems compared on 288 squares of public cropland: it found 85% of the changes (80 to 90%), and 90% of its reports were confirmed (85 to 95%). A change counts from 0.10 on the greenness index (NDVI). Next comes a comparison with farm records.')}
         >
+          {farm ? <p className="text-muted-foreground">{t('Not worked out for your orchards yet.')}</p> : <>
           <ul className="flex flex-col divide-y">
             {state.blocks.map(b => {
               const { icon: Icon, text, className } = YEARLY_LOOK[YEARLY[b.id]];
@@ -100,6 +104,7 @@ export default function Satellite() {
               );
             })}
           </ul>
+          </>}
         </Topic>
 
         <Topic
@@ -109,6 +114,7 @@ export default function Satellite() {
           note={t('An early result. More orchards will tell us how many years it can be off.')}
           details={t('11 orchards of one farm, 26 yearly values, each orchard left out while the method learned. Agreement 0.82 (1 is perfect).')}
         >
+          {farm ? <p className="text-muted-foreground">{t('Not worked out for your orchards yet.')}</p> : <>
           <ul className="grid h-full grid-cols-4 content-center items-end gap-2">
             {state.blocks.map(b => (
               <li key={b.id} className="flex flex-col items-center text-center">
@@ -119,6 +125,7 @@ export default function Satellite() {
               </li>
             ))}
           </ul>
+          </>}
         </Topic>
 
         <Topic
@@ -141,6 +148,7 @@ export default function Satellite() {
           note={<>{t('A guide for the region, not yet with an error range in pH.')} <Link to="/samples" className="font-medium text-emerald-800 underline underline-offset-4">{t('For your own field, the soil sample knows best.')}</Link></>}
           details={t('Tested on 18,983 soil points in Europe. Agreement with the lab pH (1 is perfect): 0.84 (0.82 to 0.85), and 0.79 (0.72 to 0.84) in a stricter test. Telling acid soil from the rest (AUC, 1 is perfect): 0.911 (0.900 to 0.921).')}
         >
+          {farm ? <p className="text-muted-foreground">{t('Not worked out for your orchards yet.')}</p> : <>
           <p className="text-3xl font-semibold">pH {number(PH.here)}</p>
           <p className="mb-5 text-muted-foreground">{t('Usual for the region. Acid soil is less likely here than in most places.')}</p>
           <Scale label={t('Usually around pH {ph}', { ph: number(PH.here) })}>
@@ -148,6 +156,7 @@ export default function Satellite() {
             <Marker left={share(PH.here, PH.from, PH.to)} />
           </Scale>
           <div className="mt-2 flex justify-between text-sm text-muted-foreground"><span>{t('Acid, below pH 6')}</span><span>{t('Not acid')}</span></div>
+          </>}
         </Topic>
 
         <Topic
@@ -157,6 +166,7 @@ export default function Satellite() {
           note={t('It describes the area on those days. It is not a forecast, or a value for one farm.')}
           details={t('Agreement with the towers (1 is perfect): 0.87 (0.84 to 0.90) on 74 towers in Europe, Asia and Australia, and 0.89 (0.86 to 0.92) on 99 towers, nearly all in the Americas, that the method had never seen. Typical error: 2.1 and 1.9 g of carbon per m² per day.')}
         >
+          {farm ? <p className="text-muted-foreground">{t('Not worked out for your orchards yet.')}</p> : <>
           <p className="text-3xl font-semibold">{t('{g} g of carbon', { g: CARBON.here })}</p>
           <p className="mb-5 text-muted-foreground">{t('taken in by each square metre, each day')}</p>
           <Scale label={t('About {g} g of carbon per m² per day', { g: CARBON.here })}>
@@ -164,6 +174,7 @@ export default function Satellite() {
             <Marker left={share(CARBON.here, 0, CARBON.max)} />
           </Scale>
           <div className="mt-2 flex justify-between text-sm text-muted-foreground"><span>{t('Hardly growing')}</span><span>{t('Growing fast')}</span></div>
+          </>}
         </Topic>
 
         <Topic

@@ -20,6 +20,7 @@ export function allowed(role: Role, personId: string, action: Action): boolean {
   if (LEAD.includes(action.type)) return isLead(role);
   if (action.type === 'task/add') return isLead(role) || action.task.ownerId === personId;
   if (action.type === 'task/drop') return action.by === personId;
+  if (action.type === 'person/rename') return isLead(role) || action.id === personId;
   return true;
 }
 

@@ -98,7 +98,7 @@ export default function Layout() {
         </SidebarContent>
         <SidebarFooter>
           <TeamShare />
-          {!sharing.code && (
+          {!sharing.code && !farmData && (
             <Button variant="ghost" size="sm" className="justify-start group-data-[collapsible=icon]:hidden" onClick={() => dispatch({ type: 'demo/reset' })}>
               <RotateCcw /> {t('Reset the example data')}
             </Button>

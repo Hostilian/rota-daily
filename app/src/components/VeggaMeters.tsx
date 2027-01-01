@@ -78,7 +78,7 @@ export default function VeggaMeters({ exampleDay }: { exampleDay: string }) {
               <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" disabled={busy} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f); }} />
             </label>
           </Button>
-          {!saved.length && <Button variant="ghost" onClick={() => add('example', [summarize(exampleRows(exampleDay), 'Exemplo')!])}>{t('Try with a made-up export')}</Button>}
+          {!saved.length && exampleDay && <Button variant="ghost" onClick={() => add('example', [summarize(exampleRows(exampleDay), 'Exemplo')!])}>{t('Try with a made-up export')}</Button>}
         </div>
         {problem && <p className="text-sm text-red-700">{problem}</p>}
         {saved.map(s => <FileSummary key={`${s.file}|${s.summary.layout}`} item={s} onForget={() => keep(saved.filter(x => x !== s))} />)}

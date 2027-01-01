@@ -1,7 +1,6 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
-  'Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares e resultados de laboratório, Água o último relatório de rega, e Pulverização as suas fichas de 2026 e a contagem do armazém. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
   Beja: 'Beja',
   'Syncing…': 'A sincronizar…',
   'Up to date at {time}': 'Atualizado às {time}',
@@ -200,6 +199,13 @@ export const ptDictionary: Record<string, string> = {
   'Take out': 'Tirar',
   'What the satellite shows, and how it was tested': 'O que o satélite mostra, e como foi testado',
   'Later': 'Mais tarde',
+  'Weekly report, {from} to {to}': 'Relatório semanal, {from} a {to}',
+  'No water report on this phone.': 'Este telemóvel não tem relatório de rega.',
+  'No meters or probes added yet.': 'Ainda não há contadores nem sondas.',
+  'No bloom or hull split records for the farm yet.': 'Ainda não há registos de floração nem de abertura do fruto da quinta.',
+  'Not worked out for your orchards yet.': 'Ainda não calculado para os seus pomares.',
+  'The test results are real. Values for your own orchards appear here once they are worked out.': 'Os resultados dos testes são reais. Os valores dos seus pomares aparecem aqui quando forem calculados.',
+  '{place} district forecast, today in real time.': 'Previsão para o distrito de {place}, hoje em tempo real.',
   'Stop sharing on this phone': 'Deixar de partilhar neste telemóvel',
   'Starting…': 'A criar…',
   'Start a team': 'Criar uma equipa',
@@ -239,7 +245,6 @@ export const ptDictionary: Record<string, string> = {
   'In store': 'No armazém',
   'not given': 'não indicado',
   'not in the count': 'não está na contagem',
-  'How a sheet works in the app, with example data': 'Como uma ficha funciona na aplicação, com dados de exemplo',
   'Soil is the average of the lab reports for each orchard. Leaf nitrogen is each leaf report, oldest first. Ranges differ by lab, so none are shown here.': 'O solo é a média das análises de cada pomar. O azoto foliar é cada análise foliar, da mais antiga para a mais recente. Os intervalos variam por laboratório, por isso não são mostrados aqui.',
   'No lab results found for this orchard.': 'Não foram encontradas análises para este pomar.',
   'organic matter {v}%': 'matéria orgânica {v}%',

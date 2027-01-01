@@ -22,8 +22,13 @@ const STAGE_TONE: Record<BloomStage, string> = {
 // Bloom week by week, one strip per variety, as in the weekly phenology report's summary table.
 export default function Phenology() {
   const { t, locale } = useLang();
-  const [name, setName] = useState(demoBloom.blocks[0].block);
-  const block = demoBloom.blocks.find(b => b.block === name)!;
+  const [name, setName] = useState(demoBloom.blocks[0]?.block ?? '');
+  const block = demoBloom.blocks.find(b => b.block === name);
+  if (!block) return (
+    <Page title={t('Bloom and hull split')}>
+      <p className="text-lg font-semibold">{t('No bloom or hull split records for the farm yet.')}</p>
+    </Page>
+  );
   const together = weeksInFlowerTogether(block, demoBloom.weekStarts);
 
   return (

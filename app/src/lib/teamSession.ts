@@ -14,7 +14,10 @@ export type Team = { code: string; me: string; key?: string; person?: string; ro
 
 export const UNDO_MS = 10_000;
 
-export const teamState = (t: Team): State => rebuild(t.me, t.stored, t.pending);
+export const teamState = (t: Team): State => {
+  const s = rebuild(t.me, t.stored, t.pending);
+  return s.people.some(p => p.id === s.me) ? s : { ...s, people: [...s.people, { id: s.me, name: '', role: t.role ?? 'worker' }] };
+};
 
 const entryId = () => {
   const b = crypto.getRandomValues(new Uint8Array(12));

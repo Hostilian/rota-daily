@@ -96,6 +96,7 @@ export type Action =
   | { type: 'demo/reset' }
   | { type: 'me/set'; id: string }
   | { type: 'person/add'; person: Person }
+  | { type: 'person/rename'; id: string; name: string }
   | { type: 'team/fresh' } // a new team clears the example day-to-day lists; blocks, products and machines stay
   | { type: 'task/add'; task: Task }
   | { type: 'task/toggle'; id: string; done?: boolean } // done: set to this; missing: flip (shared phones always send it)

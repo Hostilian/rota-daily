@@ -382,6 +382,7 @@ export function GoalsCard() {
 
 export function WaterCard() {
   const { t, locale } = useLang();
+  if (!demoWater.systems.length) return null;
   return (
     <Card>
       <CardHeader>

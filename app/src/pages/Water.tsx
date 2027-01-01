@@ -26,6 +26,14 @@ export default function Water() {
   const canAnswer = state.people.find(p => p.id === state.me)!.role !== 'owner';
   const off = demoWater.systems.filter(isOffPlan);
 
+  if (!demoWater.systems.length) return (
+    <Page title={t('Water and fertilizer')}>
+      <p className="text-lg font-semibold">{t('No water report on this phone.')}</p>
+      <Devices />
+      <VeggaMeters exampleDay="" />
+    </Page>
+  );
+
   return (
     <Page farmData={farmWater} title={t('Water and fertilizer')} subtitle={t('Flow meters, data until {date}', { date: formatDay(demoWater.dataUntil, locale) })}>
       <div>
@@ -135,10 +143,11 @@ function Devices() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">{t('Meters and probes')}{farmWater && <Badge variant="outline" className="border-amber-500/50 text-amber-700">{t('Example data')}</Badge>}</CardTitle>
+        <CardTitle className="flex items-center gap-2">{t('Meters and probes')}</CardTitle>
         <CardDescription>{t('A meter that stops sends no alarm of its own, and the report looks fine without it.')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-x-8 sm:grid-cols-2">
+        {!demoDevices.length && <p className="text-sm text-muted-foreground">{t('No meters or probes added yet.')}</p>}
         {demoDevices.map(d => (
           <div key={d.id} className="flex items-center justify-between gap-3 border-b py-2.5 text-sm">
             <span><span className="font-medium">{t(d.name)}</span> <span className="text-muted-foreground">{t(d.place)}</span></span>
