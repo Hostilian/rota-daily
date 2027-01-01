@@ -136,6 +136,10 @@ export const ptDictionary: Record<string, string> = {
   'This team was started before each phone had its own key, so anyone with its link can act as anyone. Start a new team to tie each phone to its person.': 'Esta equipa foi criada antes de cada telemóvel ter a sua chave, por isso quem tiver o link pode agir como qualquer pessoa. Comece uma equipa nova para ligar cada telemóvel à sua pessoa.',
   'Who is the invite for?': 'Para quem é o convite?',
   'Write the new person’s name.': 'Escreva o nome da pessoa nova.',
+  'Example day: {date}': 'Dia de exemplo: {date}',
+  'Alarms the app is built on, and how they were tested': 'Os alarmes em que a aplicação se baseia, e como foram testados',
+  'Show': 'Mostrar',
+  'These cards use example days to show what each alarm says and how well it did in tests. They are not today’s forecast: that is the IPMA card above.': 'Estes cartões usam dias de exemplo para mostrar o que diz cada alarme e como correu nos testes. Não são a previsão de hoje: essa está no cartão do IPMA acima.',
   'Stop sharing on this phone': 'Deixar de partilhar neste telemóvel',
   'Starting…': 'A criar…',
   'Start a team': 'Criar uma equipa',
@@ -877,5 +881,5 @@ export const ptDictionary: Record<string, string> = {
   'The 2% of each block most likely to have lost trees, from the free satellite image': 'Os 2% de cada talhão com mais probabilidade de ter perdido árvores, da imagem de satélite gratuita',
   'Walk these squares first when counting dead or missing trees.': 'Percorrer primeiro estes quadrados ao contar árvores mortas ou em falta.',
   'In 1,659 California nut orchards, walking 2% of the ground found 93% and 84% of large new gaps (200 m² or more), against 48% and 31% without satellite. For all new gaps: 69%, against 6%.': 'Em 1659 pomares de frutos secos na Califórnia, percorrer 2% do terreno encontrou 93% e 84% das novas falhas grandes (200 m² ou mais), contra 48% e 31% sem satélite. Para todas as falhas novas: 69%, contra 6%.',
-  'California only. The test in Portugal stopped at the aerial photo check, so it is not proven here yet.': 'Só Califórnia. O teste em Portugal parou na verificação da fotografia aérea, por isso ainda não está provado cá.',
+  'California only. Not proven in Portugal: 53 of 55 “cleared” calls from the 2025 aerial photos were wrong, mostly leafless trees in winter, and a fresh test found no clearings to check against.': 'Só na Califórnia. Não está provado em Portugal: 53 de 55 indicações de “arrancado” nas fotos aéreas de 2025 estavam erradas, sobretudo árvores sem folha no inverno, e um teste novo não encontrou arranques para comparar.',
 };

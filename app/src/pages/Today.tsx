@@ -76,7 +76,7 @@ export default function Today() {
   ];
 
   return (
-    <Page title={t('Today')} subtitle={formatDay(today, locale, true)}>
+    <Page title={t('Today')} subtitle={t('Example day: {date}', { date: formatDay(today, locale, true) })}>
       <Tabs value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
         <TabsList className="h-11 w-full" aria-label={t('See the day as')}>
           {roleTabs.map(r => <TabsTrigger key={r.id} value={r.id} className="flex-1">{t(r.name)}</TabsTrigger>)}
@@ -101,17 +101,12 @@ export default function Today() {
       </section>
 
       {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
-      <WeekView />
-      <IpmaWeather />
-
-      {me.role === 'owner' && <OwnerNumbers />}
-      {me.role === 'owner' && <TodayLogCard />}
       {me.role === 'worker' && (
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
+            <MyTasksCard />
             {askedMe.map(s => <WhyCard key={s.id} system={s} />)}
             <SprayTodayCard />
-            <MyTasksCard />
           </div>
           <UrgentCard />
         </div>
@@ -139,9 +134,24 @@ export default function Today() {
           <CoverCard />
         </div>
       )}
+      {me.role === 'owner' && <OwnerNumbers />}
+      {me.role === 'owner' && <TodayLogCard />}
 
-      <FrostHeatCards />
-      <FieldFlags />
+      <IpmaWeather />
+      <WeekView />
+
+      {/* The tested alarms and field checks are research the app is built on, not today's forecast: one tap away. */}
+      <details className="group rounded-xl border bg-card">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-3 font-medium">
+          <span>{t('Alarms the app is built on, and how they were tested')}</span>
+          <span className="text-sm font-normal text-muted-foreground group-open:hidden">{t('Show')}</span>
+        </summary>
+        <div className="flex flex-col gap-6 border-t p-4">
+          <p className="text-sm text-muted-foreground">{t('These cards use example days to show what each alarm says and how well it did in tests. They are not today’s forecast: that is the IPMA card above.')}</p>
+          <FrostHeatCards />
+          <FieldFlags />
+        </div>
+      </details>
 
       <Dialog open={me.role === 'coordinator' && popup !== undefined}>
         <DialogContent showCloseButton={false}>
