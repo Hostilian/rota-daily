@@ -22,6 +22,8 @@ export function reducer(state: State, action: Action): State {
     case 'task/drop':
       if (!action.reason.trim()) return state; // no reason, no drop
       return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, dropped: { reason: action.reason.trim(), date: action.date, by: action.by } } : t)) };
+    case 'task/row':
+      return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, rows: (t.rows ?? 0) + 1 } : t)) };
     case 'task/photo':
       return { ...state, tasks: state.tasks.map(t => (t.id === action.id ? { ...t, photoIds: [...t.photoIds, action.photoId] } : t)) };
     case 'alert/add':

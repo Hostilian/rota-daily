@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench } from 'lucide-react';
+import { Droplets, FileText, FlaskConical, Hammer, HardHat, Home, Map as MapIcon, Mic, RotateCcw, Satellite, SprayCan, Sprout, Warehouse, Wrench, Scissors } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
@@ -29,6 +29,7 @@ type Screen = { to: string; label: string; icon: typeof Home };
 // The five daily screens: the first group in the sidebar, and the tab bar on a phone.
 const daily: Screen[] = [
   { to: '/today', label: 'Today', icon: Home },
+  { to: '/crew-day', label: 'Crew day', icon: Scissors },
   { to: '/work', label: 'Work', icon: Hammer },
   { to: '/voice', label: 'Voice', icon: Mic },
   { to: '/water', label: 'Water', icon: Droplets },

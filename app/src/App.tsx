@@ -12,6 +12,7 @@ import Satellite from './pages/Satellite';
 import Spray from './pages/Spray';
 import Machines from './pages/Machines';
 import Crews from './pages/Crews';
+import CrewDay from './pages/CrewDay';
 import Samples from './pages/Samples';
 import './index.css';
 import 'leaflet/dist/leaflet.css';
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/spray" element={<Spray />} />
             <Route path="/machines" element={<Machines />} />
             <Route path="/crews" element={<Crews />} />
+            <Route path="/crew-day" element={<CrewDay />} />
             <Route path="/samples" element={<Samples />} />
             <Route path="/phenology" element={<Phenology />} />
             <Route path="/satellite" element={<Satellite />} />

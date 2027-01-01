@@ -28,6 +28,7 @@ export default function WhoIsUsing() {
   // First the language (every phone, one tap), then who uses it (phones outside a team, one tap).
   const [langOpen, setLangOpen] = useState(() => !hasLang());
   const [open, setOpen] = useState(() => !sharing.code && !opening && !hasChosen());
+  const [ownerCheck, setOwnerCheck] = useState(false);
   const [invite, setInvite] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
@@ -62,6 +63,21 @@ export default function WhoIsUsing() {
     else setProblem(t(r === 'busy' ? 'Too many tries. Wait a minute and try again.' : r === 'offline' ? 'Could not reach the server. Check the signal and try again.' : 'That invite is not known or has run out. Ask for a new one.'));
   };
 
+  // A friendly second tap for the owner's view. It is not a lock: on a team, the invite decides who sees what.
+  if (open && ownerCheck) return (
+    <Dialog open>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t('Are you really the farm’s owner?')}</DialogTitle>
+          <DialogDescription>{t('The owner’s view shows the costs and approvals.')}</DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-2 gap-3">
+          <Button className="h-16 text-base" onClick={() => choose('owner')}>{t('Yes, I am')}</Button>
+          <Button className="h-16 text-base" variant="outline" onClick={() => setOwnerCheck(false)}>{t('Back')}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
   return (
     <Dialog open={open}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto">
@@ -71,7 +87,7 @@ export default function WhoIsUsing() {
         </DialogHeader>
         <div className="flex flex-col gap-2">
           {CHOICES.map(c => (
-            <Button key={c.role} variant="outline" className="h-auto min-h-14 justify-start gap-3 py-3 text-left" onClick={() => choose(c.personId)}>
+            <Button key={c.role} variant="outline" className="h-auto min-h-14 justify-start gap-3 py-3 text-left" onClick={() => (c.role === 'owner' ? setOwnerCheck(true) : choose(c.personId))}>
               <c.icon className="size-5 shrink-0" />
               <span className="flex flex-col">
                 <span className="font-semibold">{t(c.title)}</span>

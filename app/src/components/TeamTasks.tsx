@@ -16,6 +16,7 @@ import { lineText, taskLine } from '@/lib/weeklyReport';
 import type { Task } from '@/types';
 
 const NO_BLOCK = 'none';
+const NO_LEAD = 'none';
 
 // Today's tasks for one person at a time. The coordinator can give a new one.
 export default function TeamTasks() {
@@ -30,6 +31,8 @@ export default function TeamTasks() {
   const [ownerId, setOwnerId] = useState(workers[0].id);
   const today = isoToday();
   const [day, setDay] = useState(today);
+  const [start, setStart] = useState('');
+  const [leadId, setLeadId] = useState(NO_LEAD);
   const [given, setGiven] = useState<string | null>(null);
   const shown = state.tasks.filter(task => task.ownerId === viewId && task.date === today);
   const done = shown.filter(task => task.done).length;
@@ -43,6 +46,8 @@ export default function TeamTasks() {
       date: day < today ? today : day,
       done: false,
       photoIds: [],
+      ...(start ? { start } : {}),
+      ...(leadId !== NO_LEAD ? { leadId } : {}),
     };
     dispatch({ type: 'task/add', task });
     setViewId(ownerId);
@@ -128,6 +133,22 @@ export default function TeamTasks() {
                 <Button type="button" variant={day === today ? 'default' : 'outline'} size="sm" className="h-11" onClick={() => setDay(today)}>{t('Today')}</Button>
                 <Button type="button" variant={day === isoDayOffset(today, 1) ? 'default' : 'outline'} size="sm" className="h-11" onClick={() => setDay(isoDayOffset(today, 1))}>{t('Tomorrow')}</Button>
                 <Input id="task-day" type="date" className="h-11 w-44" min={today} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="task-start">{t('Start at (for a crew)')}</Label>
+                <Input id="task-start" type="time" className="h-11 w-36" value={start} onChange={e => setStart(e.target.value)} />
+              </div>
+              <div className="flex min-w-44 flex-col gap-2">
+                <Label>{t('Crew lead')}</Label>
+                <Select value={leadId} onValueChange={setLeadId}>
+                  <SelectTrigger aria-label={t('Crew lead')}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_LEAD}>{t('No crew lead')}</SelectItem>
+                    {state.people.map(p => <SelectItem key={p.id} value={p.id}>{t(p.name)}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <Button disabled={!text.trim()} onClick={delegate}>{t('Add task')}</Button>

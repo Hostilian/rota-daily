@@ -29,6 +29,9 @@ export type Task = {
   done: boolean;
   photoIds: string[];
   dropped?: { reason: string; date: string; by: string }; // closed without doing it; a reason is required
+  start?: string; // HH:MM, for a crew
+  leadId?: string; // who leads the crew on this job
+  rows?: number; // rows the crew has finished
 };
 
 export type Alert = {
@@ -98,6 +101,7 @@ export type Action =
   | { type: 'task/toggle'; id: string; done?: boolean } // done: set to this; missing: flip (shared phones always send it)
   | { type: 'task/drop'; id: string; reason: string; date: string; by: string }
   | { type: 'task/photo'; id: string; photoId: string }
+  | { type: 'task/row'; id: string } // one more row finished
   | { type: 'alert/add'; alert: Alert }
   | { type: 'alert/ack'; id: string; task: Task | null }
   | { type: 'goal/add'; goal: Goal }

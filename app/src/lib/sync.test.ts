@@ -197,3 +197,11 @@ test('a new team can clear the example lists, and only its owner may', () => {
   const t0: Team = { code: 'ABCDEFGHJKLM', me: 'coord', key: 'K'.repeat(24), person: 'coord', role: 'coordinator', stored: [], pending: [], undoable: [] };
   assert.equal(teamReduce(t0, { type: 'team/fresh' }).pending.length, 0);
 });
+
+test('a crew marks rows done on its job', () => {
+  const s = rebuild('wa', [
+    { ...entry('rrrrrrrr1', 'wa', { type: 'task/row', id: 't1' }), seq: '1' },
+    { ...entry('rrrrrrrr2', 'wa', { type: 'task/row', id: 't1' }), seq: '2' },
+  ], []);
+  assert.equal(s.tasks.find(x => x.id === 't1')!.rows, 2);
+});
