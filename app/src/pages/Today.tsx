@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hasChosen } from '@/components/WhoIsUsing';
 import { Link } from 'react-router';
 import { Mic, Volume2 } from 'lucide-react';
 import Page from '@/components/Page';
@@ -29,7 +30,9 @@ import type { Alert } from '@/types';
 // One day, three views: a worker sees tasks, the coordinator sees the team, the owner sees the week.
 export default function Today() {
   const { t, locale } = useLang();
-  const { state, dispatch } = useStore();
+  const { state, dispatch, sharing } = useStore();
+  // Once the phone has said who uses it (or joined a team), Today shows that person's day only; the menu can change it.
+  const showTabs = !sharing.code && !hasChosen();
   const [speaking, setSpeaking] = useState(false);
   const me = state.people.find(p => p.id === state.me)!;
   const today = isoToday();
@@ -77,11 +80,13 @@ export default function Today() {
 
   return (
     <Page title={t('Today')} subtitle={t('Example day: {date}', { date: formatDay(today, locale, true) })}>
-      <Tabs value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
-        <TabsList className="h-11 w-full" aria-label={t('See the day as')}>
-          {roleTabs.map(r => <TabsTrigger key={r.id} value={r.id} className="flex-1">{t(r.name)}</TabsTrigger>)}
-        </TabsList>
-      </Tabs>
+      {showTabs && (
+        <Tabs value={state.me} onValueChange={id => dispatch({ type: 'me/set', id })}>
+          <TabsList className="h-11 w-full" aria-label={t('See the day as')}>
+            {roleTabs.map(r => <TabsTrigger key={r.id} value={r.id} className="flex-1">{t(r.name)}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
+      )}
 
       <section className="flex flex-col gap-4 rounded-2xl bg-emerald-800 p-5 text-white md:flex-row md:items-end md:justify-between md:p-7">
         <div>

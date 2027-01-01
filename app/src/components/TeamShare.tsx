@@ -172,7 +172,7 @@ export default function TeamShare() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <p className="text-sm">{t('Starting a team makes this phone {name} ({role}). Choose who you are first, under “Signed in as”.', { name: me ? t(me.name) : '', role: me ? t(ROLE_NAME[me.role]) : '' })}</p>
+            <p className="text-sm">{t('Starting a team makes this phone {name} ({role}). Choose who you are first, under “Who’s using this phone”.', { name: me ? t(me.name) : '', role: me ? t(ROLE_NAME[me.role]) : '' })}</p>
             <Button onClick={start} disabled={starting}>{starting ? t('Starting…') : t('Start a team')}</Button>
             <div className="flex flex-col gap-2">
               <Label htmlFor="team-code">{t('Or join with the 4-letter invite from a phone in the team')}</Label>
