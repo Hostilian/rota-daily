@@ -18,6 +18,7 @@ import { checkFirst } from '@/lib/checkFirst';
 import { formatDay, isoToday } from '@/lib/dates';
 import { leftFromEarlier } from '@/lib/days';
 import WeekView from '@/components/WeekView';
+import IpmaWeather from '@/components/IpmaWeather';
 import { farm } from '@/farm';
 import { demoDevices, demoHullSplit, demoRecipes, demoWater } from '@/lib/reportTemplates';
 import { gapKey, isUnexplained, lastWeek } from '@/lib/water';
@@ -101,6 +102,7 @@ export default function Today() {
 
       {farm && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm">{t('Blocks from above shows your own orchards and lab results, Water the latest water report, and Spray your 2026 spray sheets and store count. Tasks, alerts and the other screens still show example data until the team starts using the app.')}</p>}
       <WeekView />
+      <IpmaWeather />
 
       {me.role === 'owner' && <OwnerNumbers />}
       {me.role === 'owner' && <TodayLogCard />}
