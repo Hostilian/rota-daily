@@ -3,12 +3,17 @@
 // on Netlify Blobs, and in the tests on a memory store.
 import type { Entry, Stored } from './teamCode.ts';
 import { isCode, newCode } from './teamCode.ts';
+import { notify, pushKeys, subId, validSubscription, type Keys, type Send } from './pushServer.ts';
 
 export type BlobStore = {
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
   list(prefix: string): Promise<string[]>;
+  delete?(key: string): Promise<void>;
 };
+
+// Phone notifications are optional: without them the server only stores and returns entries.
+export type Push = { send: Send; makeKeys: () => Keys };
 
 export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_000, reply: 500 };
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -26,7 +31,7 @@ export function validEntry(e: unknown): e is Entry {
 
 const seqOf = (now: number, id: string) => `${String(now).padStart(15, '0')}-${id}`;
 
-export async function handle(req: Request, store: BlobStore, now: () => number = Date.now): Promise<Response> {
+export async function handle(req: Request, store: BlobStore, now: () => number = Date.now, push?: Push): Promise<Response> {
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
 
@@ -40,10 +45,25 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     return json(500, { error: 'could not make a code' });
   }
 
-  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/sync$/);
+  if (path === '/api/push/key') {
+    if (!push) return json(501, { error: 'no notifications here' });
+    return json(200, { publicKey: (await pushKeys(store, push.makeKeys)).publicKey });
+  }
+
+  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push)$/);
   if (!m) return json(404, { error: 'not found' });
   const code = m[1];
   if (!isCode(code) || !(await store.get(`t/${code}/meta`))) return json(404, { error: 'no such team' });
+
+  if (m[2] === 'push') {
+    let b: { subscription?: unknown; personId?: unknown; lang?: unknown; off?: unknown };
+    try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    if (!validSubscription(b.subscription) || typeof b.personId !== 'string' || b.personId.length > 40) return json(400, { error: 'bad subscription' });
+    const key = `t/${code}/push/${await subId(b.subscription.endpoint)}`;
+    if (b.off) { await store.delete?.(key); return json(200, { on: false }); }
+    await store.set(key, JSON.stringify({ subscription: b.subscription, personId: b.personId, lang: b.lang === 'pt' ? 'pt' : 'en' }));
+    return json(200, { on: true });
+  }
 
   const text = await req.text();
   if (text.length > LIMITS.bodyBytes) return json(413, { error: 'too large' });
@@ -55,13 +75,16 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
   const after = typeof body.after === 'string' ? body.after : '';
 
   // Store each new entry once. A retry of the same entry finds its marker and is not stored again.
+  const fresh: Stored[] = [];
   for (const e of entries) {
     if (await store.get(`t/${code}/id/${e.id}`)) continue;
     const seq = seqOf(now(), e.id);
     const stored: Stored = { id: e.id, at: e.at, by: e.by, action: e.action, seq };
     await store.set(`t/${code}/e/${seq}`, JSON.stringify(stored));
     await store.set(`t/${code}/id/${e.id}`, seq);
+    fresh.push(stored);
   }
+  if (push && fresh.length) await notify(store, code, fresh, push.send, await pushKeys(store, push.makeKeys));
 
   const prefix = `t/${code}/e/`;
   const keys = (await store.list(prefix)).map(k => k.slice(prefix.length)).filter(s => s > after).sort();
@@ -80,6 +103,7 @@ export function memoryStore(): BlobStore & { data: Map<string, string> } {
     data,
     get: async k => data.get(k) ?? null,
     set: async (k, v) => { data.set(k, v); },
+    delete: async k => { data.delete(k); },
     list: async p => [...data.keys()].filter(k => k.startsWith(p)),
   };
 }

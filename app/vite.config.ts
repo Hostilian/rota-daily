@@ -32,6 +32,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],
+        importScripts: ['push-sw.js'], // phone notifications
       },
     }),
   ],

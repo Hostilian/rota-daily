@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useLang } from '@/i18n';
 import { showCode } from '@/lib/sync';
 import { useStore } from '@/storeContext';
+import TeamNotify from './TeamNotify';
 
 // Sharing between phones: start a team, join one with its code or link, see how the last sync went, or leave.
 export default function TeamShare() {
@@ -73,6 +74,7 @@ export default function TeamShare() {
               {status}{sharing.pending > 0 && ` ${t('{count} changes still to send.', { count: sharing.pending })}`}
             </p>
             <p className="text-sm text-muted-foreground">{t('Anyone with the code can see and change the team’s lists, so keep it within the team.')}</p>
+            <TeamNotify code={sharing.code} />
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => void sharing.syncNow()} disabled={sharing.status === 'syncing'}><RefreshCw /> {t('Sync now')}</Button>
               <Button variant="ghost" onClick={sharing.leave}>{t('Stop sharing on this phone')}</Button>
