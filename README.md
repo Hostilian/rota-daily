@@ -26,6 +26,7 @@ This public repository has two parts.
 - Every screen and every copied report is labelled as demo data. Single values don't repeat the label.
 - No live AI keys, no backend, no subscriptions. Voice uses simple word rules.
 - Data stays in the browser (localStorage for state, IndexedDB for photos). Nothing is sent anywhere, except that the browser's own speech service (Google or Apple) hears what is spoken into the microphone.
+- Private build: `ROTA_FARM_JSON=/path/outside/this/repo/farm.json npx vite build --outDir /path/outside/this/repo/dist` shows a farm's own orchard outlines on Blocks from above, labelled "Farm data, private"; every other screen keeps the example label. The public build reads `src/farm.none.json` (null). Never commit a farm file or a private build.
 
 ## Run it
 

@@ -1,6 +1,15 @@
 // Portuguese (Portugal) text, keyed by the English source text used in the code.
 // Demo seed text (names, tasks, zones, report lines) is translated here too.
 export const ptDictionary: Record<string, string> = {
+  'Blocks from above shows your own orchards. Tasks, alerts and the other screens still show example data until the team starts using the app.': 'Vista de cima mostra os seus próprios pomares. Tarefas, alertas e os outros ecrãs ainda mostram dados de exemplo até a equipa começar a usar a aplicação.',
+  'Farm data from {source}, built on {date}. No satellite cover yet for these outlines.': 'Dados da exploração de {source}, preparados a {date}. Ainda sem cobertura de satélite para estes contornos.',
+  'Farm data, private': 'Dados da exploração, privados',
+  'No block details recorded yet.': 'Ainda sem detalhes registados do talhão.',
+  '{count} orchards, {ha} ha from their outlines': '{count} pomares, {ha} ha pelos contornos',
+  'Variety': 'Variedade',
+  'Planted': 'Plantado',
+  'Trees': 'Árvores',
+  'Irrigation': 'Rega',
   // Spray record (EU 2023/564)
   'Almond': 'Amendoeira',
   'Area treated': 'Área tratada',

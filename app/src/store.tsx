@@ -4,7 +4,7 @@ import { session } from './lib/undo';
 import { StoreContext } from './storeContext';
 import type { State } from './types';
 
-const KEY = 'rota-daily-demo-v10';
+const KEY = 'rota-daily-demo-v11';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [{ state, before }, dispatch] = useReducer(session, undefined, () => ({ state: load(), before: [] }));

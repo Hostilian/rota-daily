@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Footprints, TreeDeciduous } from 'lucide-react';
 import TestedCard from '@/components/TestedCard';
 import BlockMap from '@/components/BlockMap';
+import FarmOrchards from '@/components/FarmOrchards';
+import { farm } from '@/farm';
 import Page from '@/components/Page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,16 @@ import { useStore } from '@/storeContext';
 
 // Green cover from satellite: what changed, the map, then each block with its last five images.
 export default function Blocks() {
+  if (farm) return <FarmBlocks />;
+  return <ExampleBlocks />;
+}
+
+function FarmBlocks() {
+  const { t } = useLang();
+  return <Page title={t('Blocks from above')} farmData><FarmOrchards farm={farm!} /></Page>;
+}
+
+function ExampleBlocks() {
   const { t, locale } = useLang();
   const { state, dispatch } = useStore();
   const [focus, setFocus] = useState<string | null>(null);
