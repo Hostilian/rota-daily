@@ -21,6 +21,9 @@ export const LIMITS = { entriesPerCall: 50, entryBytes: 16_000, bodyBytes: 400_0
 // Wrong invites are counted per minute across all phones; past the limit no invite is accepted until the next minute,
 // so trying all 1,048,576 four-character invites would take far longer than an invite lives.
 export const INVITE_LIMITS = { wrongPerMinute: 30 };
+// The team link: one long secret the owner can send in a message. It lasts until an owner replaces or turns it off. Only its
+// hash is kept here, and the link carries it after # so it never reaches a server log.
+export const LINK_LIMITS = { wrongPerMinute: 20 };
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 const LOCAL_ONLY = ['me/set', 'demo/reset'];
 
@@ -44,9 +47,9 @@ const PERSON = /^[A-Za-z0-9_-]{1,40}$/;
 const validMember = (b: { personId?: unknown; role?: unknown }): b is Member =>
   typeof b.personId === 'string' && PERSON.test(b.personId) && ROLES.includes(b.role as Role);
 
-async function addMember(store: BlobStore, code: string, m: Member & { name?: string }): Promise<string> {
+async function addMember(store: BlobStore, code: string, m: Member & { name?: string; via?: 'link' }): Promise<string> {
   const key = newKey();
-  await store.set(`t/${code}/m/${await subId(key)}`, JSON.stringify({ personId: m.personId, role: m.role, joined: new Date().toISOString() }));
+  await store.set(`t/${code}/m/${await subId(key)}`, JSON.stringify({ personId: m.personId, role: m.role, joined: new Date().toISOString(), ...(m.via ? { via: m.via } : {}) }));
   return key;
 }
 
@@ -105,7 +108,26 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     return json(200, { code: found.team });
   }
 
-  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite|farm|members|remove)$/);
+  const viaLink = path.match(/^\/api\/link\/([A-Z0-9]+)$/);
+  if (viaLink) {
+    const minute = Math.floor(now() / 60000);
+    const wrongKey = `link-wrong/${minute}`;
+    const wrong = Number((await store.get(wrongKey)) ?? 0);
+    if (wrong >= LINK_LIMITS.wrongPerMinute) return json(429, { error: 'too many tries, wait a minute' });
+    let b: { secret?: unknown; role?: unknown } = {};
+    try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    const code = viaLink[1];
+    const raw = isCode(code) && isKey(b.secret) ? await store.get(`t/${code}/link`) : null;
+    if (!raw || (JSON.parse(raw) as { id: string }).id !== await subId(b.secret as string)) {
+      await store.set(wrongKey, String(wrong + 1));
+      return json(404, { error: 'no such link' });
+    }
+    if (!ROLES.includes(b.role as Role)) return json(400, { error: 'which role?' });
+    const who: Member = { personId: `l-${newKey().slice(0, 10)}`, role: b.role as Role };
+    return json(200, { code, key: await addMember(store, code, { ...who, via: 'link' }), ...who });
+  }
+
+  const m = path.match(/^\/api\/team\/([A-Z0-9]+)\/(sync|push|invite|farm|members|remove|link)$/);
   if (!m) return json(404, { error: 'not found' });
   const code = m[1];
   const metaRaw = isCode(code) ? await store.get(`t/${code}/meta`) : null;
@@ -134,6 +156,21 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     return json(200, { farm: forRole(JSON.parse(raw) as FarmFile, member.role) });
   }
 
+  // The team link: an owner makes it (a new one replaces the old), or turns it off. The secret is shown once, to that owner.
+  if (m[2] === 'link') {
+    if (!member) return json(403, { error: 'this team was started before phones had keys' });
+    if (member.role !== 'owner') return json(403, { error: 'only an owner makes the team link' });
+    let b: { off?: unknown; status?: unknown } = {};
+    try { b = JSON.parse((await req.text()) || '{}'); } catch { return json(400, { error: 'not JSON' }); }
+    const raw = await store.get(`t/${code}/link`);
+    if (b.status === true) return json(200, { on: Boolean(raw), made: raw ? (JSON.parse(raw) as { made: string }).made : null });
+    if (b.off === true) { await store.delete?.(`t/${code}/link`); return json(200, { on: false }); }
+    const secret = newKey();
+    const made = new Date(now()).toISOString();
+    await store.set(`t/${code}/link`, JSON.stringify({ id: await subId(secret), made }));
+    return json(201, { secret, made });
+  }
+
   // The phones in the team, for the owner and coordinator; the owner can take a phone out (a lost or old phone).
   if (m[2] === 'members' || m[2] === 'remove') {
     if (!member) return json(403, { error: 'this team was started before phones had keys' });
@@ -155,8 +192,8 @@ export async function handle(req: Request, store: BlobStore, now: () => number =
     for (const k of await store.list(prefix)) {
       const raw = await store.get(k);
       if (!raw) continue;
-      const x = JSON.parse(raw) as Member & { joined?: string };
-      phones.push({ phone: k.slice(prefix.length), personId: x.personId, role: x.role, joined: x.joined ?? null, thisPhone: k.slice(prefix.length) === mine });
+      const x = JSON.parse(raw) as Member & { joined?: string; via?: string };
+      phones.push({ phone: k.slice(prefix.length), personId: x.personId, role: x.role, joined: x.joined ?? null, viaLink: x.via === 'link', thisPhone: k.slice(prefix.length) === mine });
     }
     return json(200, { phones });
   }

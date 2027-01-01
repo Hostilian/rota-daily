@@ -248,3 +248,26 @@ test('farm data: only the team phones read it, each role its part, and a removed
   const other = await (await handle(post('/api/team/new', { personId: 'owner', role: 'owner' }), store)).json() as { key: string };
   assert.equal((await farm(other.key)).status, 401);
 });
+
+test('the team link: only an owner makes it; its secret lets a phone in with the role it picks, until replaced or off', async () => {
+  const store = memoryStore();
+  const started = await (await handle(post('/api/team/new', { personId: 'owner', role: 'owner' }), store)).json() as { code: string; key: string };
+  const invite = await (await handle(post(`/api/team/${started.code}/invite`, { personId: 'coord', role: 'coordinator' }, started.key), store)).json() as { invite: string };
+  const coord = await (await handle(post(`/api/invite/${invite.invite}`), store)).json() as { key: string };
+  assert.equal((await handle(post(`/api/team/${started.code}/link`, {}, coord.key), store)).status, 403);
+  const made = await (await handle(post(`/api/team/${started.code}/link`, {}, started.key), store)).json() as { secret: string };
+  assert.ok(made.secret.length >= 24);
+  assert.equal([...store.data.values()].join().includes(made.secret), false); // only its hash is kept
+  const joined = await (await handle(post(`/api/link/${started.code}`, { secret: made.secret, role: 'owner' }), store)).json() as { key: string; role: string };
+  assert.equal(joined.role, 'owner');
+  assert.equal((await handle(post(`/api/team/${started.code}/sync`, { entries: [] }, joined.key), store)).status, 200);
+  assert.equal((await handle(post(`/api/link/${started.code}`, { secret: made.secret.replace(/.$/, c => (c === 'A' ? 'B' : 'A')), role: 'owner' }), store)).status, 404);
+  const phones = await (await handle(post(`/api/team/${started.code}/members`, {}, started.key), store)).json() as { phones: { viaLink?: boolean }[] };
+  assert.equal(phones.phones.filter(p => p.viaLink).length, 1);
+  await handle(post(`/api/team/${started.code}/link`, {}, started.key), store); // replaced
+  assert.equal((await handle(post(`/api/link/${started.code}`, { secret: made.secret, role: 'worker' }), store)).status, 404);
+  const again = await (await handle(post(`/api/team/${started.code}/link`, {}, started.key), store)).json() as { secret: string };
+  await handle(post(`/api/team/${started.code}/link`, { off: true }, started.key), store);
+  assert.equal((await handle(post(`/api/link/${started.code}`, { secret: again.secret, role: 'worker' }), store)).status, 404);
+  assert.equal((await handle(post(`/api/team/${started.code}/sync`, { entries: [] }, joined.key), store)).status, 200); // phones already in stay in
+});

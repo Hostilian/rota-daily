@@ -46,12 +46,30 @@ export async function uploadFarm(farm: unknown | null): Promise<'ok' | 'bad' | '
   return r.status === 400 || r.status === 413 ? 'bad' : 'denied';
 }
 
-export type Phone = { phone: string; personId: string; role: string; joined: string | null; thisPhone: boolean };
+export type Phone = { phone: string; personId: string; role: string; joined: string | null; viaLink?: boolean; thisPhone: boolean };
 export async function phones(): Promise<Phone[] | null> {
   const t = team();
   if (!t) return null;
   try { const r = await post(t, 'members'); return r.ok ? (await r.json() as { phones: Phone[] }).phones : null; } catch { return null; }
 }
+// The team link, for an owner: its state, a new one (which replaces the old), or off. The owner's phone keeps the last link it
+// made so it can be copied again; nobody else's phone has it.
+export const LINK_KEY = 'rota-team-link-v1';
+export const linkUrl = (code: string, secret: string) => `${location.origin}${location.pathname}#join=${code}.${secret}`;
+export async function teamLink(what: 'status' | 'new' | 'off'): Promise<{ on: boolean; url: string | null; made: string | null } | null> {
+  const t = team();
+  if (!t) return null;
+  try {
+    const r = await post(t, 'link', what === 'status' ? { status: true } : what === 'off' ? { off: true } : {});
+    if (!r.ok) return null;
+    const j = await r.json() as { on?: boolean; secret?: string; made?: string | null };
+    if (j.secret) localStorage.setItem(LINK_KEY, JSON.stringify({ code: t.code, url: linkUrl(t.code, j.secret), made: j.made }));
+    if (what === 'off' || j.on === false) localStorage.removeItem(LINK_KEY);
+    const kept = JSON.parse(localStorage.getItem(LINK_KEY) ?? 'null') as { code: string; url: string } | null;
+    return { on: Boolean(j.secret) || Boolean(j.on), url: kept && kept.code === t.code ? kept.url : null, made: j.made ?? null };
+  } catch { return null; }
+}
+
 export async function removePhone(phone: string): Promise<boolean> {
   const t = team();
   if (!t) return false;
